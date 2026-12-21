@@ -204,7 +204,31 @@ function buildContents(){
  }));
 }
 el("toContents").addEventListener("click",()=>flipTo(CONTENTS));
+function bindCoverKnock(){
+ const isControl=target=>target.closest("button,a,input,select,textarea");
+ const near=(a,b,radius)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)<=radius;
+ let start=null,previous=null;
+ cover.addEventListener("dblclick",event=>{
+   if(event.button===0&&!isControl(event.target))openBook();
+ });
+ cover.addEventListener("pointerdown",event=>{
+   if(event.pointerType==="mouse"||!event.isPrimary||isControl(event.target)){start=null;return;}
+   start={id:event.pointerId,clientX:event.clientX,clientY:event.clientY,at:performance.now()};
+ });
+ cover.addEventListener("pointercancel",()=>{start=null;previous=null;});
+ cover.addEventListener("pointerup",event=>{
+   if(!start||start.id!==event.pointerId)return;
+   const initial=start;start=null;
+   const now=performance.now();
+   if(!closed||busy||isControl(event.target)||now-initial.at>300||!near(event,initial,20)){previous=null;return;}
+   if(previous&&now-previous.at<=420&&near(event,previous,48)){
+     previous=null;
+     openBook();
+   }else previous={at:now,clientX:event.clientX,clientY:event.clientY};
+ });
+}
 el("openBook").addEventListener("click",openBook);
+bindCoverKnock();
 el("closeBook").addEventListener("click",closeBook);
 el("prev").addEventListener("click",()=>turn(index-1));
 el("next").addEventListener("click",()=>turn(index+1));
