@@ -233,7 +233,7 @@ el("closeBook").addEventListener("click",closeBook);
 el("prev").addEventListener("click",()=>turn(index-1));
 el("next").addEventListener("click",()=>turn(index+1));
 document.addEventListener("keydown",e=>{
- if(closed||el("saveLocation").open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(closed||(el("saveLocation").open||el("openLocation").open)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();turn(index+(e.key==="ArrowRight"?1:-1));}
 });
 let start;
@@ -496,13 +496,34 @@ async function writeNewFile(data,suggestedName){
  return {handle:null,stamp:null,name:suggestedName};
 }
 function bindDb(){
+ const opener=el("openLocation"), openStatus=el("openLocationStatus");
  el("dbOpen").addEventListener("click",()=>{
    if(dbBusy||busy||!canLeaveDb())return;
-   if(typeof window.showOpenFilePicker!=="function"){el("dbInput").click();return;}
+   const native=typeof window.showOpenFilePicker==="function";
+   el("openSyncedSection").hidden=!native;
+   openStatus.textContent="";
+   opener.showModal();
+ });
+ el("openSyncedFile").addEventListener("click",()=>{
+   if(dbBusy||busy)return;
+   opener.close();
    dbWork(async()=>{
-     const [handle]=await window.showOpenFilePicker({multiple:false,types:openTypes});
-     await openDb(await handle.getFile(),handle);
+     let handles;
+     try{handles=await window.showOpenFilePicker({multiple:false,types:openTypes});}
+     catch(error){
+       if(error?.name!=="SecurityError"&&error?.name!=="NotSupportedError")throw error;
+       el("openSyncedSection").hidden=true;
+       openStatus.textContent="このブラウザーでは「端末のファイルから選ぶ」をお使いください。";
+       opener.showModal();
+       return;
+     }
+     if(handles[0])await openDb(await handles[0].getFile(),handles[0]);
    });
+ });
+ el("openDeviceFile").addEventListener("click",()=>{
+   if(dbBusy||busy)return;
+   opener.close();
+   el("dbInput").click();
  });
  el("dbInput").addEventListener("change",event=>{
    const file=event.target.files[0];event.target.value="";
