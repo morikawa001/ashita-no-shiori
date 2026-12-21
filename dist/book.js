@@ -313,7 +313,90 @@ function bindGoals(){
 }
 function readGoalsSafe(){try{return readGoals();}catch{return {};}}
 const dbFormat="ashita-no-shiori";
-const fileTypes=[{description:"あしたの栞 データファイル",accept:{"application/json":[".json"]}}];
+const fileTypes=[{description:"あしたの栞 CSV",accept:{"text/csv":[".csv"]}}];
+const openTypes=[...fileTypes,{description:"旧形式のJSON",accept:{"application/json":[".json"]}}];
+const csvHeader=["row_type","version","date","weight_kg","steps","chapter","chapter_roman","title","chapter_no","paragraph_no","diary_text","goal_weight_kg","daily_goal_steps","monthly_budget_yen","extra_json"];
+const spreadsheetText=/^['\t\r\n]|^\s*[=+\-@]/;
+function cellCsv(value){
+ const raw=String(value??"");
+ const safe=spreadsheetText.test(raw)?"'"+raw:raw;
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+function csvExtras(obj, omitted){
+ const data=Object.fromEntries(Object.entries(obj).filter(([key])=>!omitted.includes(key)));
+ return Object.keys(data).length?JSON.stringify(data):"";
+}
+function encodeBookCsv(data){
+ const rows=[csvHeader.join(",")], add=row=>rows.push(csvHeader.map(key=>cellCsv(row[key])).join(","));
+ add({row_type:"ashita-no-shiori",version:data.version,extra_json:csvExtras(data,["format","version","settings","records","pages"])});
+ const goals=data.settings??{};
+ add({row_type:"goals",goal_weight_kg:goals.weight,daily_goal_steps:goals.steps,extra_json:csvExtras(goals,["weight","steps","budgets"])});
+ Object.entries(goals.budgets??{}).sort(([a],[b])=>a.localeCompare(b)).forEach(([date,amount])=>add({row_type:"budget",date,monthly_budget_yen:amount}));
+ data.records.forEach(([date,kg])=>add({row_type:"weight",date,weight_kg:kg}));
+ data.pages.forEach((p,i)=>{
+   const chapter_no=i+1, date=data.records[i+6]?.[0];
+   add({row_type:"chapter",date,chapter_no,steps:p.steps,chapter:p.chapter,chapter_roman:p.roman,title:p.title,extra_json:csvExtras(p,["steps","chapter","roman","title","text"])});
+   p.text.forEach((line,k)=>add({row_type:"paragraph",date,chapter_no,paragraph_no:k+1,diary_text:line}));
+ });
+ return "\uFEFF"+rows.join("\r\n")+"\r\n";
+}
+function readCsvRows(text){
+ const rows=[];let row=[],value="",inside=false,ended=false;
+ const cell=()=>{row.push(value);value="";ended=false;};
+ const line=()=>{cell();if(row.some(Boolean))rows.push(row);row=[];};
+ for(let i=0;i<text.length;i++){
+   const c=text[i];
+   if(inside){
+     if(c==='"'&&text[i+1]==='"'){value+='"';i++;}
+     else if(c==='"'){inside=false;ended=true;}
+     else value+=c;
+   }else if(c===",")cell();
+   else if(c==="\n"||c==="\r"){line();if(c==="\r"&&text[i+1]==="\n")i++;}
+   else if(c==='"'&&!value&&!ended)inside=true;
+   else if(c==='"'||ended)throw Error("CSVの引用符の形式を確認してください。");
+   else value+=c;
+ }
+ if(inside)throw Error("CSVの引用符が閉じられていません。");
+ if(row.length||value||ended)line();
+ return rows;
+}
+function decodeBookCsv(text){
+ const rows=readCsvRows(text.replace(/^\uFEFF/,""));
+ const header=rows.shift();
+ if(!header||header.join(",")!==csvHeader.join(","))throw Error("あしたの栞で保存したCSVを選んでください。");
+ const records=[],chapters=new Map(),paragraphs=new Map(),budgets=Object.create(null);
+ let meta=null, goals=null;
+ const unquote=text=>text[0]==="'"&&spreadsheetText.test(text.slice(1))?text.slice(1):text;
+ const positiveIndex=s=>{const n=Number(s);if(!Number.isSafeInteger(n)||n<1)throw Error("章または段落の番号が正しくありません。");return n;};
+ const extra=s=>{if(!s)return {};const value=JSON.parse(s);if(!value||typeof value!=="object"||Array.isArray(value))throw Error("CSVの追加項目の形式が正しくありません。");return value;};
+ for(const values of rows){
+   if(values.length!==csvHeader.length)throw Error("CSVの列数を確認してください。");
+   const r=Object.fromEntries(csvHeader.map((key,i)=>[key,unquote(values[i])]));
+   if(r.row_type==="ashita-no-shiori"&&!meta&&r.version==="1")meta=extra(r.extra_json);
+   else if(r.row_type==="goals"&&!goals)goals={...extra(r.extra_json),weight:r.goal_weight_kg,steps:r.daily_goal_steps};
+   else if(r.row_type==="budget"&&monthKey.test(r.date)&&!(r.date in budgets))budgets[r.date]=r.monthly_budget_yen;
+   else if(r.row_type==="weight")records.push([r.date,Number(r.weight_kg)]);
+   else if(r.row_type==="chapter"){
+     const i=positiveIndex(r.chapter_no);
+     if(chapters.has(i))throw Error("CSVに同じ章の番号が複数あります。");
+     chapters.set(i,{...extra(r.extra_json),steps:r.steps===""?NaN:Number(r.steps),chapter:r.chapter,roman:r.chapter_roman,title:r.title,text:[]});
+   }else if(r.row_type==="paragraph"){
+     const i=positiveIndex(r.chapter_no), k=positiveIndex(r.paragraph_no);
+     if(!paragraphs.has(i))paragraphs.set(i,new Map());
+     const list=paragraphs.get(i);
+     if(list.has(k))throw Error("CSVに同じ段落の番号が複数あります。");
+     list.set(k,r.diary_text);
+   }else throw Error("CSVの行種別またはバージョンが正しくありません。");
+ }
+ if(!meta||!goals)throw Error("CSVに必要な設定行がありません。");
+ const ordered=(map,label)=>Array.from({length:map.size},(_,i)=>{if(!map.has(i+1))throw Error(label+"の番号が連続していません。");return map.get(i+1);});
+ for(const [i,list] of paragraphs){
+   if(!chapters.has(i))throw Error("段落に対応する章が見つかりません。");
+   chapters.get(i).text=ordered(list,"段落");
+ }
+ return {...meta,format:dbFormat,version:1,settings:{...goals,budgets:{...budgets}},records,pages:ordered(chapters,"章")};
+}
+
 function validateDb(data){
  const object=x=>x&&typeof x==="object"&&!Array.isArray(x);
  const count=x=>Number.isSafeInteger(x)&&x>=0;
@@ -357,20 +440,24 @@ function canLeaveDb(){return !dbDirty||window.confirm("現在のファイルに�
 const fingerprint=file=>file.lastModified+":"+file.size;
 async function openDb(file,handle=null){
  if(!file||file.size>10*1024*1024)throw Error("10 MB以下のデータファイルを選んでください。");
+ const text=(await file.text()).replace(/^\uFEFF/,"");
+ const legacy=text.trimStart().startsWith("{");
  let parsed;
- try{parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,""));}catch{throw Error("JSONファイルとして読み込めませんでした。");}
- activateDb(validateDb(parsed),file.name,handle,fingerprint(file));
- dbInfo("ファイルを読み込みました。");
+ if(legacy){
+   try{parsed=JSON.parse(text);}catch{throw Error("旧形式のJSONを読み込めませんでした。");}
+ }else parsed=decodeBookCsv(text);
+ activateDb(validateDb(parsed),file.name,legacy?null:handle,fingerprint(file));
+ dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":"CSVを読み込みました。");
 }
 function downloadDb(data,name){
- const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"});
+ const blob=new Blob([encodeBookCsv(data)],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob), link=document.createElement("a");
  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 async function writeDb(handle,data){
  const writable=await handle.createWritable();
- try{await writable.write(JSON.stringify(data,null,2)+"\n");await writable.close();}
+ try{await writable.write(encodeBookCsv(data));await writable.close();}
  catch(error){try{await writable.abort();}catch{}throw error;}
  return fingerprint(await handle.getFile());
 }
@@ -389,7 +476,7 @@ function bindDb(){
    if(dbBusy||busy||!canLeaveDb())return;
    if(typeof window.showOpenFilePicker!=="function"){el("dbInput").click();return;}
    dbWork(async()=>{
-     const [handle]=await window.showOpenFilePicker({multiple:false,types:fileTypes});
+     const [handle]=await window.showOpenFilePicker({multiple:false,types:openTypes});
      await openDb(await handle.getFile(),handle);
    });
  });
@@ -401,14 +488,14 @@ function bindDb(){
    if(dbBusy||busy||!canLeaveDb())return;
    dbWork(async()=>{
      const fresh={format:dbFormat,version:1,settings:{},records:[],pages:[]};
-     const result=await writeNewFile(fresh,"ashita-no-shiori-new.json");
+     const result=await writeNewFile(fresh,"ashita-no-shiori-new.csv");
      activateDb(fresh,result.name,result.handle,result.stamp);
      dbInfo(result.handle?"空のデータファイルを作成して保存しました。":"空のデータファイルのダウンロードを開始しました。");
    });
  });
  el("dbSaveAs").addEventListener("click",()=>dbWork(async()=>{
    const data=activeDb??{format:dbFormat,version:1,settings:readGoalsSafe(),records,pages};
-   const result=await writeNewFile(data,dbName||"ashita-no-shiori.json");
+   const result=await writeNewFile(data,dbName?dbName.replace(/\.(csv|json)$/i,"")+".csv":"ashita-no-shiori.csv");
    activateDb(data,result.name,result.handle,result.stamp);
    dbInfo(result.handle?"選んだ場所に保存しました。":"ダウンロードを開始しました。保存先はブラウザーの設定に従います。");
  }));

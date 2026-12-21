@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、あしたの栞の試作。"><title>あしたの栞</title><link rel="stylesheet" href="book.css?v=book-file"><script defer src="book.js?v=book-file"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、あしたの栞の試作。"><title>あしたの栞</title><link rel="stylesheet" href="book.css?v=book-csv"><script defer src="book.js?v=book-csv"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> あしたの栞</div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -43,7 +43,7 @@
       <button id="dbSave" type="button" disabled>上書き保存</button>
       <button id="dbSaveAs" type="button">保存場所を指定</button>
     </div>
-    <input id="dbInput" type="file" accept=".json,application/json" hidden>
+    <input id="dbInput" type="file" accept=".csv,.json,text/csv,application/json" hidden>
     <p id="dbStatus" role="status"></p>
   </section>
   <div class="foot"><span>あしたの栞</span><span>i</span></div>
