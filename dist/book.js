@@ -294,6 +294,36 @@ book.addEventListener("touchend",e=>{
  if(Math.abs(dx)>68&&Math.abs(dx)>Math.abs(dy)*1.6)turn(index+(dx<0?1:-1));
 },{passive:true});
 book.addEventListener("touchcancel",()=>{start=null;},{passive:true});
+function bindSpreadKnock(){
+ let first=null, previous=null;
+ const ignored=target=>target.closest("button,a,input,select,textarea,label,summary,[contenteditable]");
+ const sideOf=event=>{
+   const r=book.getBoundingClientRect();
+   return event.clientX<r.left+r.width/2?-1:1;
+ };
+ book.addEventListener("pointerdown",event=>{
+   if(!compactBook.matches||closed||busy||event.pointerType==="mouse"||!event.isPrimary||ignored(event.target)){
+     first=null;previous=null;return;
+   }
+   first={id:event.pointerId,x:event.clientX,y:event.clientY,side:sideOf(event),at:performance.now()};
+ });
+ book.addEventListener("pointercancel",()=>{first=null;previous=null;});
+ book.addEventListener("pointerup",event=>{
+   if(!first||first.id!==event.pointerId)return;
+   const initial=first;first=null;
+   const now=performance.now(), side=sideOf(event);
+   if(!compactBook.matches||closed||busy||ignored(event.target)||now-initial.at>300||
+      side!==initial.side||Math.hypot(event.clientX-initial.x,event.clientY-initial.y)>18){
+     previous=null;return;
+   }
+   if(previous&&previous.index===index&&previous.side===side&&now-previous.at<=420&&
+      Math.hypot(event.clientX-previous.x,event.clientY-previous.y)<=48){
+     previous=null;
+     turn(index+side);
+   }else previous={index,side,at:now,x:event.clientX,y:event.clientY};
+ });
+}
+bindSpreadKnock();
 let total=0,last=0,turned=false;
 book.addEventListener("wheel",e=>{
  if(e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.5||!e.deltaX)return;
@@ -330,12 +360,9 @@ const reference=makeSizeReference();
 const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
 function syncCoverHeight(){
  const outer=reference.getBoundingClientRect();
- const left=refLeft.getBoundingClientRect(),right=refRight.getBoundingClientRect();
  if(!outer.height)return;
  stage.style.setProperty("--bound-height",outer.height+"px");
- stage.style.setProperty("--left-height",left.height+"px");
- stage.style.setProperty("--right-height",right.height+"px");
- cover.style.setProperty("--cover-page-height",(compactBook.matches?left.bottom-outer.top:outer.height)+"px");
+ cover.style.setProperty("--cover-page-height",outer.height+"px");
 }
 let fileHandle=null, fileStamp=null, dbDirty=false, refreshingGoals=()=>{}, dbBusy=false;
 const settingsKey="ashita-no-shiori.goals.v1";
