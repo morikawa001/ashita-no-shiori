@@ -12,25 +12,25 @@ const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
 const local=iso=>iso.slice(0,4)+"年"+Number(iso.slice(5,7))+"月"+Number(iso.slice(8))+"日";
 function svg(tag,attrs,txt){const s=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>s.setAttribute(k,v));if(txt!==undefined)s.textContent=txt;return s;}
-function draw(data){
+function draw(data,heading="朝食前の体重"){
  const values=data.map(([,v])=>v);
  const base=activeDb?Math.floor(Math.min(...values)-.25):65.4;
  const top=activeDb?Math.max(base+1,Math.ceil(Math.max(...values)+.25)):66.6;
- const y=v=>116-(v-base)/(top-base)*95, x=i=>48+i*(348/6), g=el("plot");
+ const y=v=>116-(v-base)/(top-base)*95, x=i=>48+(i+7-data.length)*(348/6), g=el("plot");
  const shape=data.map(([date,v],i)=>[x(i),y(v)]);
  g.replaceChildren();
  for(const v of [top,(top+base)/2,base]){
    g.append(svg("path",{d:"M48 "+y(v)+" H396",stroke:"#735438",opacity:".45","stroke-width":1,"stroke-dasharray":"3 4"}),svg("text",{x:4,y:y(v)+4,fill:"#65503c","font-size":14},v.toFixed(1)));
  }
- g.append(svg("polygon",{points:[...shape,[396,116],[48,116]].map(p=>p.join(",")).join(" "),fill:"#44634d",opacity:".12"}),svg("polyline",{points:shape.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#385442","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));
+ if(data.length>1)g.append(svg("polygon",{points:[...shape,[396,116],[48,116]].map(p=>p.join(",")).join(" "),fill:"#44634d",opacity:".12"}),svg("polyline",{points:shape.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#385442","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));
  const list=el("readings"); list.replaceChildren();
  data.forEach(([date,v],i)=>{
-   const [cx,cy]=shape[i],dot=svg("circle",{cx,cy,r:i===6?5:3.5,fill:i===6?"#8b4238":"#385442"});
+   const [cx,cy]=shape[i],dot=svg("circle",{cx,cy,r:i===data.length-1?5:3.5,fill:i===data.length-1?"#8b4238":"#385442"});
    dot.append(svg("title",{},label(date)+" "+v.toFixed(1)+" kg"));g.append(dot);
-   if(i%2===0)g.append(svg("text",{x:cx,y:140,"text-anchor":"middle",fill:"#65503c","font-size":14},label(date)));
+   if(i%2===0||i===data.length-1)g.append(svg("text",{x:cx,y:140,"text-anchor":"middle",fill:"#65503c","font-size":14},label(date)));
    const item=document.createElement("li");item.textContent=label(date)+"： "+v.toFixed(1)+" kg";list.append(item);
  });
- el("chartDesc").textContent="朝食前の体重。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
+ el("chartDesc").textContent=heading+"。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
 }
 const routeSketches=[
  {points:[[43,92],[78,88],[101,69],[155,70],[183,52],[235,56],[273,71],[322,60]],labels:["石畳の通り","古書店"]},
@@ -91,7 +91,13 @@ function render(){
  el("weight").textContent=weight.toFixed(1);el("chapter").textContent=page.chapter;el("eyebrow").textContent="第 "+page.roman+" 章";el("story").textContent=page.title;
  el("prose").replaceChildren(...page.text.map(t=>{const p=document.createElement("p");p.textContent=t;return p;}));
  el("folioL").textContent=String(2+index*2).padStart(2,"0");el("folioR").textContent=String(3+index*2).padStart(2,"0");
- draw(data);
+ const personal=page.personalEntry===true;
+ const series=personal&&Array.isArray(page.weightSeries)?page.weightSeries.filter(r=>Array.isArray(r)&&typeof r[0]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(r[1])&&r[1]>0).slice(-7):[];
+ const plotData=personal?(series.length?series:[[date,weight]]):data;
+ el("weightLabel").textContent=personal?"体重":"朝の体重";
+ el("weightTiming").textContent=personal?"測定時刻未記録":"朝食前の測定";
+ el("weightPeriod").textContent=personal?"記録 "+plotData.length+" 件":"最近7日間";
+ draw(plotData,personal?"記録した体重":"朝食前の体重");
  drawRoute(page);
 }
 const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), binding=el("bindingNav");
