@@ -6,7 +6,7 @@ let pages=[
   {steps:8100,chapter:"第二話",roman:"II",title:"古書店の小さな鍵",text:["古書店の裏階段を上ると、三段目で猫が振り返った。踏み板の端には、薄い真鍮の鍵が挟まっていた。猫は鍵ではなく、階段の向こうの扉を見ている。","扉の下には、昨日の日付で止まった配達票が一枚。ソルがそれを拾ったとき、通りの時計が五時を打った。扉の向こうで、待ちくたびれたような足音がした。"]},
   {steps:6940,chapter:"第三話",roman:"III",title:"霧のなかの栞",text:["夕暮れの霧が街灯をぼかすころ、古書店の奥で白い猫が小さく鳴いた。真鍮の鍵で開いたのは扉ではなく、その脇に置かれた郵便受けだった。中には、青い糸を挟んだ栞が一枚。","裏には「帰り道は、明かりのある方へ」とあった。顔を上げると、通りの向こうでパン屋がまだ灯りをつけている。猫は先に石畳へ飛び下りて、そこでこちらを待った。"]}];
 const INTRO=-2, CONTENTS=-1;
-let index=INTRO;
+let index=INTRO, mobileSide=0;
 let activeDb=null;
 const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
@@ -66,6 +66,7 @@ function setRecordView(mapVisible){
 }
 function render(){
  const atIntro=index===INTRO, atContents=index===CONTENTS;
+ [introLeaves,contentsLeaves,storyLeaves].forEach(pair=>pair.forEach((leaf,i)=>leaf.classList.toggle("phone-away",i!==mobileSide)));
  storyLeaves.forEach(leaf=>{leaf.hidden=atIntro||atContents;});
  introLeaves.forEach(leaf=>{leaf.hidden=!atIntro;});
  contentsLeaves.forEach(leaf=>{leaf.hidden=!atContents;});
@@ -75,6 +76,14 @@ function render(){
  el("next").textContent=atIntro?"目次へ　›":atContents?(pages.length?"第一話を読む　›":"読める章はありません"):"次の頁　›";
  el("prev").textContent=atContents?"‹　はじめに":index===0?"‹　目次":"‹　前の頁";
  el("count").textContent=atIntro?"はじめに":atContents?"目次":(index+1)+" / "+pages.length;
+ if(compactBook.matches){
+   const current=phoneOrdinal(index,mobileSide), total=phoneTotal();
+   el("prev").disabled=current===0;
+   el("next").disabled=current>=total-1;
+   el("prev").textContent="‹　前の頁";
+   el("next").textContent="次の頁　›";
+   el("count").textContent += mobileSide===0?"・左頁":"・右頁";
+ }
  if(atIntro||atContents)return;
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
@@ -89,7 +98,9 @@ const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), 
 const storyLeaves=[...book.querySelectorAll("[data-story]")], contentsLeaves=[...book.querySelectorAll("[data-contents]")];
 const introLeaves=[...book.querySelectorAll("[data-intro]")];
 const currentLeaves=()=>index===INTRO?introLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
-const pageHeading=()=>el(index===INTRO?"introTitle":index===CONTENTS?"contentsTitle":"record");
+const pageHeading=()=>el(compactBook.matches&&mobileSide===1
+ ? (index===INTRO?"goalTitle":index===CONTENTS?"contentsListTitle":"story")
+ : (index===INTRO?"introTitle":index===CONTENTS?"contentsTitle":"record"));
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let closed=false, busy=false;
 function showCover(show){
@@ -156,23 +167,39 @@ function openBook(){
 }
 function closeBook(){
  if(closed||busy)return;
- index=INTRO;
+ index=INTRO; mobileSide=0;
  render();
  showCover(true);
  syncCoverHeight();
  el("openBook").focus({preventScroll:true});
  window.scrollTo(0,0);
 }
-function turn(n, {quick=false,duration=1120,done=()=>{}}={}){
- if(closed||busy||n<INTRO||n>=pages.length||index===n)return;
- const forward=n>index, leavingFrontMatter=index<0, focus=document.activeElement;
+const phoneOrdinal=(spread,side)=>(spread-INTRO)*2+side;
+const phoneTotal=()=>phoneOrdinal(pages.length,0);
+function phoneTarget(ordinal){return [INTRO+Math.floor(ordinal/2),ordinal%2];}
+function stepBy(direction){
+ if(compactBook.matches){
+   const ordinal=phoneOrdinal(index,mobileSide)+direction;
+   if(ordinal<0||ordinal>=phoneTotal())return;
+   const [n,side]=phoneTarget(ordinal);
+   turn(n,{side});
+ }else turn(index+direction);
+}
+function turn(n, {side=mobileSide,quick=false,duration=1120,done=()=>{}}={}){
+ const phone=compactBook.matches;
+ if(closed||busy||n<INTRO||n>=pages.length||(index===n&&(!phone||side===mobileSide)))return;
+ const forward=phone?phoneOrdinal(n,side)>phoneOrdinal(index,mobileSide):n>index;
+ const leavingFrontMatter=index<0, focus=document.activeElement;
  let built=null;
  if(!motion.matches){
    const [left,right]=currentLeaves();
-   const [from,still]=forward?[right,left]:[left,right];
-   const mask=decorativeCopy(still);
-   mask.classList.add("hold-leaf");
-   setGeometry(mask,geometry(still,book));
+   const from=phone?(mobileSide===0?left:right):(forward?right:left);
+   const still=forward?left:right;
+   const mask=phone?null:decorativeCopy(still);
+   if(mask){
+     mask.classList.add("hold-leaf");
+     setGeometry(mask,geometry(still,book));
+   }
    const flip=document.createElement("div");
    flip.className="turn-leaf "+(forward?"forward":"backward");
    flip.setAttribute("aria-hidden","true");
@@ -189,17 +216,22 @@ function turn(n, {quick=false,duration=1120,done=()=>{}}={}){
  }
  const finish=()=>{
    busy=false;
-   if(!quick && (leavingFrontMatter||index<0))pageHeading().focus({preventScroll:true});
+   if(!quick&&(phone||leavingFrontMatter||index<0)){
+     pageHeading().focus({preventScroll:true});
+     if(phone)window.scrollTo(0,0);
+   }
    done();
  };
  index=n;
+ mobileSide=side;
  render();
  if(focus===el("prev") && focus.disabled)el("next").focus({preventScroll:true});
  if(focus===el("next") && focus.disabled)el("prev").focus({preventScroll:true});
  if(built){
    busy=true;
-   book.append(built.mask,built.flip);
-   cleanAfter(built.flip,"turn-sheet",duration,()=>{built.mask.remove();finish();});
+   if(built.mask)book.append(built.mask);
+   book.append(built.flip);
+   cleanAfter(built.flip,"turn-sheet",duration,()=>{built.mask?.remove();finish();});
  } else finish();
 }
 function rifflePlan(from,target){
@@ -211,21 +243,30 @@ function rifflePlan(from,target){
  };
 }
 function flipTo(target){
- if(closed||busy||target<INTRO||target>=pages.length||target===index)return;
+ const phone=compactBook.matches;
+ if(closed||busy||target<INTRO||target>=pages.length||(!phone&&target===index))return;
  const finish=()=>{
    book.classList.remove("is-riffling");
    book.style.removeProperty("--riffle-duration");
    pageHeading().focus({preventScroll:true});
-   if(compactBook.matches)window.scrollTo(0,0);
+   if(phone)window.scrollTo(0,0);
  };
- if(motion.matches){turn(target,{quick:true,done:finish});return;}
- const {duration,stops}=rifflePlan(index,target);
+ const from=phone?phoneOrdinal(index,mobileSide):index, to=phone?phoneOrdinal(target,1):target;
+ if(from===to){finish();return;}
+ const go=(ordinal,opts)=>{
+   if(phone){
+     const [n,side]=phoneTarget(ordinal);
+     turn(n,{...opts,side});
+   }else turn(ordinal,opts);
+ };
+ if(motion.matches){go(to,{quick:true,done:finish});return;}
+ const {duration,stops}=rifflePlan(from,to);
  let i=0;
  book.style.setProperty("--riffle-duration",duration+"ms");
  book.classList.add("is-riffling");
  const step=()=>{
    if(i===stops.length){finish();return;}
-   turn(stops[i++],{quick:true,duration,done:step});
+   go(stops[i++],{quick:true,duration,done:step});
  };
  step();
 }
@@ -275,55 +316,46 @@ function bindCoverKnock(){
 el("openBook").addEventListener("click",openBook);
 bindCoverKnock();
 el("closeBook").addEventListener("click",closeBook);
-el("prev").addEventListener("click",()=>turn(index-1));
-el("next").addEventListener("click",()=>turn(index+1));
+el("prev").addEventListener("click",()=>stepBy(-1));
+el("next").addEventListener("click",()=>stepBy(1));
 document.addEventListener("keydown",e=>{
  if(closed||(el("saveLocation").open||el("openLocation").open)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
- if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();turn(index+(e.key==="ArrowRight"?1:-1));}
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stepBy(e.key==="ArrowRight"?1:-1);}
 });
-let start;
-book.addEventListener("touchstart",e=>{
- start=null;
- if(e.touches.length!==1||e.target.closest("button,summary,input,label"))return;
- const t=e.changedTouches[0];start=[t.clientX,t.clientY];
-},{passive:true});
-book.addEventListener("touchend",e=>{
- if(!start)return;
- const t=e.changedTouches[0],dx=t.clientX-start[0],dy=t.clientY-start[1];
- start=null;
- if(Math.abs(dx)>68&&Math.abs(dx)>Math.abs(dy)*1.6)turn(index+(dx<0?1:-1));
-},{passive:true});
-book.addEventListener("touchcancel",()=>{start=null;},{passive:true});
-function bindSpreadKnock(){
- let first=null, previous=null;
- const ignored=target=>target.closest("button,a,input,select,textarea,label,summary,[contenteditable]");
- const sideOf=event=>{
-   const r=book.getBoundingClientRect();
-   return event.clientX<r.left+r.width/2?-1:1;
- };
- book.addEventListener("pointerdown",event=>{
-   if(!compactBook.matches||closed||busy||event.pointerType==="mouse"||!event.isPrimary||ignored(event.target)){
-     first=null;previous=null;return;
-   }
-   first={id:event.pointerId,x:event.clientX,y:event.clientY,side:sideOf(event),at:performance.now()};
- });
- book.addEventListener("pointercancel",()=>{first=null;previous=null;});
- book.addEventListener("pointerup",event=>{
-   if(!first||first.id!==event.pointerId)return;
-   const initial=first;first=null;
-   const now=performance.now(), side=sideOf(event);
-   if(!compactBook.matches||closed||busy||ignored(event.target)||now-initial.at>300||
-      side!==initial.side||Math.hypot(event.clientX-initial.x,event.clientY-initial.y)>18){
-     previous=null;return;
-   }
-   if(previous&&previous.index===index&&previous.side===side&&now-previous.at<=420&&
-      Math.hypot(event.clientX-previous.x,event.clientY-previous.y)<=48){
-     previous=null;
-     turn(index+side);
-   }else previous={index,side,at:now,x:event.clientX,y:event.clientY};
- });
+const isPageControl=target=>target.closest("button,a,input,select,textarea,label,summary,[contenteditable]");
+function tapSide(x){
+ const r=book.getBoundingClientRect();
+ return x<r.left+r.width/2?-1:1;
 }
-bindSpreadKnock();
+let touchStart=null,lastTap=null,lastTouchTurn=-Infinity;
+book.addEventListener("touchstart",event=>{
+ if(event.touches.length!==1||closed||busy||isPageControl(event.target)){touchStart=null;lastTap=null;return;}
+ const t=event.changedTouches[0];
+ touchStart={id:t.identifier,x:t.clientX,y:t.clientY,at:performance.now()};
+},{passive:true});
+book.addEventListener("touchend",event=>{
+ const start=touchStart;touchStart=null;
+ if(!start||closed||busy)return;
+ const t=Array.from(event.changedTouches).find(t=>t.identifier===start.id);
+ if(!t)return;
+ const dx=t.clientX-start.x,dy=t.clientY-start.y;
+ if(Math.abs(dx)>68&&Math.abs(dx)>Math.abs(dy)*1.6){
+   lastTap=null;stepBy(dx<0?1:-1);return;
+ }
+ if(!compactBook.matches)return;
+ const now=performance.now(),side=tapSide(t.clientX),ordinal=phoneOrdinal(index,mobileSide);
+ if(now-start.at>380||Math.hypot(dx,dy)>28||side!==tapSide(start.x)||isPageControl(event.target)){lastTap=null;return;}
+ if(lastTap&&lastTap.ordinal===ordinal&&lastTap.side===side&&now-lastTap.at<=550&&
+    Math.hypot(t.clientX-lastTap.x,t.clientY-lastTap.y)<=90){
+   lastTap=null;lastTouchTurn=now;
+   if(event.cancelable)event.preventDefault();
+   stepBy(side);
+ }else lastTap={x:t.clientX,y:t.clientY,at:now,side,ordinal};
+},{passive:false});
+book.addEventListener("touchcancel",()=>{touchStart=null;lastTap=null;},{passive:true});
+book.addEventListener("dblclick",event=>{
+ if(compactBook.matches&&event.button===0&&!event.sourceCapabilities?.firesTouchEvents&&performance.now()-lastTouchTurn>650&&!isPageControl(event.target))stepBy(tapSide(event.clientX));
+});
 let total=0,last=0,turned=false;
 book.addEventListener("wheel",e=>{
  if(e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.5||!e.deltaX)return;
@@ -333,7 +365,7 @@ book.addEventListener("wheel",e=>{
  if(e.cancelable)e.preventDefault();
  if(turned)return;
  total+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?book.clientWidth:1);
- if(Math.abs(total)>90){turn(index+(total>0?1:-1));turned=true;}
+ if(Math.abs(total)>90){stepBy(total>0?1:-1);turned=true;}
 },{passive:false});
 const compactBook=window.matchMedia("(max-width:740px)");
 function makeSizeReference(){
@@ -347,13 +379,14 @@ function makeSizeReference(){
  sample.querySelector(".record-tools").remove();
  sample.querySelector(".trend").hidden=false;
  sample.querySelector(".trend svg").classList.add("probe-chart");
+ sample.querySelectorAll(".phone-away").forEach(leaf=>leaf.classList.remove("phone-away"));
  const well=document.createElement("div");
  well.className="book-size-well";
  well.setAttribute("aria-hidden","true");
  well.inert=true;
  well.append(sample);
  stage.append(well);
- index=INTRO;
+ index=INTRO; mobileSide=0;
  return sample;
 }
 const reference=makeSizeReference();
@@ -361,8 +394,10 @@ const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySele
 function syncCoverHeight(){
  const outer=reference.getBoundingClientRect();
  if(!outer.height)return;
- stage.style.setProperty("--bound-height",outer.height+"px");
- cover.style.setProperty("--cover-page-height",outer.height+"px");
+ const left=refLeft.getBoundingClientRect(),right=refRight.getBoundingClientRect();
+ const height=compactBook.matches?outer.height-Math.min(left.height,right.height):outer.height;
+ stage.style.setProperty("--bound-height",height+"px");
+ cover.style.setProperty("--cover-page-height",height+"px");
 }
 let fileHandle=null, fileStamp=null, dbDirty=false, refreshingGoals=()=>{}, dbBusy=false;
 const settingsKey="ashita-no-shiori.goals.v1";
@@ -518,7 +553,7 @@ function updateDbButtons(){
 let dbName="";
 function activateDb(data,name,handle,stamp){
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
- records=data.records;pages=data.pages;index=INTRO;
+ records=data.records;pages=data.pages;index=INTRO;mobileSide=0;
  el("dataOrigin").textContent="データファイルの記録";
  el("dataCaption").textContent="開いたファイルの内容は、公開サイトに送信されません。";
  refreshingGoals();
@@ -656,4 +691,4 @@ showCover(true);
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
 [reference,refLeft,refRight].forEach(node=>sizeWatch.observe(node));
-compactBook.addEventListener("change",syncCoverHeight);
+compactBook.addEventListener("change",()=>{render();syncCoverHeight();});
