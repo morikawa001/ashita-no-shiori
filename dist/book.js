@@ -5,7 +5,8 @@ const pages=[
   {steps:6120,chapter:"第一話",roman:"I",title:"雨上がりの青い糸",text:["雨が上がると、石畳のすき間に青い糸が一本残っていた。ソルはしゃがみ込み、そこから裏通りの古書店を見上げた。窓の向こうで、白い猫が古い地図の上に座っている。","店主いわく、その猫は昨晩から家に帰っていないらしい。青い糸は首輪からほつれたものだった。「さて、先に知っているのはどっちだろうね。猫のほうか、地図のほうか」"]},
   {steps:8100,chapter:"第二話",roman:"II",title:"古書店の小さな鍵",text:["古書店の裏階段を上ると、三段目で猫が振り返った。踏み板の端には、薄い真鍮の鍵が挟まっていた。猫は鍵ではなく、階段の向こうの扉を見ている。","扉の下には、昨日の日付で止まった配達票が一枚。ソルがそれを拾ったとき、通りの時計が五時を打った。扉の向こうで、待ちくたびれたような足音がした。"]},
   {steps:6940,chapter:"第三話",roman:"III",title:"霧のなかの栞",text:["夕暮れの霧が街灯をぼかすころ、古書店の奥で白い猫が小さく鳴いた。真鍮の鍵で開いたのは扉ではなく、その脇に置かれた郵便受けだった。中には、青い糸を挟んだ栞が一枚。","裏には「帰り道は、明かりのある方へ」とあった。顔を上げると、通りの向こうでパン屋がまだ灯りをつけている。猫は先に石畳へ飛び下りて、そこでこちらを待った。"]}];
-let index=2;
+const CONTENTS=-1;
+let index=CONTENTS;
 const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
 const local=iso=>iso.slice(0,4)+"年"+Number(iso.slice(5,7))+"月"+Number(iso.slice(8))+"日";
@@ -28,17 +29,28 @@ function draw(data){
  el("chartDesc").textContent="朝食前の体重。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
 }
 function render(){
+ const atContents=index===CONTENTS;
+ storyLeaves.forEach(leaf=>{leaf.hidden=atContents;});
+ contentsLeaves.forEach(leaf=>{leaf.hidden=!atContents;});
+ el("toContents").hidden=atContents;
+ el("prev").disabled=atContents;
+ el("next").disabled=index===pages.length-1;
+ el("next").textContent=atContents?"第一話を読む　›":"次の頁　›";
+ el("prev").textContent=index===0?"‹　目次":"‹　前の頁";
+ el("count").textContent=atContents?"目次":(index+1)+" / "+pages.length;
+ if(atContents)return;
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
  el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=(100*page.steps/10000)+"%";
  el("weight").textContent=weight.toFixed(1);el("chapter").textContent=page.chapter;el("eyebrow").textContent="第 "+page.roman+" 章";el("story").textContent=page.title;
  el("prose").replaceChildren(...page.text.map(t=>{const p=document.createElement("p");p.textContent=t;return p;}));
  el("folioL").textContent=String(2+index*2).padStart(2,"0");el("folioR").textContent=String(3+index*2).padStart(2,"0");
- el("prev").disabled=index===0;el("next").disabled=index===pages.length-1;
- el("count").textContent=(index+1)+" / "+pages.length;
  draw(data);
 }
 const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), binding=el("bindingNav");
+const storyLeaves=[...book.querySelectorAll("[data-story]")], contentsLeaves=[...book.querySelectorAll("[data-contents]")];
+const currentLeaves=()=>index===CONTENTS?contentsLeaves:storyLeaves;
+const pageHeading=()=>el(index===CONTENTS?"contentsTitle":"record");
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let closed=false, busy=false;
 function showCover(show){
@@ -79,7 +91,7 @@ function openBook(){
  if(!closed||busy)return;
  if(motion.matches){
    showCover(false);
-   el("record").focus({preventScroll:true});
+   pageHeading().focus({preventScroll:true});
    return;
  }
  const lift=decorativeCopy(cover);
@@ -94,7 +106,7 @@ function openBook(){
    book.classList.remove("book-reveal");
    book.inert=false;
    busy=false;
-   el("record").focus({preventScroll:true});
+   pageHeading().focus({preventScroll:true});
  };
  cleanAfter(lift,"lift-cover",1080,()=>{
    book.classList.remove("book-awaiting");
@@ -105,17 +117,20 @@ function openBook(){
 }
 function closeBook(){
  if(closed||busy)return;
+ index=CONTENTS;
+ render();
  showCover(true);
+ syncCoverHeight();
  el("openBook").focus({preventScroll:true});
  window.scrollTo(0,0);
 }
-function turn(n){
- if(closed||busy||n<0||n>=pages.length||index===n)return;
- const forward=n>index;
- const focus=document.activeElement;
+function turn(n, {quick=false,done=()=>{}}={}){
+ if(closed||busy||n<CONTENTS||n>=pages.length||index===n)return;
+ const forward=n>index, leavingContents=index===CONTENTS, focus=document.activeElement;
+ let built=null;
  if(!motion.matches){
-   const from=book.querySelector(forward?".leaf.right":".leaf.left");
-   const still=book.querySelector(forward?".leaf.left":".leaf.right");
+   const [left,right]=currentLeaves();
+   const [from,still]=forward?[right,left]:[left,right];
    const mask=decorativeCopy(still);
    mask.classList.add("hold-leaf");
    setGeometry(mask,geometry(still,book));
@@ -131,15 +146,57 @@ function turn(n){
    const edge=document.createElement("span");
    edge.className="turn-curl";
    flip.append(front,back,edge);
-   book.append(mask,flip);
-   busy=true;
-   cleanAfter(flip,"turn-sheet",1120,()=>{mask.remove();busy=false;});
+   built={mask,flip};
  }
+ const finish=()=>{
+   busy=false;
+   if(!quick && (leavingContents||index===CONTENTS))pageHeading().focus({preventScroll:true});
+   done();
+ };
  index=n;
  render();
  if(focus===el("prev") && focus.disabled)el("next").focus({preventScroll:true});
  if(focus===el("next") && focus.disabled)el("prev").focus({preventScroll:true});
+ if(built){
+   busy=true;
+   book.append(built.mask,built.flip);
+   cleanAfter(built.flip,"turn-sheet",quick?240:1120,()=>{built.mask.remove();finish();});
+ } else finish();
 }
+function flipTo(target){
+ if(closed||busy||target===index)return;
+ const finish=()=>{
+   book.classList.remove("is-riffling");
+   pageHeading().focus({preventScroll:true});
+   if(compactBook.matches)window.scrollTo(0,0);
+ };
+ if(motion.matches){turn(target,{quick:true,done:finish});return;}
+ book.classList.add("is-riffling");
+ const step=()=>{
+   if(index===target){finish();return;}
+   turn(index+Math.sign(target-index),{quick:true,done:step});
+ };
+ step();
+}
+function buildContents(){
+ el("contentsList").replaceChildren(...pages.map((page,i)=>{
+   const li=document.createElement("li"), button=document.createElement("button");
+   button.type="button";
+   const entry=document.createElement("span"), chapter=document.createElement("small"), title=document.createElement("strong");
+   entry.className="toc-entry";
+   chapter.textContent=page.chapter;
+   title.textContent=page.title;
+   entry.append(chapter,title);
+   const folio=document.createElement("span");
+   folio.className="toc-folio";
+   folio.textContent="p. "+String(3+i*2).padStart(2,"0");
+   button.append(entry,folio);
+   button.addEventListener("click",()=>flipTo(i));
+   li.append(button);
+   return li;
+ }));
+}
+el("toContents").addEventListener("click",()=>flipTo(CONTENTS));
 el("openBook").addEventListener("click",openBook);
 el("closeBook").addEventListener("click",closeBook);
 el("prev").addEventListener("click",()=>turn(index-1));
@@ -173,17 +230,17 @@ book.addEventListener("wheel",e=>{
  if(Math.abs(total)>90){turn(index+(total>0?1:-1));turned=true;}
 },{passive:false});
 const compactBook=window.matchMedia("(max-width:740px)");
-const firstLeaf=book.querySelector(".leaf.left");
 function syncCoverHeight(){
  const outer=book.getBoundingClientRect();
  // The stacked layout reveals one leaf at a time vertically; match the first one.
- const height=compactBook.matches ? firstLeaf.getBoundingClientRect().bottom-outer.top : outer.height;
+ const height=compactBook.matches ? currentLeaves()[0].getBoundingClientRect().bottom-outer.top : outer.height;
  if(height>0)cover.style.setProperty("--cover-page-height",height+"px");
 }
+buildContents();
 render();
 showCover(true);
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
 sizeWatch.observe(book);
-sizeWatch.observe(firstLeaf);
+[storyLeaves[0],contentsLeaves[0]].forEach(leaf=>sizeWatch.observe(leaf));
 compactBook.addEventListener("change",syncCoverHeight);
