@@ -331,15 +331,20 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stepBy(e.key==="ArrowRight"?1:-1);}
 });
 const isPageControl=target=>target.closest("button,a,input,select,textarea,label,summary,[contenteditable]");
-function tapSide(x){
+function tapSide(x,target){
+ if(!compactBook.matches){
+   const leaf=target.closest(".leaf.left,.leaf.right");
+   return leaf?(leaf.classList.contains("right")?1:-1):0;
+ }
  const r=book.getBoundingClientRect();
  return x<r.left+r.width/2?-1:1;
 }
+function tapPageKey(){return compactBook.matches?"single:"+phoneOrdinal(index,mobileSide):"spread:"+index;}
 let touchStart=null,lastTap=null,lastTouchTurn=-Infinity;
 book.addEventListener("touchstart",event=>{
  if(event.touches.length!==1||closed||busy||isPageControl(event.target)){touchStart=null;lastTap=null;return;}
  const t=event.changedTouches[0];
- touchStart={id:t.identifier,x:t.clientX,y:t.clientY,at:performance.now()};
+ touchStart={id:t.identifier,x:t.clientX,y:t.clientY,at:performance.now(),side:tapSide(t.clientX,event.target),page:tapPageKey()};
 },{passive:true});
 book.addEventListener("touchend",event=>{
  const start=touchStart;touchStart=null;
@@ -350,19 +355,20 @@ book.addEventListener("touchend",event=>{
  if(Math.abs(dx)>68&&Math.abs(dx)>Math.abs(dy)*1.6){
    lastTap=null;stepBy(dx<0?1:-1);return;
  }
- if(!compactBook.matches)return;
- const now=performance.now(),side=tapSide(t.clientX),ordinal=phoneOrdinal(index,mobileSide);
- if(now-start.at>380||Math.hypot(dx,dy)>28||side!==tapSide(start.x)||isPageControl(event.target)){lastTap=null;return;}
- if(lastTap&&lastTap.ordinal===ordinal&&lastTap.side===side&&now-lastTap.at<=550&&
+ const now=performance.now(),side=tapSide(t.clientX,document.elementFromPoint(t.clientX,t.clientY)||event.target),page=tapPageKey();
+ if(!side||now-start.at>380||Math.hypot(dx,dy)>28||side!==start.side||page!==start.page||isPageControl(event.target)){lastTap=null;return;}
+ if(lastTap&&lastTap.page===page&&lastTap.side===side&&now-lastTap.at<=550&&
     Math.hypot(t.clientX-lastTap.x,t.clientY-lastTap.y)<=90){
    lastTap=null;lastTouchTurn=now;
    if(event.cancelable)event.preventDefault();
    stepBy(side);
- }else lastTap={x:t.clientX,y:t.clientY,at:now,side,ordinal};
+ }else lastTap={x:t.clientX,y:t.clientY,at:now,side,page};
 },{passive:false});
 book.addEventListener("touchcancel",()=>{touchStart=null;lastTap=null;},{passive:true});
 book.addEventListener("dblclick",event=>{
- if(compactBook.matches&&event.button===0&&!event.sourceCapabilities?.firesTouchEvents&&performance.now()-lastTouchTurn>650&&!isPageControl(event.target))stepBy(tapSide(event.clientX));
+ if(closed||busy||event.button!==0||event.sourceCapabilities?.firesTouchEvents||performance.now()-lastTouchTurn<=650||isPageControl(event.target))return;
+ const side=tapSide(event.clientX,event.target);
+ if(side){lastTap=null;stepBy(side);}
 });
 let total=0,last=0,turned=false;
 book.addEventListener("wheel",e=>{

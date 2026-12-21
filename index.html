@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=drive-import"><script defer src="book.js?v=drive-import"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=spread-knock"><script defer src="book.js?v=spread-knock"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -97,6 +97,7 @@
 </div>
 <nav aria-label="ページをめくる" class="nav" id="pageNav"><button id="prev" type="button">‹　前の頁</button><span id="count" aria-live="polite"></span><button id="next" type="button">次の頁　›</button></nav>
 <div class="binding-nav" id="bindingNav"><button id="toIntro" type="button" hidden>はじめに戻る</button><button id="toContents" type="button" hidden>目次に戻る</button><button id="closeBook" type="button">表紙に戻る</button></div>
+<p class="spread-turn-tip">左ページを2回タップで前へ、右ページを2回タップで次へ</p>
 <p class="phone-turn-tip">画面の左半分は前へ、右半分は次へ。2回タップ</p>
 <p class="caption" id="dataCaption">架空の記録で試す、非連携の見本です。</p></main>
 <dialog id="saveLocation" class="save-location" aria-labelledby="saveLocationTitle">
