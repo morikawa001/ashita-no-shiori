@@ -639,7 +639,11 @@ function isDriveConfig(c){
 function readDriveConfig(){
  try{const c=JSON.parse(localStorage.getItem(driveConfigKey));return isDriveConfig(c)?c:null;}catch{return null;}
 }
-let driveSdk;
+let driveSdk,driveIdentity;
+function prepareDriveIdentity(){
+ if(!driveIdentity)driveIdentity=(window.google?.accounts?.oauth2?Promise.resolve():googleScript("https://accounts.google.com/gsi/client")).catch(error=>{driveIdentity=null;throw error;});
+ return driveIdentity;
+}
 function googleScript(url){
  return new Promise((resolve,reject)=>{
    const script=document.createElement("script");
@@ -653,7 +657,7 @@ function googleScript(url){
 }
 function prepareDrive(){
  if(!driveSdk)driveSdk=Promise.all([
-   window.google?.accounts?.oauth2?Promise.resolve():googleScript("https://accounts.google.com/gsi/client"),
+   prepareDriveIdentity(),
    window.gapi?Promise.resolve():googleScript("https://apis.google.com/js/api.js")
  ]).then(()=>new Promise((resolve,reject)=>{
    const fail=()=>reject(Error("Google Driveのファイル選択画面を準備できませんでした。"));
@@ -677,18 +681,27 @@ function pickDriveFile(config,token){
    ui.setVisible(true);
  });
 }
+function getDriveLinkDoc(value){
+ let url;
+ try{url=new URL(value.trim());}catch{}
+ if(url?.origin!=="https://drive.google.com"||url.username||url.password)throw Error("drive.google.com のCSVファイルのリンクを貼り付けてください。");
+ const id=url.pathname.match(/^\/file\/d\/([\w-]+)(?:\/(?:view|preview|edit))?\/?$/)?.[1]??(url.pathname==="/open"?url.searchParams.get("id"):null);
+ if(!id||!/^[\w-]+$/.test(id))throw Error("フォルダのリンクではなく、CSVファイルのリンクを貼り付けてください。");
+ return {id,resourceKey:url.searchParams.get("resourcekey"),fromLink:true};
+}
 async function readDriveCsv(doc,token){
- const id=doc.id, name=doc.name;
- if(typeof id!=="string"||!/^[\w-]+$/.test(id)||typeof name!=="string"||!/\.csv$/i.test(name))
-   throw Error("Google Driveに保存された .csv ファイルを選んでください。Googleスプレッドシートは直接読み込めません。");
+ const id=doc.id;
+ if(typeof id!=="string"||!/^[\w-]+$/.test(id))throw Error("Google Driveのファイルを選んでください。");
  const base="https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id);
  const headers={Authorization:"Bearer "+token};
  const key=doc.resourceKey;
  if(typeof key==="string"&&/^[\w-]+$/.test(key))headers["X-Goog-Drive-Resource-Keys"]=id+"/"+key;
  const options={headers,credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(25000)};
- const meta=await fetch(base+"?fields=size,capabilities(canDownload)&supportsAllDrives=true",options);
- if(!meta.ok)throw Error("このCSVへのアクセスを許可できませんでした。Googleアカウントと共有設定をご確認ください。");
+ const meta=await fetch(base+"?fields=name,size,capabilities(canDownload)&supportsAllDrives=true",options);
+ if(!meta.ok)throw Error(doc.fromLink&&[403,404].includes(meta.status)?"このリンクのCSVはまだ栞に許可されていません。利用できるブラウザーの「Google Driveから選ぶ」で一度このCSVを選ぶか、ダウンロードして読み込んでください。":"このCSVへのアクセスを確認できませんでした。同じGoogleアカウントでログインしているかご確認ください。");
  const info=await meta.json();
+ const name=info.name??doc.name;
+ if(typeof name!=="string"||!/\.csv$/i.test(name))throw Error("Google Driveの .csv ファイルを指定してください。");
  if(info.capabilities?.canDownload===false)throw Error("このCSVはダウンロードが許可されていません。");
  if(!Number.isFinite(Number(info.size))||Number(info.size)>maxDbBytes)throw Error("10 MB以下のCSVを選んでください。");
  const data=await fetch(base+"?alt=media&supportsAllDrives=true",options);
@@ -696,9 +709,9 @@ async function readDriveCsv(doc,token){
  return new File([await data.blob()],name,{type:"text/csv"});
 }
 function bindDrive(opener){
- const status=el("driveStatus"), choose=el("driveChoose"), details=el("driveSettings"), form=el("driveSetup");
- let config=readDriveConfig(), running=false, prepared=false;
- const sync=()=>{choose.disabled=!config||!prepared||running;};
+ const status=el("driveStatus"), choose=el("driveChoose"), linkOpen=el("driveOpenLink"), details=el("driveSettings"), form=el("driveSetup");
+ let config=readDriveConfig(), running=false, prepared=false, identityReady=false;
+ const sync=()=>{choose.disabled=!config||!prepared||running;linkOpen.disabled=!config||!identityReady||running;};
  const showFields=()=>{
    el("driveClient").value=config?.client??"";
    el("driveKey").value=config?.key??"";
@@ -707,8 +720,10 @@ function bindDrive(opener){
  const prepare=async()=>{
    if(!config){status.textContent="未設定です。下の方法なら、設定なしで読み込めます。";sync();return;}
    status.textContent="Google Driveの選択画面を準備しています…";
-   try{await prepareDrive();prepared=true;status.textContent="読み込むCSVだけを選択します。Drive上のファイルは変更しません。";}
-   catch(error){prepared=false;status.textContent=error.message;}
+   try{await prepareDriveIdentity();identityReady=true;sync();}
+   catch(error){identityReady=false;prepared=false;status.textContent=error.message;sync();return;}
+   try{await prepareDrive();prepared=true;status.textContent="読み込むCSVだけを取得します。Drive上のファイルは変更しません。";}
+   catch{prepared=false;status.textContent="Driveの選択画面を開けません。許可済みCSVなら「CSVのリンクで開く」を使えます。";}
    sync();
  };
  showFields();sync();
@@ -727,8 +742,8 @@ function bindDrive(opener){
    try{localStorage.removeItem(driveConfigKey);}catch{status.textContent="設定を解除できませんでした。";return;}
    config=null;showFields();prepare();
  });
- choose.addEventListener("click",()=>{
-   if(!config||!prepared||running||dbBusy||busy)return;
+ const start=(linkDoc=null)=>{
+   if(!config||(linkDoc?!identityReady:!prepared)||running||dbBusy||busy)return;
    const selectedConfig=config;
    running=true;sync();status.textContent="Googleの認証画面を開いています…";
    const finish=()=>{running=false;sync();};
@@ -741,7 +756,7 @@ function bindDrive(opener){
          if(response.error||!response.access_token){authError();return;}
          opener.close(); // Native dialog is above the Google Picker, so hide it first.
          try{
-           const doc=await pickDriveFile(selectedConfig,response.access_token);
+           const doc=linkDoc??await pickDriveFile(selectedConfig,response.access_token);
            if(!doc){status.textContent="ファイルの選択を取り消しました。";if(!opener.open)opener.showModal();return;}
            if(!canLeaveDb())return;
            await dbWork(async()=>{
@@ -758,6 +773,12 @@ function bindDrive(opener){
      });
      client.requestAccessToken();
    }catch{authError();}
+ };
+ choose.addEventListener("click",()=>start());
+ el("driveLinkForm").addEventListener("submit",event=>{
+   event.preventDefault();
+   try{start(getDriveLinkDoc(el("driveLinkInput").value));}
+   catch(error){status.textContent=error.message;}
  });
  return prepare;
 }
