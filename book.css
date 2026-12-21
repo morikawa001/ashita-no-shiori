@@ -156,3 +156,20 @@
 @media(prefers-reduced-motion:reduce){
  #book.book-reveal{animation:none}
 }
+
+/* A printed table of contents, with a shorter rhythm for chapter jumps. */
+.toc-intro{display:grid;place-content:center;text-align:center;min-height:285px;flex:1;color:var(--muted);padding:22px 0}
+.toc-mark{color:#83504a;font-size:2rem}
+.toc-intro h1{margin:8px 0 10px;color:var(--ink);letter-spacing:.22em}
+.toc-intro p,.toc-note{color:var(--muted);font-size:.9rem;line-height:1.65}
+.toc-leaf h2{margin:30px 0 21px;font-size:clamp(1.5rem,3vw,2.16rem)}
+.contents-list{list-style:none;margin:0 0 19px;padding:0}
+.contents-list li+li{border-top:1px solid var(--rule)}
+.contents-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;width:100%;min-height:66px;padding:8px 5px;text-align:left;color:var(--ink);background:none;border:0;border-radius:3px;font:inherit;cursor:pointer}
+.contents-list button:hover,.contents-list button:focus-visible{background:#9f6e3f24}
+.toc-entry strong{display:block;line-height:1.55;letter-spacing:.04em}
+.toc-entry small,.toc-folio{color:var(--muted);font-size:.86rem}
+.toc-folio{font-variant-numeric:tabular-nums;white-space:nowrap}
+.toc-note{margin-bottom:19px}
+.book.is-riffling{--turn-duration:240ms;--turn-ease:cubic-bezier(.32,.1,.41,.95)}
+@media(max-width:740px){.toc-intro{min-height:125px;padding:18px 0}.toc-intro h1{margin-top:4px}.toc-leaf h2{margin:21px 0 12px}}
