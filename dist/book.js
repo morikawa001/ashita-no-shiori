@@ -1,21 +1,25 @@
 "use strict";
-const records=[
+let records=[
   ['2026-12-08',66.4],['2026-12-09',66.2],['2026-12-10',66.3],['2026-12-11',65.9],['2026-12-12',66.0],['2026-12-13',65.8],['2026-12-14',65.9],['2026-12-15',65.7],['2026-12-16',65.6]];
-const pages=[
+let pages=[
   {steps:6120,chapter:"第一話",roman:"I",title:"雨上がりの青い糸",text:["雨が上がると、石畳のすき間に青い糸が一本残っていた。ソルはしゃがみ込み、そこから裏通りの古書店を見上げた。窓の向こうで、白い猫が古い地図の上に座っている。","店主いわく、その猫は昨晩から家に帰っていないらしい。青い糸は首輪からほつれたものだった。「さて、先に知っているのはどっちだろうね。猫のほうか、地図のほうか」"]},
   {steps:8100,chapter:"第二話",roman:"II",title:"古書店の小さな鍵",text:["古書店の裏階段を上ると、三段目で猫が振り返った。踏み板の端には、薄い真鍮の鍵が挟まっていた。猫は鍵ではなく、階段の向こうの扉を見ている。","扉の下には、昨日の日付で止まった配達票が一枚。ソルがそれを拾ったとき、通りの時計が五時を打った。扉の向こうで、待ちくたびれたような足音がした。"]},
   {steps:6940,chapter:"第三話",roman:"III",title:"霧のなかの栞",text:["夕暮れの霧が街灯をぼかすころ、古書店の奥で白い猫が小さく鳴いた。真鍮の鍵で開いたのは扉ではなく、その脇に置かれた郵便受けだった。中には、青い糸を挟んだ栞が一枚。","裏には「帰り道は、明かりのある方へ」とあった。顔を上げると、通りの向こうでパン屋がまだ灯りをつけている。猫は先に石畳へ飛び下りて、そこでこちらを待った。"]}];
 const INTRO=-2, CONTENTS=-1;
 let index=INTRO;
+let activeDb=null;
 const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
 const local=iso=>iso.slice(0,4)+"年"+Number(iso.slice(5,7))+"月"+Number(iso.slice(8))+"日";
 function svg(tag,attrs,txt){const s=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>s.setAttribute(k,v));if(txt!==undefined)s.textContent=txt;return s;}
 function draw(data){
- const y=v=>116-(v-65.4)/1.2*95, x=i=>48+i*(348/6), g=el("plot");
+ const values=data.map(([,v])=>v);
+ const base=activeDb?Math.floor(Math.min(...values)-.25):65.4;
+ const top=activeDb?Math.max(base+1,Math.ceil(Math.max(...values)+.25)):66.6;
+ const y=v=>116-(v-base)/(top-base)*95, x=i=>48+i*(348/6), g=el("plot");
  const shape=data.map(([date,v],i)=>[x(i),y(v)]);
  g.replaceChildren();
- for(const v of [66.6,66.0,65.4]){
+ for(const v of [top,(top+base)/2,base]){
    g.append(svg("path",{d:"M48 "+y(v)+" H396",stroke:"#735438",opacity:".45","stroke-width":1,"stroke-dasharray":"3 4"}),svg("text",{x:4,y:y(v)+4,fill:"#65503c","font-size":14},v.toFixed(1)));
  }
  g.append(svg("polygon",{points:[...shape,[396,116],[48,116]].map(p=>p.join(",")).join(" "),fill:"#44634d",opacity:".12"}),svg("polyline",{points:shape.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#385442","stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));
@@ -36,7 +40,7 @@ function render(){
  el("toContents").hidden=atIntro||atContents;
  el("prev").disabled=atIntro;
  el("next").disabled=index===pages.length-1;
- el("next").textContent=atIntro?"目次へ　›":atContents?"第一話を読む　›":"次の頁　›";
+ el("next").textContent=atIntro?"目次へ　›":atContents?(pages.length?"第一話を読む　›":"読める章はありません"):"次の頁　›";
  el("prev").textContent=atContents?"‹　はじめに":index===0?"‹　目次":"‹　前の頁";
  el("count").textContent=atIntro?"はじめに":atContents?"目次":(index+1)+" / "+pages.length;
  if(atIntro||atContents)return;
@@ -181,6 +185,7 @@ function flipTo(target){
  step();
 }
 function buildContents(){
+ el("tocNote").textContent=pages.length?"読みたい章を選ぶと、その頁へ移ります。":"このファイルには、まだ日記がありません。";
  el("contentsList").replaceChildren(...pages.map((page,i)=>{
    const li=document.createElement("li"), button=document.createElement("button");
    button.type="button";
@@ -260,26 +265,29 @@ function syncCoverHeight(){
  stage.style.setProperty("--right-height",right.height+"px");
  cover.style.setProperty("--cover-page-height",(compactBook.matches?left.bottom-outer.top:outer.height)+"px");
 }
+let fileHandle=null, fileStamp=null, dbDirty=false, refreshingGoals=()=>{}, dbBusy=false;
+const settingsKey="ashita-no-shiori.goals.v1";
+const monthKey=/^\d{4}-(0[1-9]|1[0-2])$/;
+function readGoals(){
+ return activeDb?activeDb.settings:JSON.parse(localStorage.getItem(settingsKey)||"{}")||{};
+}
 function bindGoals(){
- const key="ashita-no-shiori.goals.v1";
  const form=el("goalForm"), weight=el("goalWeight"), steps=el("goalSteps"), status=el("goalStatus");
- const month=el("goalMonth"), budget=el("goalBudget");
- const date=new Date(), monthKey=/^\d{4}-(0[1-9]|1[0-2])$/;
+ const month=el("goalMonth"), budget=el("goalBudget"), date=new Date();
  month.value=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
- const read=()=>JSON.parse(localStorage.getItem(key)||"{}")||{};
  const showBudget=()=>{
    month.setCustomValidity("");
-   try {
-     const amount=read().budgets?.[month.value];
-     budget.value=amount??"";
-   } catch {budget.value="";}
+   try {budget.value=readGoals().budgets?.[month.value]??"";} catch {budget.value="";}
  };
- try {
-   const stored=read();
+ refreshingGoals=()=>{
+   const stored=readGoalsSafe();
    weight.value=stored.weight??"";
    steps.value=stored.steps??"";
- } catch {}
- showBudget();
+   el("goalNote").textContent=activeDb?"設定を入力したあと、左のデータファイルの保存ボタンでファイルに書き込みます。":"ファイルを開いていないときは、このブラウザーに保存します。";
+   status.textContent="";
+   showBudget();
+ };
+ refreshingGoals();
  month.addEventListener("input",showBudget);
  form.addEventListener("input",()=>{status.textContent="";});
  form.addEventListener("submit",event=>{
@@ -287,18 +295,135 @@ function bindGoals(){
    month.setCustomValidity(monthKey.test(month.value)?"":"対象月を YYYY-MM の形式で入力してください。");
    if(!form.reportValidity())return;
    try {
-     const budgets={...read().budgets};
+     const budgets={...readGoals().budgets};
      if(budget.value==="")delete budgets[month.value];
      else budgets[month.value]=budget.value;
-     localStorage.setItem(key,JSON.stringify({weight:weight.value,steps:steps.value,budgets}));
-     status.textContent="このブラウザーに設定を保存しました。";
-   } catch {
-     status.textContent="このブラウザーでは保存できませんでした。";
-   }
+     const settings={weight:weight.value,steps:steps.value,budgets};
+     if(activeDb){
+       activeDb.settings=settings;
+       dbDirty=true;
+       status.textContent="設定を反映しました。データファイルを保存してください。";
+       updateDbButtons();
+     }else{
+       localStorage.setItem(settingsKey,JSON.stringify(settings));
+       status.textContent="このブラウザーに設定を保存しました。";
+     }
+   } catch {status.textContent="設定を保存できませんでした。";}
  });
+}
+function readGoalsSafe(){try{return readGoals();}catch{return {};}}
+const dbFormat="ashita-no-shiori";
+const fileTypes=[{description:"あしたの栞 データファイル",accept:{"application/json":[".json"]}}];
+function validateDb(data){
+ const object=x=>x&&typeof x==="object"&&!Array.isArray(x);
+ const count=x=>Number.isSafeInteger(x)&&x>=0;
+ const word=x=>typeof x==="string"&&x.length>0&&x.length<500;
+ const date=x=>typeof x==="string"&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x)&&new Date(x).toISOString().slice(0,10)===x;
+ const numeric=(x,integer,allowZero=false)=>(x===""||x===undefined)||((typeof x==="string"||typeof x==="number")&&String(x).trim()!==""&&Number.isFinite(Number(x))&&(allowZero?Number(x)>=0:Number(x)>0)&&(!integer||Number.isSafeInteger(Number(x))));
+ if(!object(data)||data.format!==dbFormat||data.version!==1||!Array.isArray(data.records)||!Array.isArray(data.pages)||(data.pages.length&&data.records.length<data.pages.length+6))throw Error("この形式のデータファイルは読み込めません。");
+ if(!data.records.every((r,i,all)=>Array.isArray(r)&&r.length===2&&date(r[0])&&typeof r[1]==="number"&&Number.isFinite(r[1])&&r[1]>0&&(!i||all[i-1][0]<r[0])))throw Error("体重記録の日付または数値を確認してください。");
+ if(!data.pages.every(p=>object(p)&&count(p.steps)&&word(p.chapter)&&word(p.roman)&&word(p.title)&&Array.isArray(p.text)&&p.text.every(x=>typeof x==="string")))throw Error("日記の形式が正しくありません。");
+ const goals=data.settings??{}, budgets=goals.budgets??{};
+ if(!object(goals)||!object(budgets)||!numeric(goals.weight,false)||!numeric(goals.steps,true)||!Object.entries(budgets).every(([m,x])=>monthKey.test(m)&&numeric(x,true,true)))throw Error("目標または予算の形式が正しくありません。");
+ return {...data,settings:{...goals,budgets:{...budgets}}};
+}
+function updateDbButtons(){
+ el("dbOpen").disabled=el("dbNew").disabled=el("dbSaveAs").disabled=dbBusy;
+ el("dbSave").disabled=dbBusy||!fileHandle;
+ const name=activeDb?(dbName||"新しいデータファイル"):"見本を表示中";
+ el("dbName").textContent=name+(dbDirty?"（未保存）":"");
+}
+let dbName="";
+function activateDb(data,name,handle,stamp){
+ activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
+ records=data.records;pages=data.pages;index=INTRO;
+ el("dataOrigin").textContent="データファイルの記録";
+ el("dataCaption").textContent="開いたファイルの内容は、公開サイトに送信されません。";
+ refreshingGoals();
+ buildContents();
+ render();
+ updateDbButtons();
+}
+function dbInfo(text){el("dbStatus").textContent=text;}
+async function dbWork(action){
+ if(dbBusy||busy)return;
+ dbBusy=true;updateDbButtons();
+ try{await action();}
+ catch(error){
+   if(error?.name!=="AbortError")dbInfo(error?.name==="NotAllowedError"?"ファイルへのアクセスが許可されませんでした。":(error?.message||"ファイルを処理できませんでした。"));
+ } finally {dbBusy=false;updateDbButtons();}
+}
+function canLeaveDb(){return !dbDirty||window.confirm("現在のファイルに未保存の設定があります。保存せずに切り替えますか？");}
+const fingerprint=file=>file.lastModified+":"+file.size;
+async function openDb(file,handle=null){
+ if(!file||file.size>10*1024*1024)throw Error("10 MB以下のデータファイルを選んでください。");
+ let parsed;
+ try{parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,""));}catch{throw Error("JSONファイルとして読み込めませんでした。");}
+ activateDb(validateDb(parsed),file.name,handle,fingerprint(file));
+ dbInfo("ファイルを読み込みました。");
+}
+function downloadDb(data,name){
+ const blob=new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"});
+ const url=URL.createObjectURL(blob), link=document.createElement("a");
+ link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function writeDb(handle,data){
+ const writable=await handle.createWritable();
+ try{await writable.write(JSON.stringify(data,null,2)+"\n");await writable.close();}
+ catch(error){try{await writable.abort();}catch{}throw error;}
+ return fingerprint(await handle.getFile());
+}
+async function writeNewFile(data,suggestedName){
+ if(typeof window.showSaveFilePicker==="function"){
+   let handle;
+   try{handle=await window.showSaveFilePicker({suggestedName,types:fileTypes});}
+   catch(error){if(error?.name!=="SecurityError"&&error?.name!=="NotSupportedError")throw error;}
+   if(handle)return {handle,stamp:await writeDb(handle,data),name:handle.name};
+ }
+ downloadDb(data,suggestedName);
+ return {handle:null,stamp:null,name:suggestedName};
+}
+function bindDb(){
+ el("dbOpen").addEventListener("click",()=>{
+   if(dbBusy||busy||!canLeaveDb())return;
+   if(typeof window.showOpenFilePicker!=="function"){el("dbInput").click();return;}
+   dbWork(async()=>{
+     const [handle]=await window.showOpenFilePicker({multiple:false,types:fileTypes});
+     await openDb(await handle.getFile(),handle);
+   });
+ });
+ el("dbInput").addEventListener("change",event=>{
+   const file=event.target.files[0];event.target.value="";
+   if(file)dbWork(()=>openDb(file));
+ });
+ el("dbNew").addEventListener("click",()=>{
+   if(dbBusy||busy||!canLeaveDb())return;
+   dbWork(async()=>{
+     const fresh={format:dbFormat,version:1,settings:{},records:[],pages:[]};
+     const result=await writeNewFile(fresh,"ashita-no-shiori-new.json");
+     activateDb(fresh,result.name,result.handle,result.stamp);
+     dbInfo(result.handle?"空のデータファイルを作成して保存しました。":"空のデータファイルのダウンロードを開始しました。");
+   });
+ });
+ el("dbSaveAs").addEventListener("click",()=>dbWork(async()=>{
+   const data=activeDb??{format:dbFormat,version:1,settings:readGoalsSafe(),records,pages};
+   const result=await writeNewFile(data,dbName||"ashita-no-shiori.json");
+   activateDb(data,result.name,result.handle,result.stamp);
+   dbInfo(result.handle?"選んだ場所に保存しました。":"ダウンロードを開始しました。保存先はブラウザーの設定に従います。");
+ }));
+ el("dbSave").addEventListener("click",()=>dbWork(async()=>{
+   if(!activeDb||!fileHandle)return;
+   if(fingerprint(await fileHandle.getFile())!==fileStamp)throw Error("別の場所で更新されたため、上書きしませんでした。「保存場所を指定」で別ファイルに保存できます。");
+   fileStamp=await writeDb(fileHandle,activeDb);
+   dbDirty=false;dbInfo("ファイルに上書き保存しました。");
+ }));
+ window.addEventListener("beforeunload",event=>{if(dbDirty){event.preventDefault();event.returnValue="";}});
+ updateDbButtons();
 }
 buildContents();
 bindGoals();
+bindDb();
 render();
 showCover(true);
 syncCoverHeight();

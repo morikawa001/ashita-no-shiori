@@ -203,3 +203,13 @@
 .goal-month input{grid-column:2 / -1}
 .goal-form{gap:8px}
 .goal-form input,.goal-save{min-height:36px}
+
+.intro-note:has(+ .db-panel){flex:0;padding:18px 0 12px;gap:6px}
+.intro-note:has(+ .db-panel) .toc-mark{font-size:1.5rem}
+.db-panel{border-top:1px solid var(--rule);padding:12px 0 8px;margin-bottom:6px;color:var(--muted)}
+.db-panel h2{margin:0 0 6px;text-align:left;font-size:1.08rem}
+.db-panel p{font-size:.84rem;line-height:1.45;overflow-wrap:anywhere}
+.db-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
+.db-actions button{min-height:36px;padding:3px 5px;border:1px solid #8a694b;border-radius:4px;color:var(--ink);background:#f6eacb;font:inherit;font-size:.85rem;cursor:pointer}
+.db-actions button:hover:not(:disabled){background:#e6d5ac}
+.db-actions button:disabled{opacity:.5;cursor:default}
