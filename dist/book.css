@@ -139,3 +139,20 @@
 @media(max-width:740px){
  #cover{min-height:var(--cover-page-height,clamp(379px,92vw,458px))}
 }
+
+/* Reveal the first spread only after the cover has finished opening. */
+#book{
+ --opening-rise:18px;
+}
+#book.book-awaiting{opacity:0}
+#book.book-reveal{animation:reveal-spread 680ms cubic-bezier(.22,.61,.36,1) both}
+@keyframes reveal-spread{
+ from{opacity:0;transform:translateY(var(--opening-rise))}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:740px){
+ #book{--opening-rise:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #book.book-reveal{animation:none}
+}

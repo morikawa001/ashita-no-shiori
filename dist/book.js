@@ -61,13 +61,13 @@ function geometry(node,base){
 function setGeometry(node,rect){
  Object.assign(node.style,Object.fromEntries(Object.entries(rect).map(([k,v])=>[k,v+"px"])));
 }
-function cleanAfter(node,name,ms,done){
+function cleanAfter(node,name,ms,done,remove=true){
  let timer;
  const finish=()=>{
    clearTimeout(timer);
    node.removeEventListener("animationend",end);
    node.removeEventListener("animationcancel",end);
-   node.remove();
+   if(remove)node.remove();
    done();
  };
  function end(e){if(e.target===node&&e.animationName===name)finish();}
@@ -77,19 +77,31 @@ function cleanAfter(node,name,ms,done){
 }
 function openBook(){
  if(!closed||busy)return;
- const rect=geometry(cover,stage);
- const lift=motion.matches?null:decorativeCopy(cover);
- if(lift){
-   lift.classList.add("cover-lift");
-   setGeometry(lift,rect);
+ if(motion.matches){
+   showCover(false);
+   el("record").focus({preventScroll:true});
+   return;
  }
+ const lift=decorativeCopy(cover);
+ lift.classList.add("cover-lift");
+ setGeometry(lift,geometry(cover,stage));
+ busy=true;
+ book.inert=true;
+ book.classList.add("book-awaiting");
  showCover(false);
- if(lift){
-   busy=true;
-   stage.append(lift);
-   cleanAfter(lift,"lift-cover",1080,()=>{busy=false;});
- }
- el("record").focus({preventScroll:true});
+ stage.append(lift);
+ const ready=()=>{
+   book.classList.remove("book-reveal");
+   book.inert=false;
+   busy=false;
+   el("record").focus({preventScroll:true});
+ };
+ cleanAfter(lift,"lift-cover",1080,()=>{
+   book.classList.remove("book-awaiting");
+   if(motion.matches){ready();return;}
+   book.classList.add("book-reveal");
+   cleanAfter(book,"reveal-spread",680,ready,false);
+ });
 }
 function closeBook(){
  if(closed||busy)return;
