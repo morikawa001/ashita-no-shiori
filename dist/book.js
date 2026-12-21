@@ -209,7 +209,7 @@ el("closeBook").addEventListener("click",closeBook);
 el("prev").addEventListener("click",()=>turn(index-1));
 el("next").addEventListener("click",()=>turn(index+1));
 document.addEventListener("keydown",e=>{
- if(closed||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(closed||el("saveLocation").open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();turn(index+(e.key==="ArrowRight"?1:-1));}
 });
 let start;
@@ -493,12 +493,30 @@ function bindDb(){
      dbInfo(result.handle?"空のデータファイルを作成して保存しました。":"空のデータファイルのダウンロードを開始しました。");
    });
  });
- el("dbSaveAs").addEventListener("click",()=>dbWork(async()=>{
-   const data=activeDb??{format:dbFormat,version:1,settings:readGoalsSafe(),records,pages};
-   const result=await writeNewFile(data,dbName?dbName.replace(/\.(csv|json)$/i,"")+".csv":"ashita-no-shiori.csv");
-   activateDb(data,result.name,result.handle,result.stamp);
-   dbInfo(result.handle?"選んだ場所に保存しました。":"ダウンロードを開始しました。保存先はブラウザーの設定に従います。");
- }));
+ const modal=el("saveLocation");
+ const draft=()=>activeDb??{format:dbFormat,version:1,settings:readGoalsSafe(),records,pages};
+ const csvName=()=>dbName?dbName.replace(/\.(csv|json)$/i,"")+".csv":"ashita-no-shiori.csv";
+ el("dbSaveAs").addEventListener("click",()=>{
+   if(dbBusy||busy)return;
+   const native=typeof window.showSaveFilePicker==="function";
+   el("chooseSaveLocation").disabled=!native;
+   el("pickerUnavailable").hidden=native;
+   el("saveLocationStatus").textContent="";
+   modal.showModal();
+ });
+ el("chooseSaveLocation").addEventListener("click",()=>{
+   modal.close();
+   dbWork(async()=>{
+     const data=draft();
+     const result=await writeNewFile(data,csvName());
+     activateDb(data,result.name,result.handle,result.stamp);
+     dbInfo(result.handle?"選んだ場所に保存しました。同期フォルダの場合は、クラウド側の同期完了を確認してください。":"ダウンロードを開始しました。ブラウザーの保存先をご確認ください。");
+   });
+ });
+ el("downloadBookCopy").addEventListener("click",()=>{
+   downloadDb(draft(),csvName());
+   el("saveLocationStatus").textContent="CSVのコピーのダウンロードを開始しました。開いているファイルは変更していません。";
+ });
  el("dbSave").addEventListener("click",()=>dbWork(async()=>{
    if(!activeDb||!fileHandle)return;
    if(fingerprint(await fileHandle.getFile())!==fileStamp)throw Error("別の場所で更新されたため、上書きしませんでした。「保存場所を指定」で別ファイルに保存できます。");

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、あしたの栞の試作。"><title>あしたの栞</title><link rel="stylesheet" href="book.css?v=book-csv"><script defer src="book.js?v=book-csv"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、あしたの栞の試作。"><title>あしたの栞</title><link rel="stylesheet" href="book.css?v=cloud-save"><script defer src="book.js?v=cloud-save"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> あしたの栞</div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -41,7 +41,7 @@
       <button id="dbOpen" type="button">ファイルを開く</button>
       <button id="dbNew" type="button">新しく作成</button>
       <button id="dbSave" type="button" disabled>上書き保存</button>
-      <button id="dbSaveAs" type="button">保存場所を指定</button>
+      <button id="dbSaveAs" type="button" aria-haspopup="dialog">保存場所を指定</button>
     </div>
     <input id="dbInput" type="file" accept=".csv,.json,text/csv,application/json" hidden>
     <p id="dbStatus" role="status"></p>
@@ -80,4 +80,24 @@
 </div>
 <nav aria-label="ページをめくる" class="nav" id="pageNav"><button id="prev" type="button">‹　前の頁</button><span id="count" aria-live="polite"></span><button id="next" type="button">次の頁　›</button></nav>
 <div class="binding-nav" id="bindingNav"><button id="toContents" type="button" hidden>目次に戻る</button><button id="closeBook" type="button">表紙に戻る</button></div>
-<p class="caption" id="dataCaption">架空の記録で試す、非連携の見本です。</p></main></body></html>
+<p class="caption" id="dataCaption">架空の記録で試す、非連携の見本です。</p></main>
+<dialog id="saveLocation" class="save-location" aria-labelledby="saveLocationTitle">
+  <div class="save-location-head"><h2 id="saveLocationTitle">CSVの保存場所</h2><form method="dialog"><button type="submit" aria-label="閉じる">閉じる</button></form></div>
+  <section>
+    <h3>パソコンや同期フォルダに保存</h3>
+    <p>保存画面で、パソコン内のフォルダや、エクスプローラー・Finderに表示される Google Drive、OneDrive、Dropbox などの同期フォルダを選べます。</p>
+    <button id="chooseSaveLocation" type="button">保存先を選ぶ</button>
+    <p id="pickerUnavailable" hidden>このブラウザーでは保存先を直接選べません。下の「CSVをダウンロード」をお使いください。</p>
+  </section>
+  <section>
+    <h3>ブラウザーでクラウドにアップロード</h3>
+    <p>同期フォルダがない場合は、CSVをダウンロードして、ご自身の非公開フォルダへアップロードしてください。</p>
+    <div class="save-location-links">
+      <button id="downloadBookCopy" type="button">CSVをダウンロード</button>
+      <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Google Driveを開く</a>
+      <a href="https://onedrive.live.com/" target="_blank" rel="noopener noreferrer">OneDriveを開く</a>
+    </div>
+    <p id="saveLocationStatus" role="status"></p>
+  </section>
+</dialog>
+</body></html>
