@@ -38,12 +38,127 @@ function render(){
  el("count").textContent=(index+1)+" / "+pages.length;
  draw(data);
 }
-function turn(n,button){if(n<0||n>=pages.length||index===n)return;index=n;render();if(button?.disabled)el(button.id==="prev"?"next":"prev").focus();const book=el("book");book.classList.remove("turn");void book.offsetWidth;book.classList.add("turn");}
-el("prev").addEventListener("click",e=>turn(index-1,e.currentTarget));el("next").addEventListener("click",e=>turn(index+1,e.currentTarget));
+const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), binding=el("bindingNav");
+const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+let closed=false, busy=false;
+function showCover(show){
+ closed=show;
+ cover.hidden=!show;
+ book.hidden=nav.hidden=binding.hidden=show;
+}
+function decorativeCopy(node){
+ const copy=node.cloneNode(true);
+ copy.removeAttribute("id");
+ copy.querySelectorAll("[id]").forEach(child=>child.removeAttribute("id"));
+ copy.setAttribute("aria-hidden","true");
+ copy.inert=true;
+ return copy;
+}
+function geometry(node,base){
+ const rect=node.getBoundingClientRect(), origin=base.getBoundingClientRect();
+ return {top:rect.top-origin.top,left:rect.left-origin.left,width:rect.width,height:rect.height};
+}
+function setGeometry(node,rect){
+ Object.assign(node.style,Object.fromEntries(Object.entries(rect).map(([k,v])=>[k,v+"px"])));
+}
+function cleanAfter(node,name,ms,done){
+ let timer;
+ const finish=()=>{
+   clearTimeout(timer);
+   node.removeEventListener("animationend",end);
+   node.removeEventListener("animationcancel",end);
+   node.remove();
+   done();
+ };
+ function end(e){if(e.target===node&&e.animationName===name)finish();}
+ node.addEventListener("animationend",end);
+ node.addEventListener("animationcancel",end);
+ timer=setTimeout(finish,ms+120);
+}
+function openBook(){
+ if(!closed||busy)return;
+ const rect=geometry(cover,stage);
+ const lift=motion.matches?null:decorativeCopy(cover);
+ if(lift){
+   lift.classList.add("cover-lift");
+   setGeometry(lift,rect);
+ }
+ showCover(false);
+ if(lift){
+   busy=true;
+   stage.append(lift);
+   cleanAfter(lift,"lift-cover",1080,()=>{busy=false;});
+ }
+ el("record").focus({preventScroll:true});
+}
+function closeBook(){
+ if(closed||busy)return;
+ showCover(true);
+ el("openBook").focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+function turn(n){
+ if(closed||busy||n<0||n>=pages.length||index===n)return;
+ const forward=n>index;
+ const focus=document.activeElement;
+ if(!motion.matches){
+   const from=book.querySelector(forward?".leaf.right":".leaf.left");
+   const still=book.querySelector(forward?".leaf.left":".leaf.right");
+   const mask=decorativeCopy(still);
+   mask.classList.add("hold-leaf");
+   setGeometry(mask,geometry(still,book));
+   const flip=document.createElement("div");
+   flip.className="turn-leaf "+(forward?"forward":"backward");
+   flip.setAttribute("aria-hidden","true");
+   flip.inert=true;
+   setGeometry(flip,geometry(from,book));
+   const front=decorativeCopy(from);
+   front.classList.add("turn-front");
+   const back=document.createElement("div");
+   back.className="turn-back";
+   const edge=document.createElement("span");
+   edge.className="turn-curl";
+   flip.append(front,back,edge);
+   book.append(mask,flip);
+   busy=true;
+   cleanAfter(flip,"turn-sheet",1120,()=>{mask.remove();busy=false;});
+ }
+ index=n;
+ render();
+ if(focus===el("prev") && focus.disabled)el("next").focus({preventScroll:true});
+ if(focus===el("next") && focus.disabled)el("prev").focus({preventScroll:true});
+}
+el("openBook").addEventListener("click",openBook);
+el("closeBook").addEventListener("click",closeBook);
+el("prev").addEventListener("click",()=>turn(index-1));
+el("next").addEventListener("click",()=>turn(index+1));
+document.addEventListener("keydown",e=>{
+ if(closed||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();turn(index+(e.key==="ArrowRight"?1:-1));}
+});
 let start;
-el("book").addEventListener("touchstart",e=>{if(e.target.closest("button,summary"))return;const t=e.changedTouches[0];start=[t.clientX,t.clientY];},{passive:true});
-el("book").addEventListener("touchend",e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-start[0],dy=t.clientY-start[1];start=null;if(Math.abs(dx)>68&&Math.abs(dx)>Math.abs(dy)*1.6)turn(index+(dx<0?1:-1));},{passive:true});
-el("book").addEventListener("touchcancel",()=>{start=null;},{passive:true});
+book.addEventListener("touchstart",e=>{
+ start=null;
+ if(e.touches.length!==1||e.target.closest("button,summary"))return;
+ const t=e.changedTouches[0];start=[t.clientX,t.clientY];
+},{passive:true});
+book.addEventListener("touchend",e=>{
+ if(!start)return;
+ const t=e.changedTouches[0],dx=t.clientX-start[0],dy=t.clientY-start[1];
+ start=null;
+ if(Math.abs(dx)>68&&Math.abs(dx)>Math.abs(dy)*1.6)turn(index+(dx<0?1:-1));
+},{passive:true});
+book.addEventListener("touchcancel",()=>{start=null;},{passive:true});
 let total=0,last=0,turned=false;
-el("book").addEventListener("wheel",e=>{if(e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.5)return;const now=performance.now();if(now-last>230){total=0;turned=false;}if(e.cancelable)e.preventDefault();last=now;if(turned)return;total+=e.deltaX*(e.deltaMode===1?16:1);if(Math.abs(total)>90){turn(index+(total>0?1:-1));turned=true;}},{passive:false});
+book.addEventListener("wheel",e=>{
+ if(e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.5||!e.deltaX)return;
+ const now=performance.now();
+ if(now-last>230){total=0;turned=false;}
+ last=now;
+ if(e.cancelable)e.preventDefault();
+ if(turned)return;
+ total+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?book.clientWidth:1);
+ if(Math.abs(total)>90){turn(index+(total>0?1:-1));turned=true;}
+},{passive:false});
 render();
+showCover(true);
