@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=cover-knock"><script defer src="book.js?v=cover-knock"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=open-cloud"><script defer src="book.js?v=open-cloud"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -38,7 +38,7 @@
     <h2 id="dbTitle">データファイル</h2>
     <p id="dbName">見本を表示中</p>
     <div class="db-actions">
-      <button id="dbOpen" type="button">ファイルを開く</button>
+      <button id="dbOpen" type="button" aria-haspopup="dialog">ファイルを開く</button>
       <button id="dbNew" type="button">新しく作成</button>
       <button id="dbSave" type="button" disabled>上書き保存</button>
       <button id="dbSaveAs" type="button" aria-haspopup="dialog">保存場所を指定</button>
@@ -98,6 +98,28 @@
       <a href="https://onedrive.live.com/" target="_blank" rel="noopener noreferrer">OneDriveを開く</a>
     </div>
     <p id="saveLocationStatus" role="status"></p>
+  </section>
+</dialog>
+<dialog id="openLocation" class="save-location" aria-labelledby="openLocationTitle">
+  <div class="save-location-head"><h2 id="openLocationTitle">データファイルを開く</h2><form method="dialog"><button type="submit" aria-label="閉じる">閉じる</button></form></div>
+  <section id="openSyncedSection">
+    <h3>パソコンや同期フォルダから開く</h3>
+    <p>ファイルの選択画面で、PC内や、同期済みの Google Drive、OneDrive、Dropbox などのフォルダからCSVを選べます。</p>
+    <button id="openSyncedFile" type="button">PC・同期フォルダから選ぶ</button>
+  </section>
+  <section>
+    <h3>端末の「ファイル」から開く</h3>
+    <p>Google Drive、OneDrive、iCloud Drive などが端末のファイル選択画面の「場所」に表示されていれば、そこにあるCSVを選べます。</p>
+    <button id="openDeviceFile" type="button">端末のファイルから選ぶ</button>
+    <p id="openLocationStatus" role="status"></p>
+  </section>
+  <section>
+    <h3>クラウドが選択画面に出ないとき</h3>
+    <p>サービスのウェブ画面からCSVをダウンロードし、端末のファイルから開いてください。</p>
+    <div class="save-location-links">
+      <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Google Driveを開く</a>
+      <a href="https://onedrive.live.com/" target="_blank" rel="noopener noreferrer">OneDriveを開く</a>
+    </div>
   </section>
 </dialog>
 </body></html>
