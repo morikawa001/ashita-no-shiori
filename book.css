@@ -171,7 +171,7 @@
 .toc-entry small,.toc-folio{color:var(--muted);font-size:.86rem}
 .toc-folio{font-variant-numeric:tabular-nums;white-space:nowrap}
 .toc-note{margin-bottom:19px}
-.book.is-riffling{--turn-duration:240ms;--turn-ease:cubic-bezier(.32,.1,.41,.95)}
+.book.is-riffling{--turn-duration:var(--riffle-duration,1120ms);--turn-ease:cubic-bezier(.32,.1,.41,.95)}
 @media(max-width:740px){.toc-intro{min-height:125px;padding:18px 0}.toc-intro h1{margin-top:4px}.toc-leaf h2{margin:21px 0 12px}}
 
 /* Size the binding from the original spread rather than the currently open page. */
