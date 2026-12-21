@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、あしたの栞の試作。"><title>あしたの栞</title><link rel="stylesheet" href="book.css?v=cloud-save"><script defer src="book.js?v=cloud-save"></script></head>
-<body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> あしたの栞</div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=cover-knock"><script defer src="book.js?v=cover-knock"></script></head>
+<body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
 <section class="cover" id="cover" aria-labelledby="coverTitle" hidden>
@@ -10,10 +10,10 @@
     <span class="cover-corner top-left" aria-hidden="true">❦</span><span class="cover-corner top-right" aria-hidden="true">❦</span>
     <span class="cover-corner bottom-left" aria-hidden="true">❦</span><span class="cover-corner bottom-right" aria-hidden="true">❦</span>
     <p class="cover-series">街角の探偵手帳</p>
-    <h1 id="coverTitle">あしたの栞</h1>
+    <h1 id="coverTitle" lang="en">Tomorrow’s Bookmark</h1>
     <p class="cover-subtitle">足あとと、小さな物語</p>
     <div class="cover-engraving" aria-hidden="true"><svg viewBox="0 0 300 111" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="cover-hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="currentColor" stroke-width=".6" opacity=".65"/></pattern></defs><path d="M30 91c77 11 162 12 243-4M46 101c61 4 122 5 204-3M54 86h189M170 82l18 8m-30-8 8 10m-21-10-5 8" stroke="currentColor" opacity=".55"/><path d="M82 86V42l34-25 35 25v44m-77-42 42-33 43 33M88 47h55m-32 39V61h18v25M91 57h12v14H91zm43-2h10v16h-10z" stroke="currentColor" stroke-width="1.5"/><path d="M83 42l33-25 35 25zm7 9h53v32H90z" fill="url(#cover-hatch)" opacity=".30"/><path d="M150 86V55l26-19 31 19v31m-61-29 30-25 36 25m-46 4h21v13h-21zM66 85V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5m143 50V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5" stroke="currentColor" stroke-width="1.2"/><path d="M242 17a14 14 0 1 0 14 16 13 13 0 0 1-14-16zM220 23h8m-4-4v8M265 52h6m-3-3v6M228 63h4m-2-2v4" stroke="currentColor"/><path d="M47 84c6-5 14-4 19 0m150 0c8-5 16-4 24 0M122 91l-17 6m27-5-8 8m57-6 22 5" stroke="currentColor" opacity=".65"/></svg></div>
-    <button id="openBook" type="button" aria-controls="book">栞の頁を開く</button>
+    <button id="openBook" type="button" aria-controls="book" title="表紙をダブルクリック、または2回タップでも開けます">栞の頁を開く</button>
   </div>
 </section>
 <div class="book" id="book">
@@ -46,7 +46,7 @@
     <input id="dbInput" type="file" accept=".csv,.json,text/csv,application/json" hidden>
     <p id="dbStatus" role="status"></p>
   </section>
-  <div class="foot"><span>あしたの栞</span><span>i</span></div>
+  <div class="foot"><span>Tomorrow’s Bookmark</span><span>i</span></div>
 </section>
 <section class="leaf right intro-leaf" data-intro aria-labelledby="goalTitle" hidden>
   <span class="ribbon" aria-hidden="true"></span>
@@ -66,7 +66,7 @@
 <section class="leaf left toc-leaf toc-front" data-contents aria-labelledby="contentsTitle" hidden>
   <div class="running"><span>街角の探偵手帳</span><span>扉</span></div>
   <div class="toc-intro"><span class="toc-mark" aria-hidden="true">❦</span><h1 id="contentsTitle" tabindex="-1">目次</h1><p>足あとと、小さな物語</p></div>
-  <div class="foot"><span>あしたの栞</span><span>00</span></div>
+  <div class="foot"><span>Tomorrow’s Bookmark</span><span>00</span></div>
 </section>
 <section class="leaf right toc-leaf" data-contents aria-labelledby="contentsListTitle" hidden>
   <span class="ribbon" aria-hidden="true"></span>

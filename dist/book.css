@@ -229,3 +229,16 @@
 .save-location a{text-decoration:underline;text-underline-offset:.18em}
 .save-location button:disabled{opacity:.5;cursor:default}
 .save-location-links{display:flex;flex-wrap:wrap;gap:8px}
+
+/* The words are a quiet invitation; the entire cover can be knocked. */
+#cover{touch-action:manipulation;user-select:none}
+.brand span[lang]{display:inline;margin:0;color:inherit}
+.cover h1[lang=en]{
+ max-width:10em;line-height:1.12;letter-spacing:.04em;
+ font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.72rem,5.2vw,2.85rem);
+}
+#openBook{
+ border:0;background:transparent;color:#ccb98e;font-size:.87rem;letter-spacing:.07em;
+ border-radius:7px;text-shadow:0 1px 1px #1c2921;
+}
+#openBook:hover,#openBook:focus-visible{color:#f1dfae;background:transparent}
