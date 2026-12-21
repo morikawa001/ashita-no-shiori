@@ -213,3 +213,19 @@
 .db-actions button{min-height:36px;padding:3px 5px;border:1px solid #8a694b;border-radius:4px;color:var(--ink);background:#f6eacb;font:inherit;font-size:.85rem;cursor:pointer}
 .db-actions button:hover:not(:disabled){background:#e6d5ac}
 .db-actions button:disabled{opacity:.5;cursor:default}
+
+.save-location{
+ width:min(510px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;
+ color:#f3e7c9;background:#263c30;border:1px solid #aa9263;border-radius:9px;padding:19px 22px;
+ box-shadow:0 16px 40px #0008;font:inherit;
+}
+.save-location::backdrop{background:#101b14b8}
+.save-location-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.save-location h2{font-size:1.35rem}
+.save-location h3{margin:0 0 8px;font-size:1.02rem;letter-spacing:.04em}
+.save-location p{margin:6px 0 11px;font-size:.92rem;line-height:1.65}
+.save-location section{border-top:1px solid #aa926366;padding-top:14px;margin-top:14px}
+.save-location button,.save-location a{display:inline-flex;align-items:center;min-height:42px;padding:4px 11px;background:#1b2b23;color:#f3e7c9;border:1px solid #9b845a;border-radius:4px;font:inherit;font-size:.9rem;cursor:pointer}
+.save-location a{text-decoration:underline;text-underline-offset:.18em}
+.save-location button:disabled{opacity:.5;cursor:default}
+.save-location-links{display:flex;flex-wrap:wrap;gap:8px}
