@@ -160,5 +160,18 @@ book.addEventListener("wheel",e=>{
  total+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?book.clientWidth:1);
  if(Math.abs(total)>90){turn(index+(total>0?1:-1));turned=true;}
 },{passive:false});
+const compactBook=window.matchMedia("(max-width:740px)");
+const firstLeaf=book.querySelector(".leaf.left");
+function syncCoverHeight(){
+ const outer=book.getBoundingClientRect();
+ // The stacked layout reveals one leaf at a time vertically; match the first one.
+ const height=compactBook.matches ? firstLeaf.getBoundingClientRect().bottom-outer.top : outer.height;
+ if(height>0)cover.style.setProperty("--cover-page-height",height+"px");
+}
 render();
 showCover(true);
+syncCoverHeight();
+const sizeWatch=new ResizeObserver(syncCoverHeight);
+sizeWatch.observe(book);
+sizeWatch.observe(firstLeaf);
+compactBook.addEventListener("change",syncCoverHeight);

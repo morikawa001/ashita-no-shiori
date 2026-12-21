@@ -130,3 +130,12 @@
 @media(prefers-reduced-motion:reduce){
  .cover-lift,.hold-leaf,.turn-leaf,.turn-curl{animation:none}
 }
+
+/* Match the board to the page it reveals, without constraining the text. */
+#cover{margin-block-start:0;min-height:var(--cover-page-height,clamp(391px,65vw,490px))}
+#book[hidden]{
+ display:grid!important;position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none;
+}
+@media(max-width:740px){
+ #cover{min-height:var(--cover-page-height,clamp(379px,92vw,458px))}
+}
