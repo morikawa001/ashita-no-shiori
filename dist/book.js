@@ -583,7 +583,7 @@ async function dbWork(action){
 function canLeaveDb(){return !dbDirty||window.confirm("現在のファイルに未保存の設定があります。保存せずに切り替えますか？");}
 const fingerprint=file=>file.lastModified+":"+file.size;
 async function openDb(file,handle=null){
- if(!file||file.size>10*1024*1024)throw Error("10 MB以下のデータファイルを選んでください。");
+ if(!file||file.size>maxDbBytes)throw Error("10 MB以下のデータファイルを選んでください。");
  const text=(await file.text()).replace(/^\uFEFF/,"");
  const legacy=text.trimStart().startsWith("{");
  let parsed;
@@ -623,14 +623,161 @@ async function writeNewFile(data,suggestedName){
  downloadDb(data,suggestedName);
  return {handle:null,stamp:null,name:suggestedName};
 }
+
+// Direct cloud import is opt-in. Only configuration is persisted, never access tokens.
+const driveConfigKey="ashita-no-shiori:drive-config";
+const maxDbBytes=10*1024*1024;
+function isDriveConfig(c){
+ return !!c&&/^[\w-]+\.apps\.googleusercontent\.com$/.test(c.client)&&/^[\w-]{25,}$/.test(c.key)&&/^\d+$/.test(c.app);
+}
+function readDriveConfig(){
+ try{const c=JSON.parse(localStorage.getItem(driveConfigKey));return isDriveConfig(c)?c:null;}catch{return null;}
+}
+let driveSdk;
+function googleScript(url){
+ return new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   const fail=()=>{script.remove();reject(Error("Google Driveの接続に失敗しました。時間をおいて再度お試しください。"));};
+   const timer=setTimeout(fail,12000);
+   script.src=url;script.async=true;
+   script.onload=()=>{clearTimeout(timer);resolve();};
+   script.onerror=()=>{clearTimeout(timer);fail();};
+   document.head.append(script);
+ });
+}
+function prepareDrive(){
+ if(!driveSdk)driveSdk=Promise.all([
+   window.google?.accounts?.oauth2?Promise.resolve():googleScript("https://accounts.google.com/gsi/client"),
+   window.gapi?Promise.resolve():googleScript("https://apis.google.com/js/api.js")
+ ]).then(()=>new Promise((resolve,reject)=>{
+   const fail=()=>reject(Error("Google Driveのファイル選択画面を準備できませんでした。"));
+   window.gapi.load("picker",{callback:resolve,onerror:fail,ontimeout:fail,timeout:10000});
+ })).catch(error=>{driveSdk=null;throw error;});
+ return driveSdk;
+}
+function pickDriveFile(config,token){
+ return new Promise((resolve,reject)=>{
+   const picker=window.google.picker;
+   const view=new picker.DocsView(picker.ViewId.DOCS).setIncludeFolders(true)
+     .setSelectFolderEnabled(false).setMimeTypes("text/csv,application/csv,application/vnd.ms-excel,text/plain,application/octet-stream");
+   const ui=new picker.PickerBuilder().addView(view).setOAuthToken(token)
+     .setDeveloperKey(config.key).setAppId(config.app).setOrigin(window.location.origin)
+     .setCallback(event=>{
+       const action=event[picker.Response.ACTION];
+       if(action===picker.Action.CANCEL){ui.dispose();resolve(null);}
+       if(action===picker.Action.PICKED){ui.dispose();resolve(event[picker.Response.DOCUMENTS]?.[0]??null);}
+       if(action==="error"){ui.dispose();reject(Error("Google Driveの設定を確認してください。"));}
+     }).build();
+   ui.setVisible(true);
+ });
+}
+async function readDriveCsv(doc,token){
+ const id=doc.id, name=doc.name;
+ if(typeof id!=="string"||!/^[\w-]+$/.test(id)||typeof name!=="string"||!/\.csv$/i.test(name))
+   throw Error("Google Driveに保存された .csv ファイルを選んでください。Googleスプレッドシートは直接読み込めません。");
+ const base="https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id);
+ const headers={Authorization:"Bearer "+token};
+ const key=doc.resourceKey;
+ if(typeof key==="string"&&/^[\w-]+$/.test(key))headers["X-Goog-Drive-Resource-Keys"]=id+"/"+key;
+ const options={headers,credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(25000)};
+ const meta=await fetch(base+"?fields=size,capabilities(canDownload)&supportsAllDrives=true",options);
+ if(!meta.ok)throw Error("このCSVへのアクセスを許可できませんでした。Googleアカウントと共有設定をご確認ください。");
+ const info=await meta.json();
+ if(info.capabilities?.canDownload===false)throw Error("このCSVはダウンロードが許可されていません。");
+ if(!Number.isFinite(Number(info.size))||Number(info.size)>maxDbBytes)throw Error("10 MB以下のCSVを選んでください。");
+ const data=await fetch(base+"?alt=media&supportsAllDrives=true",options);
+ if(!data.ok)throw Error("CSVを取得できませんでした。もう一度ファイルを選んでください。");
+ return new File([await data.blob()],name,{type:"text/csv"});
+}
+function bindDrive(opener){
+ const status=el("driveStatus"), choose=el("driveChoose"), details=el("driveSettings"), form=el("driveSetup");
+ let config=readDriveConfig(), running=false, prepared=false;
+ const sync=()=>{choose.disabled=!config||!prepared||running;};
+ const showFields=()=>{
+   el("driveClient").value=config?.client??"";
+   el("driveKey").value=config?.key??"";
+   el("driveApp").value=config?.app??"";
+ };
+ const prepare=async()=>{
+   if(!config){status.textContent="未設定です。下の方法なら、設定なしで読み込めます。";sync();return;}
+   status.textContent="Google Driveの選択画面を準備しています…";
+   try{await prepareDrive();prepared=true;status.textContent="読み込むCSVだけを選択します。Drive上のファイルは変更しません。";}
+   catch(error){prepared=false;status.textContent=error.message;}
+   sync();
+ };
+ showFields();sync();
+ form.addEventListener("submit",event=>{
+   event.preventDefault();
+   if(running)return;
+   const c={client:el("driveClient").value.trim(),key:el("driveKey").value.trim(),app:el("driveApp").value.trim()};
+   if(!isDriveConfig(c)){status.textContent="クライアントID、APIキー、数字のプロジェクト番号をご確認ください。";return;}
+   config=c;
+   try{localStorage.setItem(driveConfigKey,JSON.stringify(config));}
+   catch{details.open=true;status.textContent="設定を保存できないブラウザーです。CSVをダウンロードして読み込んでください。";config=null;sync();return;}
+   details.open=false;prepare();
+ });
+ el("driveClear").addEventListener("click",()=>{
+   if(running)return;
+   try{localStorage.removeItem(driveConfigKey);}catch{status.textContent="設定を解除できませんでした。";return;}
+   config=null;showFields();prepare();
+ });
+ choose.addEventListener("click",()=>{
+   if(!config||!prepared||running||dbBusy||busy)return;
+   const selectedConfig=config;
+   running=true;sync();status.textContent="Googleの認証画面を開いています…";
+   const finish=()=>{running=false;sync();};
+   const authError=()=>{status.textContent="Googleに接続できませんでした。ログインやポップアップの許可を確認してください。";if(!opener.open)opener.showModal();finish();};
+   try{
+     const client=window.google.accounts.oauth2.initTokenClient({
+       client_id:selectedConfig.client,scope:"https://www.googleapis.com/auth/drive.file",
+       include_granted_scopes:false,
+       callback:async response=>{
+         if(response.error||!response.access_token){authError();return;}
+         opener.close(); // Native dialog is above the Google Picker, so hide it first.
+         try{
+           const doc=await pickDriveFile(selectedConfig,response.access_token);
+           if(!doc){status.textContent="ファイルの選択を取り消しました。";if(!opener.open)opener.showModal();return;}
+           if(!canLeaveDb())return;
+           await dbWork(async()=>{
+             try{await openDb(await readDriveCsv(doc,response.access_token));}
+             catch(error){
+               status.textContent=error?.name==="TimeoutError"?"Google Driveの読み込みがタイムアウトしました。":(error?.message||"読み込めませんでした。");
+               if(!opener.open)opener.showModal();
+             }
+           });
+         }catch(error){status.textContent=error?.message||"選択画面を開けませんでした。";if(!opener.open)opener.showModal();}
+         finally{finish();}
+       },
+       error_callback:authError
+     });
+     client.requestAccessToken();
+   }catch{authError();}
+ });
+ return prepare;
+}
+
 function bindDb(){
  const opener=el("openLocation"), openStatus=el("openLocationStatus");
+ const prepare=bindDrive(opener);
+ const device=()=>{if(dbBusy||busy)return;opener.close();el("dbInput").click();};
+ const drop=el("openDrop");
+ drop.addEventListener("click",device);
+ drop.addEventListener("dragover",event=>{event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect="copy";});
+ drop.addEventListener("drop",event=>{
+   event.preventDefault();
+   const files=event.dataTransfer?.files;
+   if(dbBusy||busy||!files?.length)return;
+   if(files.length!==1){openStatus.textContent="CSVを1つだけ選んでください。";return;}
+   opener.close();
+   dbWork(()=>openDb(files[0]));
+ });
  el("dbOpen").addEventListener("click",()=>{
    if(dbBusy||busy||!canLeaveDb())return;
    const native=typeof window.showOpenFilePicker==="function";
    el("openSyncedSection").hidden=!native;
    openStatus.textContent="";
    opener.showModal();
+   prepare();
  });
  el("openSyncedFile").addEventListener("click",()=>{
    if(dbBusy||busy)return;
@@ -648,11 +795,7 @@ function bindDb(){
      if(handles[0])await openDb(await handles[0].getFile(),handles[0]);
    });
  });
- el("openDeviceFile").addEventListener("click",()=>{
-   if(dbBusy||busy)return;
-   opener.close();
-   el("dbInput").click();
- });
+ el("openDeviceFile").addEventListener("click",device);
  el("dbInput").addEventListener("change",event=>{
    const file=event.target.files[0];event.target.value="";
    if(file)dbWork(()=>openDb(file));

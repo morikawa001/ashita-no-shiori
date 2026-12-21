@@ -324,3 +324,5 @@
  .goal-row label{grid-column:1;font-size:.9rem}
  .goal-row input{grid-column:2}.goal-month input{grid-column:2/-1}
 }
+
+.drive-setup{display:grid;gap:.6rem;margin-top:.8rem}.drive-setup label{display:grid;gap:.2rem}.drive-setup input{box-sizing:border-box;width:100%;padding:.45rem .6rem;font:inherit;color:inherit;border:1px solid #a99568;background:#fff9e9;border-radius:.25rem}.csv-drop{width:100%;border-style:dashed!important}.save-location details{margin-top:.7rem}.save-location summary{cursor:pointer}.save-location button:disabled{opacity:.55;cursor:default}
