@@ -242,3 +242,11 @@
  border-radius:7px;text-shadow:0 1px 1px #1c2921;
 }
 #openBook:hover,#openBook:focus-visible{color:#f1dfae;background:transparent}
+
+.record-tools{display:flex;gap:9px;margin:0 0 8px;border-bottom:1px solid var(--rule)}
+.record-tools button{min-height:34px;cursor:pointer;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:2px 7px;font:inherit;font-size:.9rem}
+.record-tools button[aria-pressed=true]{border-bottom-color:#80563d;color:var(--ink);font-weight:bold}
+.route-panel{color:var(--ink);padding-bottom:12px}
+#routeDistance{font:700 1.16rem Georgia,var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;color:#754632}
+#routeMap{display:block;width:100%;height:auto;margin:5px 0 3px}
+.route-note{color:var(--muted);font-size:.82rem;line-height:1.45}

@@ -32,6 +32,38 @@ function draw(data){
  });
  el("chartDesc").textContent="朝食前の体重。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
 }
+const routeSketches=[
+ {points:[[43,92],[78,88],[101,69],[155,70],[183,52],[235,56],[273,71],[322,60]],labels:["石畳の通り","古書店"]},
+ {points:[[44,68],[82,73],[119,46],[165,51],[210,74],[251,76],[289,54],[330,50]],labels:["古書店","裏階段"]},
+ {points:[[43,92],[97,93],[130,72],[188,77],[216,94],[258,90],[293,62],[337,70]],labels:["古書店","パン屋"]},
+];
+function distanceForPage(page){
+ const measured=typeof page.distanceKm==="number"&&Number.isFinite(page.distanceKm)&&page.distanceKm>=0;
+ const km=measured?page.distanceKm:page.steps*.70/1000;
+ return {label:(measured?"":"約 ")+km.toLocaleString("ja-JP",{minimumFractionDigits:1,maximumFractionDigits:2})+" km",
+         note:measured?"記録された距離":"歩数×0.70 mの目安"};
+}
+function drawRoute(page){
+ const sketch=routeSketches[index%routeSketches.length], labels=activeDb?["出発","到着"]:sketch.labels;
+ const [sx,sy]=sketch.points[0],[ex,ey]=sketch.points.at(-1);
+ const pts=sketch.points.map(p=>p.join(",")).join(" ");
+ const distance=distanceForPage(page), plot=el("routePlot");
+ plot.replaceChildren(svg("polyline",{points:pts,stroke:"#f7e9c5","stroke-width":7,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}),
+   svg("polyline",{points:pts,stroke:"#804b39","stroke-width":3.8,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}),
+   svg("circle",{cx:sx,cy:sy,r:5,stroke:"#704f36","stroke-width":1.8,fill:"#f1deb0"}),
+   svg("circle",{cx:ex,cy:ey,r:5.5,stroke:"#724234","stroke-width":1.4,fill:"#a85d45"}),
+   svg("text",{x:sx,y:sy-11,"text-anchor":"middle",fill:"#4c3829","font-size":11},labels[0]),
+   svg("text",{x:ex,y:ey-11,"text-anchor":"middle",fill:"#4c3829","font-size":11},labels[1]));
+ el("routeDistance").textContent=distance.label;
+ el("routeDesc").textContent=labels.join("から")+"までの模式図。移動距離 "+distance.label+"。実際の経路ではありません。";
+ el("routeNote").textContent=distance.note+"　・　経路はイメージ（縮尺なし）";
+}
+function setRecordView(mapVisible){
+ el("mapPanel").hidden=!mapVisible;
+ el("weightPanel").hidden=mapVisible;
+ el("showMap").setAttribute("aria-pressed",String(mapVisible));
+ el("showWeight").setAttribute("aria-pressed",String(!mapVisible));
+}
 function render(){
  const atIntro=index===INTRO, atContents=index===CONTENTS;
  storyLeaves.forEach(leaf=>{leaf.hidden=atIntro||atContents;});
@@ -51,6 +83,7 @@ function render(){
  el("prose").replaceChildren(...page.text.map(t=>{const p=document.createElement("p");p.textContent=t;return p;}));
  el("folioL").textContent=String(2+index*2).padStart(2,"0");el("folioR").textContent=String(3+index*2).padStart(2,"0");
  draw(data);
+ drawRoute(page);
 }
 const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), binding=el("bindingNav");
 const storyLeaves=[...book.querySelectorAll("[data-story]")], contentsLeaves=[...book.querySelectorAll("[data-contents]")];
@@ -280,6 +313,9 @@ function makeSizeReference(){
  render();
  const sample=decorativeCopy(book);
  sample.querySelectorAll("[data-contents],[data-intro]").forEach(leaf=>leaf.remove());
+ sample.querySelector(".route-panel").remove();
+ sample.querySelector(".record-tools").remove();
+ sample.querySelector(".trend").hidden=false;
  sample.querySelector(".trend svg").classList.add("probe-chart");
  const well=document.createElement("div");
  well.className="book-size-well";
@@ -586,6 +622,8 @@ function bindDb(){
 buildContents();
 bindGoals();
 bindDb();
+el("showMap").addEventListener("click",()=>setRecordView(true));
+el("showWeight").addEventListener("click",()=>setRecordView(false));
 render();
 showCover(true);
 syncCoverHeight();
