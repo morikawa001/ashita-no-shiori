@@ -71,6 +71,7 @@ function render(){
  introLeaves.forEach(leaf=>{leaf.hidden=!atIntro;});
  contentsLeaves.forEach(leaf=>{leaf.hidden=!atContents;});
  el("toContents").hidden=atIntro||atContents;
+ el("toIntro").hidden=atIntro;
  el("prev").disabled=atIntro;
  el("next").disabled=index===pages.length-1;
  el("next").textContent=atIntro?"目次へ　›":atContents?(pages.length?"第一話を読む　›":"読める章はありません"):"次の頁　›";
@@ -248,7 +249,7 @@ function rifflePlan(from,target){
    stops:Array.from({length},(_,i)=>from+Math.round((target-from)*(i+1)/length)),
  };
 }
-function flipTo(target){
+function flipTo(target,{phoneSide=1}={}){
  const phone=compactBook.matches;
  if(closed||busy||target<INTRO||target>=pages.length||(!phone&&target===index))return;
  const finish=()=>{
@@ -257,7 +258,7 @@ function flipTo(target){
    pageHeading().focus({preventScroll:true});
    if(phone)window.scrollTo(0,0);
  };
- const from=phone?phoneOrdinal(index,mobileSide):index, to=phone?phoneOrdinal(target,1):target;
+ const from=phone?phoneOrdinal(index,mobileSide):index, to=phone?phoneOrdinal(target,phoneSide):target;
  if(from===to){finish();return;}
  const go=(ordinal,opts)=>{
    if(phone){
@@ -295,6 +296,7 @@ function buildContents(){
    return li;
  }));
 }
+el("toIntro").addEventListener("click",()=>flipTo(INTRO,{phoneSide:0}));
 el("toContents").addEventListener("click",()=>flipTo(CONTENTS));
 function bindCoverKnock(){
  const isControl=target=>target.closest("button,a,input,select,textarea");
@@ -554,7 +556,9 @@ function updateDbButtons(){
  el("dbOpen").disabled=el("dbNew").disabled=el("dbSaveAs").disabled=dbBusy;
  el("dbSave").disabled=dbBusy||!fileHandle;
  const name=activeDb?(dbName||"新しいデータファイル"):"見本を表示中";
- el("dbName").textContent=name+(dbDirty?"（未保存）":"");
+ const lastDate=pages.length?records[pages.length+5]?.[0]:"";
+ const recap=activeDb?(lastDate?"｜最新 "+local(lastDate):"｜日記なし"):"";
+ el("dbName").textContent=name+recap+(dbDirty?"（未保存）":"");
 }
 let dbName="";
 function activateDb(data,name,handle,stamp){
@@ -587,7 +591,15 @@ async function openDb(file,handle=null){
    try{parsed=JSON.parse(text);}catch{throw Error("旧形式のJSONを読み込めませんでした。");}
  }else parsed=decodeBookCsv(text);
  activateDb(validateDb(parsed),file.name,legacy?null:handle,fingerprint(file));
- dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":"CSVを読み込みました。");
+ dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":pages.length?"CSVを読み込みました。いちばん新しい記録を表示します。":"CSVを読み込みました。このファイルにはまだ日記がありません。");
+ if(pages.length){
+   index=pages.length-1;
+   mobileSide=0;
+   render();
+   pageHeading().focus({preventScroll:true});
+   window.scrollTo(0,0);
+ }else el("dbName").focus({preventScroll:true});
+
 }
 function downloadDb(data,name){
  const blob=new Blob([encodeBookCsv(data)],{type:"text/csv;charset=utf-8"});
