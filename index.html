@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=phone-spread"><script defer src="book.js?v=phone-spread"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=single-leaf"><script defer src="book.js?v=single-leaf"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -41,7 +41,7 @@
 <div class="foot"><span id="dataOrigin">架空のサンプルデータ</span><span id="folioL">06</span></div></section>
 <article class="leaf right" data-story aria-labelledby="story"><span class="ribbon" aria-hidden="true"></span><div class="running"><span>街角の探偵手帳</span><span id="chapter">第三話</span></div>
 <div class="vignette" aria-hidden="true"><svg viewBox="0 0 300 111" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="currentColor" stroke-width=".6" opacity=".65"/></pattern></defs><path d="M30 91c77 11 162 12 243-4M46 101c61 4 122 5 204-3M54 86h189M170 82l18 8m-30-8 8 10m-21-10-5 8" stroke="currentColor" opacity=".55"/><path d="M82 86V42l34-25 35 25v44m-77-42 42-33 43 33M88 47h55m-32 39V61h18v25M91 57h12v14H91zm43-2h10v16h-10z" stroke="currentColor" stroke-width="1.5"/><path d="M83 42l33-25 35 25zm7 9h53v32H90z" fill="url(#h)" opacity=".30"/><path d="M150 86V55l26-19 31 19v31m-61-29 30-25 36 25m-46 4h21v13h-21zM66 85V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5m143 50V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5" stroke="currentColor" stroke-width="1.2"/><path d="M242 17a14 14 0 1 0 14 16 13 13 0 0 1-14-16zM220 23h8m-4-4v8M265 52h6m-3-3v6M228 63h4m-2-2v4" stroke="currentColor"/><path d="M47 84c6-5 14-4 19 0m150 0c8-5 16-4 24 0M122 91l-17 6m27-5-8 8m57-6 22 5" stroke="currentColor" opacity=".65"/></svg></div>
-<p class="kicker" id="eyebrow">第 III 章</p><h2 id="story">霧のなかの栞</h2><div class="story" id="prose"></div><div class="flourish" aria-hidden="true">— ❦ —</div>
+<p class="kicker" id="eyebrow">第 III 章</p><h2 id="story" tabindex="-1">霧のなかの栞</h2><div class="story" id="prose"></div><div class="flourish" aria-hidden="true">— ❦ —</div>
 <div class="foot"><span>短編小説・フィクション</span><span id="folioR">07</span></div></article>
 <section class="leaf left intro-leaf" data-intro aria-labelledby="introTitle" hidden>
   <div class="running"><span>街角の探偵手帳</span><span>この帖の使い方</span></div>
@@ -68,7 +68,7 @@
 <section class="leaf right intro-leaf" data-intro aria-labelledby="goalTitle" hidden>
   <span class="ribbon" aria-hidden="true"></span>
   <div class="running"><span>街角の探偵手帳</span><span>私の目標</span></div>
-  <h2 id="goalTitle">今日からの目印</h2>
+  <h2 id="goalTitle" tabindex="-1">今日からの目印</h2>
   <form id="goalForm" class="goal-form" aria-describedby="goalNote">
     <div class="goal-row"><label for="goalWeight">目標体重</label><input id="goalWeight" type="number" inputmode="decimal" min="0.1" step="0.1" aria-describedby="goalWeightUnit"><span id="goalWeightUnit">kg</span></div>
     <div class="goal-row"><label for="goalSteps">1日の目標歩数</label><input id="goalSteps" type="number" inputmode="numeric" min="1" step="1" aria-describedby="goalStepsUnit"><span id="goalStepsUnit">歩</span></div>
@@ -88,7 +88,7 @@
 <section class="leaf right toc-leaf" data-contents aria-labelledby="contentsListTitle" hidden>
   <span class="ribbon" aria-hidden="true"></span>
   <div class="running"><span>街角の探偵手帳</span><span>章を選ぶ</span></div>
-  <h2 id="contentsListTitle">小さな事件簿</h2>
+  <h2 id="contentsListTitle" tabindex="-1">小さな事件簿</h2>
   <ol id="contentsList" class="contents-list"></ol>
   <p class="toc-note" id="tocNote">読みたい章を選ぶと、その頁へ移ります。</p>
   <div class="foot"><span>短編小説・フィクション</span><span>01</span></div>
@@ -97,7 +97,7 @@
 </div>
 <nav aria-label="ページをめくる" class="nav" id="pageNav"><button id="prev" type="button">‹　前の頁</button><span id="count" aria-live="polite"></span><button id="next" type="button">次の頁　›</button></nav>
 <div class="binding-nav" id="bindingNav"><button id="toContents" type="button" hidden>目次に戻る</button><button id="closeBook" type="button">表紙に戻る</button></div>
-<p class="phone-turn-tip">左は前へ、右は次へ、2回タップ</p>
+<p class="phone-turn-tip">画面の左半分は前へ、右半分は次へ。2回タップ</p>
 <p class="caption" id="dataCaption">架空の記録で試す、非連携の見本です。</p></main>
 <dialog id="saveLocation" class="save-location" aria-labelledby="saveLocationTitle">
   <div class="save-location-head"><h2 id="saveLocationTitle">CSVの保存場所</h2><form method="dialog"><button type="submit" aria-label="閉じる">閉じる</button></form></div>

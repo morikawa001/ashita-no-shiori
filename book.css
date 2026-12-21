@@ -297,3 +297,30 @@
  #book{-webkit-user-select:none;user-select:none}
  #book input,#book textarea,#book [contenteditable]{-webkit-user-select:text;user-select:text}
 }
+
+/* Narrow screens read one physical leaf at a time. */
+@media(max-width:740px){
+ .book{grid-template-columns:minmax(0,1fr)}
+ #book>[data-story].phone-away,#book>[data-intro].phone-away,#book>[data-contents].phone-away{display:none!important}
+ .book .leaf{padding:20px clamp(15px,5.5vw,31px) 17px;font-size:.98rem}
+ .book .left,.book .right{border-radius:5px}
+ .running,.foot,.route-note,.toc-folio{font-size:.82rem}
+ .book h1{font-size:clamp(1.62rem,5.5vw,2.34rem)}
+ .book .right h2,.db-panel h2{font-size:clamp(1.33rem,4.8vw,1.83rem)}
+ .deck,.story,.goal-form,.toc-note,.intro-note p{font-size:.94rem;line-height:1.72}
+ .book .ledger{grid-template-columns:1fr 1fr;gap:14px}
+ .book .ledger section+section{border-top:0;border-left:1px solid var(--rule);padding:0 0 0 13px}
+ .ledger strong{font-size:1.75rem}
+ .ledger small,.unitnote,.chart-head span,.goal-form p,.db-panel p{font-size:.78rem}
+ .ledger h2,.chart-head h2{font-size:.94rem}
+ .record-tools button{font-size:.86rem;padding:3px 8px;min-height:40px}
+ #routeDistance{font-size:1.06rem}
+ .toc-intro{min-height:175px}
+ .contents-list button{grid-template-columns:minmax(0,1fr) auto;gap:8px;min-height:54px;padding:4px 5px}
+ .toc-entry small{font-size:.82rem}
+ .db-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .db-actions button,.goal-save{font-size:.88rem;min-height:43px}
+ .goal-row{grid-template-columns:minmax(0,1fr) minmax(65px,108px) 1.6em;gap:8px}
+ .goal-row label{grid-column:1;font-size:.9rem}
+ .goal-row input{grid-column:2}.goal-month input{grid-column:2/-1}
+}
