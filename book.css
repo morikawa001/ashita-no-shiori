@@ -185,3 +185,21 @@
  #book>.leaf.right{min-height:var(--right-height,0px)}
  #book>.turn-front,#book>.hold-leaf{min-height:0}
 }
+
+.intro-note{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:22px 0}
+.intro-note h1{margin:0;font-size:clamp(1.75rem,4vw,2.8rem)}
+.intro-note p{max-width:22em;color:var(--muted);font-size:.94rem;line-height:1.72}
+.intro-leaf h2{margin:22px 0 15px;font-size:clamp(1.45rem,3vw,1.95rem)}
+.goal-form{display:grid;gap:11px;margin-bottom:14px}
+.goal-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(58px,100px) 1.6em;align-items:center;gap:8px}
+.goal-row label{font-size:.93rem;font-weight:bold}
+.goal-row span,.goal-form p{color:var(--muted);font-size:.83rem;line-height:1.5}
+.goal-form input,.goal-save{font:inherit;min-height:40px;border:1px solid #8a694b;border-radius:4px}
+.goal-form input{color-scheme:light;width:100%;padding:4px 7px;color:var(--ink);background:#f6eacb}
+.goal-save{justify-self:start;padding:0 12px;color:#fff3d6;background:#364b3a;cursor:pointer}
+.goal-save:hover{background:#465b45}
+#goalStatus{min-height:1.3em}
+
+.goal-month input{grid-column:2 / -1}
+.goal-form{gap:8px}
+.goal-form input,.goal-save{min-height:36px}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、あしたの栞の試作。"><title>あしたの栞</title><link rel="stylesheet" href="book.css?v=steady-height"><script defer src="book.js?v=steady-height"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、あしたの栞の試作。"><title>あしたの栞</title><link rel="stylesheet" href="book.css?v=intro-budget"><script defer src="book.js?v=intro-budget"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> あしたの栞</div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -26,6 +26,31 @@
 <div class="vignette" aria-hidden="true"><svg viewBox="0 0 300 111" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="currentColor" stroke-width=".6" opacity=".65"/></pattern></defs><path d="M30 91c77 11 162 12 243-4M46 101c61 4 122 5 204-3M54 86h189M170 82l18 8m-30-8 8 10m-21-10-5 8" stroke="currentColor" opacity=".55"/><path d="M82 86V42l34-25 35 25v44m-77-42 42-33 43 33M88 47h55m-32 39V61h18v25M91 57h12v14H91zm43-2h10v16h-10z" stroke="currentColor" stroke-width="1.5"/><path d="M83 42l33-25 35 25zm7 9h53v32H90z" fill="url(#h)" opacity=".30"/><path d="M150 86V55l26-19 31 19v31m-61-29 30-25 36 25m-46 4h21v13h-21zM66 85V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5m143 50V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5" stroke="currentColor" stroke-width="1.2"/><path d="M242 17a14 14 0 1 0 14 16 13 13 0 0 1-14-16zM220 23h8m-4-4v8M265 52h6m-3-3v6M228 63h4m-2-2v4" stroke="currentColor"/><path d="M47 84c6-5 14-4 19 0m150 0c8-5 16-4 24 0M122 91l-17 6m27-5-8 8m57-6 22 5" stroke="currentColor" opacity=".65"/></svg></div>
 <p class="kicker" id="eyebrow">第 III 章</p><h2 id="story">霧のなかの栞</h2><div class="story" id="prose"></div><div class="flourish" aria-hidden="true">— ❦ —</div>
 <div class="foot"><span>短編小説・フィクション</span><span id="folioR">07</span></div></article>
+<section class="leaf left intro-leaf" data-intro aria-labelledby="introTitle" hidden>
+  <div class="running"><span>街角の探偵手帳</span><span>この帖の使い方</span></div>
+  <div class="intro-note">
+    <span class="toc-mark" aria-hidden="true">❦</span>
+    <h1 id="introTitle" tabindex="-1">はじめに</h1>
+    <p>昨日の足あとが、今日の物語になる。</p>
+    <p>まずは、これからの小さな目印を決めてみましょう。目標は、いつでも書き直せます。</p>
+  </div>
+  <div class="foot"><span>あしたの栞</span><span>i</span></div>
+</section>
+<section class="leaf right intro-leaf" data-intro aria-labelledby="goalTitle" hidden>
+  <span class="ribbon" aria-hidden="true"></span>
+  <div class="running"><span>街角の探偵手帳</span><span>私の目標</span></div>
+  <h2 id="goalTitle">今日からの目印</h2>
+  <form id="goalForm" class="goal-form" aria-describedby="goalNote">
+    <div class="goal-row"><label for="goalWeight">目標体重</label><input id="goalWeight" type="number" inputmode="decimal" min="0.1" step="0.1" aria-describedby="goalWeightUnit"><span id="goalWeightUnit">kg</span></div>
+    <div class="goal-row"><label for="goalSteps">1日の目標歩数</label><input id="goalSteps" type="number" inputmode="numeric" min="1" step="1" aria-describedby="goalStepsUnit"><span id="goalStepsUnit">歩</span></div>
+    <div class="goal-row goal-month"><label for="goalMonth">予算の対象月</label><input id="goalMonth" type="month" required></div>
+    <div class="goal-row"><label for="goalBudget">その月の使用予算</label><input id="goalBudget" type="number" inputmode="numeric" min="0" step="1" aria-describedby="goalBudgetUnit"><span id="goalBudgetUnit">円</span></div>
+    <button type="submit" class="goal-save">設定を保存</button>
+    <p id="goalNote">目標と月ごとの予算は、このブラウザーにだけ保存されます。</p>
+    <p id="goalStatus" role="status"></p>
+  </form>
+  <div class="foot"><span>私の記録帖</span><span>ii</span></div>
+</section>
 <section class="leaf left toc-leaf toc-front" data-contents aria-labelledby="contentsTitle" hidden>
   <div class="running"><span>街角の探偵手帳</span><span>扉</span></div>
   <div class="toc-intro"><span class="toc-mark" aria-hidden="true">❦</span><h1 id="contentsTitle" tabindex="-1">目次</h1><p>足あとと、小さな物語</p></div>

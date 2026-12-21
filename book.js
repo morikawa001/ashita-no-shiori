@@ -5,8 +5,8 @@ const pages=[
   {steps:6120,chapter:"第一話",roman:"I",title:"雨上がりの青い糸",text:["雨が上がると、石畳のすき間に青い糸が一本残っていた。ソルはしゃがみ込み、そこから裏通りの古書店を見上げた。窓の向こうで、白い猫が古い地図の上に座っている。","店主いわく、その猫は昨晩から家に帰っていないらしい。青い糸は首輪からほつれたものだった。「さて、先に知っているのはどっちだろうね。猫のほうか、地図のほうか」"]},
   {steps:8100,chapter:"第二話",roman:"II",title:"古書店の小さな鍵",text:["古書店の裏階段を上ると、三段目で猫が振り返った。踏み板の端には、薄い真鍮の鍵が挟まっていた。猫は鍵ではなく、階段の向こうの扉を見ている。","扉の下には、昨日の日付で止まった配達票が一枚。ソルがそれを拾ったとき、通りの時計が五時を打った。扉の向こうで、待ちくたびれたような足音がした。"]},
   {steps:6940,chapter:"第三話",roman:"III",title:"霧のなかの栞",text:["夕暮れの霧が街灯をぼかすころ、古書店の奥で白い猫が小さく鳴いた。真鍮の鍵で開いたのは扉ではなく、その脇に置かれた郵便受けだった。中には、青い糸を挟んだ栞が一枚。","裏には「帰り道は、明かりのある方へ」とあった。顔を上げると、通りの向こうでパン屋がまだ灯りをつけている。猫は先に石畳へ飛び下りて、そこでこちらを待った。"]}];
-const CONTENTS=-1;
-let index=CONTENTS;
+const INTRO=-2, CONTENTS=-1;
+let index=INTRO;
 const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
 const local=iso=>iso.slice(0,4)+"年"+Number(iso.slice(5,7))+"月"+Number(iso.slice(8))+"日";
@@ -29,16 +29,17 @@ function draw(data){
  el("chartDesc").textContent="朝食前の体重。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
 }
 function render(){
- const atContents=index===CONTENTS;
- storyLeaves.forEach(leaf=>{leaf.hidden=atContents;});
+ const atIntro=index===INTRO, atContents=index===CONTENTS;
+ storyLeaves.forEach(leaf=>{leaf.hidden=atIntro||atContents;});
+ introLeaves.forEach(leaf=>{leaf.hidden=!atIntro;});
  contentsLeaves.forEach(leaf=>{leaf.hidden=!atContents;});
- el("toContents").hidden=atContents;
- el("prev").disabled=atContents;
+ el("toContents").hidden=atIntro||atContents;
+ el("prev").disabled=atIntro;
  el("next").disabled=index===pages.length-1;
- el("next").textContent=atContents?"第一話を読む　›":"次の頁　›";
- el("prev").textContent=index===0?"‹　目次":"‹　前の頁";
- el("count").textContent=atContents?"目次":(index+1)+" / "+pages.length;
- if(atContents)return;
+ el("next").textContent=atIntro?"目次へ　›":atContents?"第一話を読む　›":"次の頁　›";
+ el("prev").textContent=atContents?"‹　はじめに":index===0?"‹　目次":"‹　前の頁";
+ el("count").textContent=atIntro?"はじめに":atContents?"目次":(index+1)+" / "+pages.length;
+ if(atIntro||atContents)return;
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
  el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=(100*page.steps/10000)+"%";
@@ -49,8 +50,9 @@ function render(){
 }
 const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), binding=el("bindingNav");
 const storyLeaves=[...book.querySelectorAll("[data-story]")], contentsLeaves=[...book.querySelectorAll("[data-contents]")];
-const currentLeaves=()=>index===CONTENTS?contentsLeaves:storyLeaves;
-const pageHeading=()=>el(index===CONTENTS?"contentsTitle":"record");
+const introLeaves=[...book.querySelectorAll("[data-intro]")];
+const currentLeaves=()=>index===INTRO?introLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
+const pageHeading=()=>el(index===INTRO?"introTitle":index===CONTENTS?"contentsTitle":"record");
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let closed=false, busy=false;
 function showCover(show){
@@ -117,7 +119,7 @@ function openBook(){
 }
 function closeBook(){
  if(closed||busy)return;
- index=CONTENTS;
+ index=INTRO;
  render();
  showCover(true);
  syncCoverHeight();
@@ -125,8 +127,8 @@ function closeBook(){
  window.scrollTo(0,0);
 }
 function turn(n, {quick=false,done=()=>{}}={}){
- if(closed||busy||n<CONTENTS||n>=pages.length||index===n)return;
- const forward=n>index, leavingContents=index===CONTENTS, focus=document.activeElement;
+ if(closed||busy||n<INTRO||n>=pages.length||index===n)return;
+ const forward=n>index, leavingFrontMatter=index<0, focus=document.activeElement;
  let built=null;
  if(!motion.matches){
    const [left,right]=currentLeaves();
@@ -150,7 +152,7 @@ function turn(n, {quick=false,done=()=>{}}={}){
  }
  const finish=()=>{
    busy=false;
-   if(!quick && (leavingContents||index===CONTENTS))pageHeading().focus({preventScroll:true});
+   if(!quick && (leavingFrontMatter||index<0))pageHeading().focus({preventScroll:true});
    done();
  };
  index=n;
@@ -208,7 +210,7 @@ document.addEventListener("keydown",e=>{
 let start;
 book.addEventListener("touchstart",e=>{
  start=null;
- if(e.touches.length!==1||e.target.closest("button,summary"))return;
+ if(e.touches.length!==1||e.target.closest("button,summary,input,label"))return;
  const t=e.changedTouches[0];start=[t.clientX,t.clientY];
 },{passive:true});
 book.addEventListener("touchend",e=>{
@@ -236,7 +238,7 @@ function makeSizeReference(){
  index=pages.length-1;
  render();
  const sample=decorativeCopy(book);
- sample.querySelectorAll("[data-contents]").forEach(leaf=>leaf.remove());
+ sample.querySelectorAll("[data-contents],[data-intro]").forEach(leaf=>leaf.remove());
  sample.querySelector(".trend svg").classList.add("probe-chart");
  const well=document.createElement("div");
  well.className="book-size-well";
@@ -244,7 +246,7 @@ function makeSizeReference(){
  well.inert=true;
  well.append(sample);
  stage.append(well);
- index=CONTENTS;
+ index=INTRO;
  return sample;
 }
 const reference=makeSizeReference();
@@ -258,7 +260,45 @@ function syncCoverHeight(){
  stage.style.setProperty("--right-height",right.height+"px");
  cover.style.setProperty("--cover-page-height",(compactBook.matches?left.bottom-outer.top:outer.height)+"px");
 }
+function bindGoals(){
+ const key="ashita-no-shiori.goals.v1";
+ const form=el("goalForm"), weight=el("goalWeight"), steps=el("goalSteps"), status=el("goalStatus");
+ const month=el("goalMonth"), budget=el("goalBudget");
+ const date=new Date(), monthKey=/^\d{4}-(0[1-9]|1[0-2])$/;
+ month.value=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
+ const read=()=>JSON.parse(localStorage.getItem(key)||"{}")||{};
+ const showBudget=()=>{
+   month.setCustomValidity("");
+   try {
+     const amount=read().budgets?.[month.value];
+     budget.value=amount??"";
+   } catch {budget.value="";}
+ };
+ try {
+   const stored=read();
+   weight.value=stored.weight??"";
+   steps.value=stored.steps??"";
+ } catch {}
+ showBudget();
+ month.addEventListener("input",showBudget);
+ form.addEventListener("input",()=>{status.textContent="";});
+ form.addEventListener("submit",event=>{
+   event.preventDefault();
+   month.setCustomValidity(monthKey.test(month.value)?"":"対象月を YYYY-MM の形式で入力してください。");
+   if(!form.reportValidity())return;
+   try {
+     const budgets={...read().budgets};
+     if(budget.value==="")delete budgets[month.value];
+     else budgets[month.value]=budget.value;
+     localStorage.setItem(key,JSON.stringify({weight:weight.value,steps:steps.value,budgets}));
+     status.textContent="このブラウザーに設定を保存しました。";
+   } catch {
+     status.textContent="このブラウザーでは保存できませんでした。";
+   }
+ });
+}
 buildContents();
+bindGoals();
 render();
 showCover(true);
 syncCoverHeight();
