@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=spread-knock"><script defer src="book.js?v=spread-knock"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=drive-link"><script defer src="book.js?v=drive-link"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -136,6 +136,13 @@
     <h3>Google Driveから直接読み込む</h3>
     <p>初回設定後は、Google Driveの選択画面からCSVを選ぶだけで、最新の日記を表示します。</p>
     <button id="driveChoose" type="button" disabled>Google Driveから選ぶ</button>
+    <details class="drive-link-panel"><summary>Driveの選択画面が開かないとき：CSVのリンクで開く</summary>
+      <p>このアプリで一度選んだCSVなら、Driveの「リンクをコピー」で取得したリンクを使えます。公開設定を変更する必要はありません。</p>
+      <form id="driveLinkForm" class="drive-setup">
+        <label>Google DriveのCSVのリンク<input id="driveLinkInput" type="url" placeholder="https://drive.google.com/file/d/…" required></label>
+        <button id="driveOpenLink" type="submit" disabled>Driveのリンクから読み込む</button>
+      </form>
+    </details>
     <details id="driveSettings"><summary>Google Drive連携の初回設定</summary>
       <p>Google CloudでDrive APIとGoogle Picker APIを有効にし、<a href="https://developers.google.com/workspace/drive/picker/guides/web-picker" target="_blank" rel="noopener noreferrer">公式手順</a>に沿って、このサイト向けに作成した値を入力します。クライアントシークレットは不要です。</p>
       <form id="driveSetup" class="drive-setup" autocomplete="off">
