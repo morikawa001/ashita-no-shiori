@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=latest-entry"><script defer src="book.js?v=latest-entry"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=drive-import"><script defer src="book.js?v=drive-import"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -132,12 +132,25 @@
     <p id="openLocationStatus" role="status"></p>
   </section>
   <section>
-    <h3>クラウドが選択画面に出ないとき</h3>
-    <p>サービスのウェブ画面からCSVをダウンロードし、端末のファイルから開いてください。</p>
-    <div class="save-location-links">
-      <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Google Driveを開く</a>
-      <a href="https://onedrive.live.com/" target="_blank" rel="noopener noreferrer">OneDriveを開く</a>
-    </div>
+    <h3>Google Driveから直接読み込む</h3>
+    <p>初回設定後は、Google Driveの選択画面からCSVを選ぶだけで、最新の日記を表示します。</p>
+    <button id="driveChoose" type="button" disabled>Google Driveから選ぶ</button>
+    <details id="driveSettings"><summary>Google Drive連携の初回設定</summary>
+      <p>Google CloudでDrive APIとGoogle Picker APIを有効にし、<a href="https://developers.google.com/workspace/drive/picker/guides/web-picker" target="_blank" rel="noopener noreferrer">公式手順</a>に沿って、このサイト向けに作成した値を入力します。クライアントシークレットは不要です。</p>
+      <form id="driveSetup" class="drive-setup" autocomplete="off">
+        <label>OAuthクライアントID<input id="driveClient" type="text" required spellcheck="false"></label>
+        <label>ウェブサイト制限付きAPIキー<input id="driveKey" type="password" required></label>
+        <label>プロジェクト番号<input id="driveApp" inputmode="numeric" type="text" required></label>
+        <button type="submit">このブラウザーに設定を保存</button>
+        <button id="driveClear" type="button">設定を解除</button>
+      </form>
+    </details>
+    <p id="driveStatus" role="status"></p>
+  </section>
+  <section>
+    <h3>連携設定なしで読み込む</h3>
+    <p>Google Driveのプレビューで右上の「ダウンロード」を押し、保存したCSVを下の枠にドロップするか、「端末のファイルから選ぶ」で取り込んでください。</p>
+    <button id="openDrop" type="button" class="csv-drop">CSVをここにドロップ、または押して選ぶ</button>
   </section>
 </dialog>
 </body></html>
