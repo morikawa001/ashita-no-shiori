@@ -130,7 +130,7 @@ function closeBook(){
  el("openBook").focus({preventScroll:true});
  window.scrollTo(0,0);
 }
-function turn(n, {quick=false,done=()=>{}}={}){
+function turn(n, {quick=false,duration=1120,done=()=>{}}={}){
  if(closed||busy||n<INTRO||n>=pages.length||index===n)return;
  const forward=n>index, leavingFrontMatter=index<0, focus=document.activeElement;
  let built=null;
@@ -166,21 +166,33 @@ function turn(n, {quick=false,done=()=>{}}={}){
  if(built){
    busy=true;
    book.append(built.mask,built.flip);
-   cleanAfter(built.flip,"turn-sheet",quick?240:1120,()=>{built.mask.remove();finish();});
+   cleanAfter(built.flip,"turn-sheet",duration,()=>{built.mask.remove();finish();});
  } else finish();
 }
+function rifflePlan(from,target){
+ const distance=Math.abs(target-from);
+ const length=Math.min(distance,12);
+ return {
+   duration:length?Math.round(1120/length):0,
+   stops:Array.from({length},(_,i)=>from+Math.round((target-from)*(i+1)/length)),
+ };
+}
 function flipTo(target){
- if(closed||busy||target===index)return;
+ if(closed||busy||target<INTRO||target>=pages.length||target===index)return;
  const finish=()=>{
    book.classList.remove("is-riffling");
+   book.style.removeProperty("--riffle-duration");
    pageHeading().focus({preventScroll:true});
    if(compactBook.matches)window.scrollTo(0,0);
  };
  if(motion.matches){turn(target,{quick:true,done:finish});return;}
+ const {duration,stops}=rifflePlan(index,target);
+ let i=0;
+ book.style.setProperty("--riffle-duration",duration+"ms");
  book.classList.add("is-riffling");
  const step=()=>{
-   if(index===target){finish();return;}
-   turn(index+Math.sign(target-index),{quick:true,done:step});
+   if(i===stops.length){finish();return;}
+   turn(stops[i++],{quick:true,duration,done:step});
  };
  step();
 }
