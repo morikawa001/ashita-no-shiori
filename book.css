@@ -173,3 +173,15 @@
 .toc-note{margin-bottom:19px}
 .book.is-riffling{--turn-duration:240ms;--turn-ease:cubic-bezier(.32,.1,.41,.95)}
 @media(max-width:740px){.toc-intro{min-height:125px;padding:18px 0}.toc-intro h1{margin-top:4px}.toc-leaf h2{margin:21px 0 12px}}
+
+/* Size the binding from the original spread rather than the currently open page. */
+.book-size-well{
+ position:absolute;inset:0 0 auto;height:0;overflow:hidden;visibility:hidden;pointer-events:none;
+}
+.probe-chart{display:block;width:100%;height:auto;margin:10px 0 1px;overflow:visible}
+@media(min-width:741px){#book{min-height:var(--bound-height,0px)}}
+@media(max-width:740px){
+ #book>.leaf.left{min-height:var(--left-height,0px)}
+ #book>.leaf.right{min-height:var(--right-height,0px)}
+ #book>.turn-front,#book>.hold-leaf{min-height:0}
+}

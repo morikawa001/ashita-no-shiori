@@ -230,17 +230,38 @@ book.addEventListener("wheel",e=>{
  if(Math.abs(total)>90){turn(index+(total>0?1:-1));turned=true;}
 },{passive:false});
 const compactBook=window.matchMedia("(max-width:740px)");
+function makeSizeReference(){
+ // Before the contents was added, the cover opened on chapter three.
+ // Give that spread its original styling and measure it independently.
+ index=pages.length-1;
+ render();
+ const sample=decorativeCopy(book);
+ sample.querySelectorAll("[data-contents]").forEach(leaf=>leaf.remove());
+ sample.querySelector(".trend svg").classList.add("probe-chart");
+ const well=document.createElement("div");
+ well.className="book-size-well";
+ well.setAttribute("aria-hidden","true");
+ well.inert=true;
+ well.append(sample);
+ stage.append(well);
+ index=CONTENTS;
+ return sample;
+}
+const reference=makeSizeReference();
+const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
 function syncCoverHeight(){
- const outer=book.getBoundingClientRect();
- // The stacked layout reveals one leaf at a time vertically; match the first one.
- const height=compactBook.matches ? currentLeaves()[0].getBoundingClientRect().bottom-outer.top : outer.height;
- if(height>0)cover.style.setProperty("--cover-page-height",height+"px");
+ const outer=reference.getBoundingClientRect();
+ const left=refLeft.getBoundingClientRect(),right=refRight.getBoundingClientRect();
+ if(!outer.height)return;
+ stage.style.setProperty("--bound-height",outer.height+"px");
+ stage.style.setProperty("--left-height",left.height+"px");
+ stage.style.setProperty("--right-height",right.height+"px");
+ cover.style.setProperty("--cover-page-height",(compactBook.matches?left.bottom-outer.top:outer.height)+"px");
 }
 buildContents();
 render();
 showCover(true);
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
-sizeWatch.observe(book);
-[storyLeaves[0],contentsLeaves[0]].forEach(leaf=>sizeWatch.observe(leaf));
+[reference,refLeft,refRight].forEach(node=>sizeWatch.observe(node));
 compactBook.addEventListener("change",syncCoverHeight);
