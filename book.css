@@ -330,3 +330,14 @@
 .spread-turn-tip{display:none}@media(min-width:741px){.book{touch-action:pan-y pinch-zoom}.spread-turn-tip{display:block;text-align:center;margin-top:5px;color:#d4c5a5;font-size:.75rem}}
 
 .save-location .drive-link-panel{color:#e3d6b7}.save-location #driveSettings{color:#e3d6b7}.drive-link-panel summary,.save-location #driveSettings summary{width:auto;overflow-wrap:anywhere}
+
+/* An unnumbered opening quotation on one leaf, facing the plain endpaper. */
+.epigraph-leaf{align-items:center;justify-content:center;text-align:center}
+.epigraph-leaf h1{margin:0;max-width:100%;font-size:clamp(1.25rem,2.7vw,2.02rem);font-weight:600;letter-spacing:.06em;line-height:1.85}
+.epigraph-leaf h1 span{display:block;text-wrap:balance}
+.epigraph-leaf h1:focus:not(:focus-visible){outline:none}
+@media(max-width:740px){
+ #book>.epigraph-endpaper{display:none}
+ #book.at-epigraph{min-height:var(--bound-height,0px)}
+ .book .epigraph-leaf h1{font-size:clamp(1.25rem,5.2vw,1.8rem)}
+}

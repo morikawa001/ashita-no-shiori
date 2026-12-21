@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=drive-link"><script defer src="book.js?v=drive-link"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=opening-words"><script defer src="book.js?v=opening-words"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -17,6 +17,10 @@
   </div>
 </section>
 <div class="book" id="book">
+<div class="leaf left epigraph-endpaper" data-epigraph aria-hidden="true" hidden></div>
+<section class="leaf right epigraph-leaf" data-epigraph aria-labelledby="epigraphText" hidden>
+  <h1 id="epigraphText" tabindex="-1"><span>何気ない一日が、物語になる。</span><span>主人公は、あなた・・・</span></h1>
+</section>
 <section class="leaf left" data-story aria-labelledby="record"><div class="running"><span>一日の記録</span><time id="date" datetime="2026-12-16">2026年12月16日</time></div>
 <h1 id="record" tabindex="-1">今日の足あと</h1><p class="deck">何気ない一日も、書き留めれば物語のはじまり。</p>
 <div class="ledger"><section><h2>歩数</h2><p><strong id="steps">6,940</strong><small> 歩</small></p><div class="bar" aria-hidden="true"><span id="bar"></span></div></section><section><h2 id="weightLabel">朝の体重</h2><p><strong id="weight">65.6</strong><small> kg</small></p><span class="unitnote" id="weightTiming">朝食前の測定</span></section></div>

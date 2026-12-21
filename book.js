@@ -5,8 +5,8 @@ let pages=[
   {steps:6120,chapter:"第一話",roman:"I",title:"雨上がりの青い糸",text:["雨が上がると、石畳のすき間に青い糸が一本残っていた。ソルはしゃがみ込み、そこから裏通りの古書店を見上げた。窓の向こうで、白い猫が古い地図の上に座っている。","店主いわく、その猫は昨晩から家に帰っていないらしい。青い糸は首輪からほつれたものだった。「さて、先に知っているのはどっちだろうね。猫のほうか、地図のほうか」"]},
   {steps:8100,chapter:"第二話",roman:"II",title:"古書店の小さな鍵",text:["古書店の裏階段を上ると、三段目で猫が振り返った。踏み板の端には、薄い真鍮の鍵が挟まっていた。猫は鍵ではなく、階段の向こうの扉を見ている。","扉の下には、昨日の日付で止まった配達票が一枚。ソルがそれを拾ったとき、通りの時計が五時を打った。扉の向こうで、待ちくたびれたような足音がした。"]},
   {steps:6940,chapter:"第三話",roman:"III",title:"霧のなかの栞",text:["夕暮れの霧が街灯をぼかすころ、古書店の奥で白い猫が小さく鳴いた。真鍮の鍵で開いたのは扉ではなく、その脇に置かれた郵便受けだった。中には、青い糸を挟んだ栞が一枚。","裏には「帰り道は、明かりのある方へ」とあった。顔を上げると、通りの向こうでパン屋がまだ灯りをつけている。猫は先に石畳へ飛び下りて、そこでこちらを待った。"]}];
-const INTRO=-2, CONTENTS=-1;
-let index=INTRO, mobileSide=0;
+const EPIGRAPH=-3, INTRO=-2, CONTENTS=-1;
+let index=EPIGRAPH, mobileSide=0;
 let activeDb=null;
 const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
@@ -65,27 +65,29 @@ function setRecordView(mapVisible){
  el("showWeight").setAttribute("aria-pressed",String(!mapVisible));
 }
 function render(){
- const atIntro=index===INTRO, atContents=index===CONTENTS;
+ const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atContents=index===CONTENTS;
+ book.classList.toggle("at-epigraph",atEpigraph);
+ epigraphLeaves.forEach(leaf=>{leaf.hidden=!atEpigraph;});
  [introLeaves,contentsLeaves,storyLeaves].forEach(pair=>pair.forEach((leaf,i)=>leaf.classList.toggle("phone-away",i!==mobileSide)));
- storyLeaves.forEach(leaf=>{leaf.hidden=atIntro||atContents;});
+ storyLeaves.forEach(leaf=>{leaf.hidden=index<0;});
  introLeaves.forEach(leaf=>{leaf.hidden=!atIntro;});
  contentsLeaves.forEach(leaf=>{leaf.hidden=!atContents;});
- el("toContents").hidden=atIntro||atContents;
- el("toIntro").hidden=atIntro;
- el("prev").disabled=atIntro;
+ el("toContents").hidden=index<0;
+ el("toIntro").hidden=atEpigraph||atIntro;
+ el("prev").disabled=atEpigraph;
  el("next").disabled=index===pages.length-1;
  el("next").textContent=atIntro?"目次へ　›":atContents?(pages.length?"第一話を読む　›":"読める章はありません"):"次の頁　›";
- el("prev").textContent=atContents?"‹　はじめに":index===0?"‹　目次":"‹　前の頁";
- el("count").textContent=atIntro?"はじめに":atContents?"目次":(index+1)+" / "+pages.length;
+ el("prev").textContent=atIntro?"‹　扉":atContents?"‹　はじめに":index===0?"‹　目次":"‹　前の頁";
+ el("count").textContent=atEpigraph?"":atIntro?"はじめに":atContents?"目次":(index+1)+" / "+pages.length;
  if(compactBook.matches){
    const current=phoneOrdinal(index,mobileSide), total=phoneTotal();
    el("prev").disabled=current===0;
    el("next").disabled=current>=total-1;
    el("prev").textContent="‹　前の頁";
    el("next").textContent="次の頁　›";
-   el("count").textContent += mobileSide===0?"・左頁":"・右頁";
+   if(!atEpigraph)el("count").textContent += mobileSide===0?"・左頁":"・右頁";
  }
- if(atIntro||atContents)return;
+ if(index<0)return;
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
  el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=(100*page.steps/10000)+"%";
@@ -104,8 +106,9 @@ function render(){
 const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), binding=el("bindingNav");
 const storyLeaves=[...book.querySelectorAll("[data-story]")], contentsLeaves=[...book.querySelectorAll("[data-contents]")];
 const introLeaves=[...book.querySelectorAll("[data-intro]")];
-const currentLeaves=()=>index===INTRO?introLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
-const pageHeading=()=>el(compactBook.matches&&mobileSide===1
+const epigraphLeaves=[...book.querySelectorAll("[data-epigraph]")];
+const currentLeaves=()=>index===EPIGRAPH?epigraphLeaves:index===INTRO?introLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
+const pageHeading=()=>el(index===EPIGRAPH?"epigraphText":compactBook.matches&&mobileSide===1
  ? (index===INTRO?"goalTitle":index===CONTENTS?"contentsListTitle":"story")
  : (index===INTRO?"introTitle":index===CONTENTS?"contentsTitle":"record"));
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -174,16 +177,17 @@ function openBook(){
 }
 function closeBook(){
  if(closed||busy)return;
- index=INTRO; mobileSide=0;
+ index=EPIGRAPH; mobileSide=0;
  render();
  showCover(true);
  syncCoverHeight();
  el("openBook").focus({preventScroll:true});
  window.scrollTo(0,0);
 }
-const phoneOrdinal=(spread,side)=>(spread-INTRO)*2+side;
+// The opening quotation is a single physical leaf; all later spreads have two.
+const phoneOrdinal=(spread,side)=>spread===EPIGRAPH?0:1+(spread-INTRO)*2+side;
 const phoneTotal=()=>phoneOrdinal(pages.length,0);
-function phoneTarget(ordinal){return [INTRO+Math.floor(ordinal/2),ordinal%2];}
+function phoneTarget(ordinal){return ordinal===0?[EPIGRAPH,0]:[INTRO+Math.floor((ordinal-1)/2),(ordinal-1)%2];}
 function stepBy(direction){
  if(compactBook.matches){
    const ordinal=phoneOrdinal(index,mobileSide)+direction;
@@ -194,13 +198,14 @@ function stepBy(direction){
 }
 function turn(n, {side=mobileSide,quick=false,duration=1120,done=()=>{}}={}){
  const phone=compactBook.matches;
- if(closed||busy||n<INTRO||n>=pages.length||(index===n&&(!phone||side===mobileSide)))return;
+ if(n===EPIGRAPH)side=0;
+ if(closed||busy||n<EPIGRAPH||n>=pages.length||(index===n&&(!phone||side===mobileSide)))return;
  const forward=phone?phoneOrdinal(n,side)>phoneOrdinal(index,mobileSide):n>index;
  const leavingFrontMatter=index<0, focus=document.activeElement;
  let built=null;
  if(!motion.matches){
    const [left,right]=currentLeaves();
-   const from=phone?(mobileSide===0?left:right):(forward?right:left);
+   const from=phone?(index===EPIGRAPH||mobileSide===1?right:left):(forward?right:left);
    const still=forward?left:right;
    const mask=phone?null:decorativeCopy(still);
    if(mask){
@@ -388,7 +393,7 @@ function makeSizeReference(){
  index=pages.length-1;
  render();
  const sample=decorativeCopy(book);
- sample.querySelectorAll("[data-contents],[data-intro]").forEach(leaf=>leaf.remove());
+ sample.querySelectorAll("[data-contents],[data-intro],[data-epigraph]").forEach(leaf=>leaf.remove());
  sample.querySelector(".route-panel").remove();
  sample.querySelector(".record-tools").remove();
  sample.querySelector(".trend").hidden=false;
@@ -400,7 +405,7 @@ function makeSizeReference(){
  well.inert=true;
  well.append(sample);
  stage.append(well);
- index=INTRO; mobileSide=0;
+ index=EPIGRAPH; mobileSide=0;
  return sample;
 }
 const reference=makeSizeReference();
