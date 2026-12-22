@@ -1,0 +1,13 @@
+.preview-story p{margin:0;font-size:1.02rem;line-height:1.88}
+.preview-story p+p{margin-top:9px}
+@media(max-width:740px){.preview-leaf--story .preview-story p{font-size:.94rem;line-height:1.72}.preview-story p+p{margin-top:7px}}
+/* Reserve about 480 characters, five partial lines and nine paragraph gaps.
+   Use a minimum so zoomed text and longer passages remain fully visible. */
+.preview-leaf--story{container-type:inline-size}
+.preview-story{
+ font-size:1.02rem;line-height:1.88;
+ --gaps:90px;
+ --columns:max(1, round(down, 100cqi / 1em, 1));
+ min-block-size:calc((round(up, 480 / var(--columns), 1) + 5) * 1lh + var(--gaps));
+}
+@media(max-width:740px){.preview-story{font-size:.94rem;line-height:1.72;--gaps:72px}}
