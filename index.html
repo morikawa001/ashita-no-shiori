@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><script defer src="book.js?v=chapter-episode"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><script defer src="book.js?v=mishima-map"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -31,13 +31,38 @@
 <section class="route-panel" id="mapPanel" aria-labelledby="mapHeading">
   <div class="chart-head"><h2 id="mapHeading">この日の道のり</h2><strong id="routeDistance"></strong></div>
   <svg id="routeMap" viewBox="0 0 420 127" role="img" aria-labelledby="routeTitle routeDesc">
-   <title id="routeTitle">移動の模式図</title><desc id="routeDesc"></desc>
-   <rect x="1" y="1" width="418" height="125" rx="5" fill="#decb99" fill-opacity=".42" stroke="#775538" stroke-opacity=".36"/>
-   <path d="M6 38 Q90 53 169 33 T412 24 M2 54 Q93 68 172 50 T411 42 M256 3 Q271 36 255 66 T259 125" stroke="#638171" stroke-opacity=".28" stroke-width="8" fill="none"/>
-   <path d="M15 111H400 M12 86H408 M26 70L401 73 M81 16L63 115 M143 12L166 115 M214 19L208 115 M322 12L302 119 M371 18L357 112" stroke="#886a45" stroke-opacity=".32" stroke-width="3" fill="none"/>
-   <path d="M15 112H400 M81 16L63 115 M322 12L302 119" stroke="#f5e8bf" stroke-width="1.4" fill="none"/>
-   <path d="M391 17L397 30L391 27L385 30Z" fill="#715438"/><text x="391" y="13" text-anchor="middle" font-size="9" fill="#654d33">N</text>
+   <title id="routeTitle">三島を模した架空の散策地図</title><desc id="routeDesc"></desc>
+   <rect x="1" y="1" width="418" height="125" rx="5" fill="#eddfb9" stroke="#775538" stroke-opacity=".50"/>
+   <g aria-hidden="true">
+    <!-- Original illustration of Mishima's springs, station and old town; not a navigation map. -->
+    <path d="M5 13Q37 7 61 12M5 18Q39 12 60 17M361 12Q393 6 414 14M355 17Q389 11 414 18M5 116Q28 112 48 117M372 119Q395 109 414 115" stroke="#b6a17b" stroke-width=".8" fill="none" opacity=".65"/>
+    <path d="M97 31L151 32L163 47L152 58L120 59L100 52Z M205 33L231 34L237 47L229 59L209 54Z M312 33L342 32L359 42L363 61L332 65L307 56Z" fill="#9aa77a" fill-opacity=".59" stroke="#798960" stroke-opacity=".42"/>
+    <path d="M116 49q5-7 13-4t8 8q-8 5-12 2t-9-6z" fill="#63939a" stroke="#537f83" stroke-width="1"/>
+    <path d="M129 49C129 62 153 62 151 74C149 85 150 89 160 94S159 113 161 123 M219 46C225 56 207 62 210 70S219 83 212 91S202 107 205 122" fill="none" stroke="#5d8d94" stroke-width="6" stroke-linecap="round" opacity=".76"/>
+    <path d="M129 49C129 62 153 62 151 74C149 85 150 89 160 94S159 113 161 123 M219 46C225 56 207 62 210 70S219 83 212 91S202 107 205 122" fill="none" stroke="#c2d3bb" stroke-width="1.1" opacity=".75"/>
+    <path d="M31 23Q145 18 254 21T413 20" fill="none" stroke="#76614e" stroke-width="3.1"/>
+    <path d="M31 23Q145 18 254 21T413 20" fill="none" stroke="#e4d6ad" stroke-width="1.2" stroke-dasharray="2 3"/>
+    <path d="M14 58L36 55L75 49L110 43L143 48L180 55H221L256 51L296 53L318 54 M75 31V49L81 60L83 81L80 102L70 116 M110 37V43L106 57L105 78L110 95L123 118 M180 35V55L179 68L194 82L188 101L185 119 M238 34L236 53L230 65L238 79L235 94L228 119 M296 32V53L281 74L290 94L293 118 M354 38L355 54L354 71L357 87L372 113 M15 106L50 105L80 102L110 95L151 98L188 101L235 94H290L327 82L357 87L405 90" fill="none" stroke="#986b47" stroke-width="3.2" stroke-opacity=".52" stroke-linejoin="round"/>
+    <path d="M10 83L57 84L105 78L153 79L194 82L238 79L281 74L319 70L354 71L409 67" fill="none" stroke="#98734b" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10 83L57 84L105 78L153 79L194 82L238 79L281 74L319 70L354 71L409 67" fill="none" stroke="#f9efd1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#a5835d" fill-opacity=".44" stroke="#866646" stroke-opacity=".38" stroke-width=".7">
+      <path d="M28 62h13v7H28zM44 60h11v8H44zM61 59h12v8H61zM31 72h12v6H31zM48 71h20v7H48zM87 56l12-2v6l-11 2zM88 66h11v7H88zM118 61h13v7h-13zM120 71h17v5h-17zM157 59l14 2v6l-14-2zM161 69h11v6h-11zM188 60h13v7h-13zM190 70h12v6h-12zM242 57h10v7h-10zM256 57h13v7h-13zM273 56h13l-4 8h-12zM297 60h9l-4 9h-10zM370 38h13v7h-13zM388 41h13v7h-13zM371 50h14v7h-14zM390 53h9v7h-9z"/>
+      <path d="M23 91h13v7H23zM43 90h15v8H43zM62 89h12v6H62zM91 87l10-1v7l-10 1zM118 85h15v7h-15zM135 86h11v7h-11zM165 86h15v8h-15zM197 90h8v7h-8zM219 83l11-1v7h-12zM245 83h13v6h-13zM260 81h17v6h-17zM300 77l10-2-3 8-9 1zM374 75h13v8h-13zM392 74h13v8h-13zM316 94h14v8h-14zM333 93h12v7h-12zM348 97h9v7h-9z"/>
+    </g>
+    <g fill="none" stroke="#62744f" stroke-width="1" stroke-linecap="round" opacity=".78">
+      <path d="M104 40l3-5 3 5h-6m3 0v5m40 4 3-6 3 6h-6m3 0v4m8-3 2-4 2 4h-4m2 0v4m51-10 3-6 3 6h-6m3 0v4m107 6 3-6 3 6h-6m3 0v4m25-10 3-5 3 5h-6m3 0v4"/>
+    </g>
+    <path d="M67 24l8-6 8 6v9H67Z" fill="#e5ce9b" stroke="#6d5740" stroke-width="1.4"/>
+    <path d="M70 27h3v3h-3zm6 0h3v3h-3z" fill="#6d5740"/>
+    <path d="M328 47Q335 49 342 47M329 51H341M332 48V57M338 48V57" fill="none" stroke="#80513a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M391 33L396 44L391 41L386 44Z" fill="#715438"/>
+    <text x="391" y="32" text-anchor="middle" font-size="9" fill="#654d33">N</text>
+   </g>
    <g id="routePlot"></g>
+   <g aria-hidden="true" text-anchor="middle" fill="#513d2c" stroke="#f2e7c8" stroke-width="2.7" stroke-linejoin="round" paint-order="stroke fill" font-size="13" font-weight="700">
+    <text x="76" y="14">三島駅</text><text x="131" y="41">楽寿園</text><text x="333" y="36">三嶋大社</text>
+    <text x="133" y="117" fill="#345a60">源兵衛川</text><text x="277" y="113">旧東海道</text>
+   </g>
   </svg>
   <p id="routeNote" class="route-note"></p>
 </section>

@@ -122,10 +122,11 @@ function draw(data,heading="朝食前の体重"){
  });
  el("chartDesc").textContent=heading+"。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
 }
+// Illustrative walks over hand-drawn streets, chosen only by episode order.
 const routeSketches=[
- {points:[[43,92],[78,88],[101,69],[155,70],[183,52],[235,56],[273,71],[322,60]],labels:["石畳の通り","古書店"]},
- {points:[[44,68],[82,73],[119,46],[165,51],[210,74],[251,76],[289,54],[330,50]],labels:["古書店","裏階段"]},
- {points:[[43,92],[97,93],[130,72],[188,77],[216,94],[258,90],[293,62],[337,70]],labels:["古書店","パン屋"]},
+ [[75,33],[75,49],[81,60],[83,81],[105,78],[153,79],[194,82],[238,79],[281,74],[319,70],[336,70]],
+ [[94,79],[105,78],[106,57],[110,43],[143,48],[180,55],[180,68],[194,82],[188,101],[171,100]],
+ [[72,103],[80,102],[110,95],[151,98],[188,101],[235,94],[238,79],[281,74],[296,53],[318,54]],
 ];
 function distanceForPage(page){
  const measured=typeof page.distanceKm==="number"&&Number.isFinite(page.distanceKm)&&page.distanceKm>=0;
@@ -134,19 +135,17 @@ function distanceForPage(page){
          note:measured?"記録された距離":"歩数×0.70 mの目安"};
 }
 function drawRoute(page){
- const sketch=routeSketches[index%routeSketches.length], labels=activeDb?["出発","到着"]:sketch.labels;
- const [sx,sy]=sketch.points[0],[ex,ey]=sketch.points.at(-1);
- const pts=sketch.points.map(p=>p.join(",")).join(" ");
+ const sketch=routeSketches[index%routeSketches.length];
+ const [sx,sy]=sketch[0],[ex,ey]=sketch.at(-1);
+ const pts=sketch.map(p=>p.join(",")).join(" ");
  const distance=distanceForPage(page), plot=el("routePlot");
- plot.replaceChildren(svg("polyline",{points:pts,stroke:"#f7e9c5","stroke-width":7,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}),
-   svg("polyline",{points:pts,stroke:"#804b39","stroke-width":3.8,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}),
-   svg("circle",{cx:sx,cy:sy,r:5,stroke:"#704f36","stroke-width":1.8,fill:"#f1deb0"}),
-   svg("circle",{cx:ex,cy:ey,r:5.5,stroke:"#724234","stroke-width":1.4,fill:"#a85d45"}),
-   svg("text",{x:sx,y:sy-11,"text-anchor":"middle",fill:"#4c3829","font-size":11},labels[0]),
-   svg("text",{x:ex,y:ey-11,"text-anchor":"middle",fill:"#4c3829","font-size":11},labels[1]));
+ plot.replaceChildren(svg("polyline",{points:pts,stroke:"#fff1d2","stroke-width":5.8,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}),
+   svg("polyline",{points:pts,stroke:"#943f32","stroke-width":3.2,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":"4 3.5",fill:"none"}),
+   svg("circle",{cx:sx,cy:sy,r:4.2,stroke:"#80513a","stroke-width":1.5,fill:"#f5e8c5"}),
+   svg("circle",{cx:ex,cy:ey,r:4.6,stroke:"#fff1d2","stroke-width":1.5,fill:"#943f32"}));
  el("routeDistance").textContent=distance.label;
- el("routeDesc").textContent=labels.join("から")+"までの模式図。移動距離 "+distance.label+"。実際の経路ではありません。";
- el("routeNote").textContent=distance.note+"　・　経路はイメージ（縮尺なし）";
+ el("routeDesc").textContent="三島駅、楽寿園、源兵衛川、三嶋大社と旧東海道をモチーフにした架空の地図。距離 "+distance.label+"（"+distance.note+"）。位置、経路、縮尺は実際のものではありません。";
+ el("routeNote").textContent=distance.note+" ・ 三島を模した架空地図（実際の経路ではありません）";
 }
 function setRecordView(mapVisible){
  el("mapPanel").hidden=!mapVisible;
