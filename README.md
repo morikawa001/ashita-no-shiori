@@ -2,6 +2,8 @@
 
 古びた洋書の見開きをイメージした、ライフログと短い物語の試作です。初期表示の歩数・体重・物語はすべて架空です。ファイルを選ぶまで外部の記録を読み込みません。
 
+[画面構成・データ境界・回帰テスト](docs/architecture.md) を参照してください。出版はタブ内の確認デモです。外部公開、本人認証、決済、AI生成は行いません。
+
 ## 開き方
 
 `dist/index.html` をブラウザで開きます。ビルドやパッケージのインストールは不要です。
@@ -62,7 +64,7 @@
 2. [公式手順](https://developers.google.com/workspace/drive/picker/guides/web-picker)に沿って OAuth 同意を構成し、必要ならテストユーザーとして自分のGoogleアカウントを追加します。スコープは `https://www.googleapis.com/auth/drive.file` です。
 3. ウェブアプリの OAuth クライアントを作り、承認済みのJavaScript生成元を `https://morikawa001.github.io` に設定します。APIキーは Drive API と Google Picker API に制限し、サイト制限は `https://morikawa001.github.io/*` と `https://docs.google.com/*` にします。
 4. アプリの「ファイルを開く」→「Google Drive連携の初回設定」にクライアントID、制限付きAPIキー、プロジェクト番号を入力します。クライアントシークレットは不要です。設定はブラウザー内だけに保存されます。
-5. 「Google Driveから選ぶ」でGoogleの認証を済ませ、既存のCSVファイルを選択します。選択したCSVをブラウザー内で読み取り、最新の日記に移動します。元ファイルへ書き込みません。アクセストークンを保存することはありません。
+5. 2回目以降は「Google Driveに接続」を押します。端末ファイルの選択だけではGoogle SDKを読み込みません。「Google Driveから選ぶ」でGoogleの認証を済ませ、既存のCSVファイルを選択します。選択したCSVをブラウザー内で読み取り、最新の日記に移動します。元ファイルへ書き込みません。アクセストークンを保存することはありません。
 
 設定をしない場合は Drive からCSVをダウンロードし、アプリの「ファイルを開く」にドロップできます。Driveのプレビューを開くだけでは読み込まれません。
 
