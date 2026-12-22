@@ -1,6 +1,6 @@
 /* Only the shop itself uses this room; the journal and book previews keep their layout. */
 .shop-room--expanded{
- background:radial-gradient(ellipse at 54% 3%,#414936 0,#25342a 33%,#17241d 63%,#101812 100%) fixed;
+ background:var(--light-shop) fixed;
 }
 .shop-room--expanded .shop-mast,.shop-room--expanded .shop-main{
  max-inline-size:94rem;padding-inline:clamp(11px,3.15vw,48px);
@@ -53,7 +53,7 @@
 .counter-art{display:block;inline-size:100%;block-size:auto;overflow:visible;filter:drop-shadow(3px 11px 12px #0c0b08a6)}
 .steam-wisp{
  opacity:.29;transform-origin:center;transform-box:fill-box;
- animation:counter-steam 8.8s ease-in-out infinite;
+ animation:counter-steam var(--steam-cycle) ease-in-out infinite;
 }
 .steam-wisp:nth-child(2){animation-duration:10.7s;animation-delay:-3.6s}
 .steam-wisp:nth-child(3){animation-duration:9.6s;animation-delay:-6.4s}

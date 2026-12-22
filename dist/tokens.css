@@ -1,0 +1,21 @@
+:root{
+ --gold:#d9c391;
+ --ink:#30251b;
+ --muted:#65503c;
+ --rule:#74553856;
+ --green:#3d5645;
+ --serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;
+ --space-control:12px;
+ --light-reading:radial-gradient(ellipse at 50% 7%,#2d4032 0,#192921 60%,#121d19 100%);
+ --light-shop:radial-gradient(ellipse at 54% 3%,#414936 0,#25342a 33%,#17241d 63%,#101812 100%);
+ --steam-cycle:8.8s;
+ --turn-duration:1120ms;
+ --turn-ease:cubic-bezier(.4,.03,.22,1);
+}
+html body :focus-visible{outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 2px #30251b}
+#shelfScroll{overscroll-behavior-x:contain}
+#dbName,#dbStatus,.story,.leaf h2{overflow-wrap:anywhere}
+@media(max-width:740px){
+ #pageNav{gap:var(--space-control);flex-wrap:wrap}
+ #pageNav button,#shelfArrows button{min-width:44px;min-height:44px;touch-action:manipulation}
+}

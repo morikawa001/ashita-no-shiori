@@ -13,8 +13,8 @@ function offsetTo(i){
  return target.left-frame.left+viewport.scrollLeft;
 }
 function nearest(){
- const left=viewport.getBoundingClientRect().left;
- return bays.reduce((best,bay,i)=>Math.abs(bay.getBoundingClientRect().left-left)<Math.abs(bays[best].getBoundingClientRect().left-left)?i:best,0);
+ const offsets=bays.map((_,i)=>Math.abs(offsetTo(i)-viewport.scrollLeft));
+ return offsets.indexOf(Math.min(...offsets));
 }
 function reflect(i){
  current=i;
@@ -49,6 +49,7 @@ viewport.addEventListener("scroll",()=>{
 },{passive:true});
 window.addEventListener("resize",()=>move(current,false));
 window.addEventListener("hashchange",restoreAnchor);
+window.addEventListener("pageshow",()=>requestAnimationFrame(()=>reflect(nearest())));
 arrows.hidden=false;
 restoreAnchor();
 reflect(nearest());

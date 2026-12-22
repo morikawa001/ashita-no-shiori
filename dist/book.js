@@ -601,7 +601,7 @@ el("closeBook").addEventListener("click",closeBook);
 el("prev").addEventListener("click",()=>stepBy(-1));
 el("next").addEventListener("click",()=>stepBy(1));
 document.addEventListener("keydown",e=>{
- if(closed||(el("saveLocation").open||el("openLocation").open||el("bookDesignDialog").open)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(closed||document.querySelector("dialog[open]")||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stepBy(e.key==="ArrowRight"?1:-1);}
 });
 const isPageControl=target=>target.closest("button,a,input,select,textarea,label,summary,[contenteditable]");
@@ -685,6 +685,7 @@ function syncCoverHeight(){
  if(!outer.height)return;
  const left=refLeft.getBoundingClientRect(),right=refRight.getBoundingClientRect();
  const height=compactBook.matches?outer.height-Math.min(left.height,right.height):outer.height;
+ if(stage.style.getPropertyValue("--bound-height")===height+"px")return;
  stage.style.setProperty("--bound-height",height+"px");
  cover.style.setProperty("--cover-page-height",height+"px");
 }
