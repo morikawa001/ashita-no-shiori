@@ -1,0 +1,81 @@
+/* Only the shop itself uses this room; the journal and book previews keep their layout. */
+.shop-room--expanded{
+ background:radial-gradient(ellipse at 54% 3%,#414936 0,#25342a 33%,#17241d 63%,#101812 100%) fixed;
+}
+.shop-room--expanded .shop-mast,.shop-room--expanded .shop-main{
+ max-inline-size:94rem;padding-inline:clamp(11px,3.15vw,48px);
+}
+.shop-room--expanded .shop-title{margin-block-end:26px}
+.shop-interior{
+ position:relative;isolation:isolate;display:grid;
+ grid-template-columns:minmax(0,1.87fr) minmax(0,1fr);gap:clamp(29px,6.8vw,112px);
+ align-items:start;min-block-size:1112px;
+ padding:clamp(42px,5.5vw,78px) clamp(19px,5vw,76px) clamp(82px,8vw,126px);
+ border:1px solid #826b478a;border-radius:clamp(19px,3vw,45px) clamp(19px,3vw,45px) 9px 9px;
+ background:
+  radial-gradient(ellipse at 74% 27%,#a1713d24,transparent 37%),
+  radial-gradient(ellipse at 26% 36%,#9373491b,transparent 55%),
+  linear-gradient(90deg,#100f0bad,transparent 17% 86%,#0c0d09bb),
+  linear-gradient(180deg,#141d17,#1c281e 65%,#1a2017 74%,#2d241b 90%,#211d16);
+ box-shadow:inset 0 0 0 5px #110f0d66,inset 0 0 0 6px #9b7b4a1e,inset 0 16px 46px #090c07b0,0 21px 52px #080a0790;
+}
+.shop-interior::before{
+ content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;
+ background:repeating-linear-gradient(88deg,transparent 0 8px,#bb997917 8px 9px,transparent 10px 15px);
+ opacity:.34;
+}
+.shop-room-depth{
+ position:absolute;z-index:-1;inset:0;inline-size:100%;block-size:100%;
+ pointer-events:none;border-radius:inherit;opacity:.8;
+}
+.shop-room--expanded .bookcase{
+ margin:0;max-inline-size:none;min-inline-size:0;
+ border-top-left-radius:clamp(22px,4vw,48px);border-top-right-radius:clamp(22px,4vw,48px);
+ box-shadow:inset 0 0 0 4px #21160e80,inset 0 0 0 6px #bd8c4f29,10px 27px 37px #090d09a1,0 11px 15px #090d09a8;
+}
+.shop-room--expanded .shelf{
+ block-size:clamp(183px,15vw,217px);padding-inline:clamp(6px,2.6vw,35px);
+}
+.shop-room--expanded .shelf:nth-of-type(3),.shop-room--expanded .shelf:nth-of-type(4){
+ background:radial-gradient(ellipse at 40% 112%,#553c2a60,transparent 76%),repeating-linear-gradient(90deg,#b9855517 0 1px,transparent 1px 20%),linear-gradient(0deg,#292119,#181711 56%,#130e0a);
+}
+.shop-room--expanded .spine-title{font-size:clamp(.70rem,1.2vw,.90rem);letter-spacing:.025em}
+.shop-room--expanded .volume--readable .spine-title{letter-spacing:0}
+.shop-room--expanded .volume--readable .spine:before,.shop-room--expanded .volume--readable .spine:after{opacity:.39}
+.shop-counter{
+ position:relative;min-inline-size:0;inline-size:min(100%,420px);margin:clamp(100px,13.6vw,198px) auto 0;
+ isolation:isolate;
+}
+.shop-counter::before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:-15% -15% -6%;
+ background:radial-gradient(ellipse at 52% 60%,#ce8f4930,transparent 59%);
+}
+.counter-art{display:block;inline-size:100%;block-size:auto;overflow:visible;filter:drop-shadow(3px 11px 12px #0c0b08a6)}
+.steam-wisp{
+ opacity:.29;transform-origin:center;transform-box:fill-box;
+ animation:counter-steam 8.8s ease-in-out infinite;
+}
+.steam-wisp:nth-child(2){animation-duration:10.7s;animation-delay:-3.6s}
+.steam-wisp:nth-child(3){animation-duration:9.6s;animation-delay:-6.4s}
+@keyframes counter-steam{
+ 0%,100%{opacity:.13;transform:translate(0,3px) scale(.92)}
+ 35%{opacity:.42}
+ 63%{opacity:.24;transform:translate(2px,-7px) scale(1.09)}
+}
+@media(max-width:920px){
+ .shop-interior{gap:clamp(16px,4vw,36px);grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);padding-inline:clamp(19px,3.8vw,44px);min-block-size:1000px}
+ .shop-counter{margin-top:clamp(75px,10vw,125px)}
+}
+@media(max-width:760px){
+ .shop-room--expanded .shop-title{margin-block-end:18px}
+ .shop-interior{grid-template-columns:minmax(0,1fr);gap:31px;min-block-size:0;padding:23px clamp(9px,3.4vw,20px) 33px}
+ .shop-room-depth{opacity:.42}
+ .shop-room--expanded .shelf{block-size:clamp(182px,33vw,216px);padding-inline:clamp(4px,2vw,14px);gap:clamp(4px,1.4vw,10px)}
+ .shop-room--expanded .bookcase .shelf a{min-block-size:44px}
+ .shop-room--expanded .bookcase{--rail:clamp(7px,1.9vw,13px)}
+ .shop-counter{inline-size:min(84%,360px);margin-top:0}
+ .shop-counter::before{inset:-5% -7% 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .steam-wisp{animation:none;opacity:.34;transform:none}
+}
