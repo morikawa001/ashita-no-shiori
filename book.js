@@ -689,6 +689,10 @@ const illustrations=createIllustrations({el,reveal(plate){
  plate.scrollIntoView({block:"center",behavior:motion.matches?"instant":"smooth"});
 }});
 const reference=makeSizeReference();
+// Keep the original third episode as the binding reference. Only the demo uses the longer text.
+if(typeof expandedStory!=="undefined"){
+ pages=pages.map((page,i)=>({...page,text:expandedStory[sampleSeason.episodes[i].date]??page.text}));
+}
 const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
 function syncCoverHeight(){
  const outer=reference.getBoundingClientRect();
