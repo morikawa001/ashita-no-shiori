@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+ <title>自分の出版棚の試し読み｜路地裏の古書店</title>
+ <link rel="stylesheet" href="bookstore.css?v=first-spread">
+ <link rel="stylesheet" href="bookshop-editions.css?v=local-editions"><script defer src="bookshop-editions.js?v=local-editions"></script>
+</head>
+<body class="shop-room preview-room" data-local-preview>
+ <header class="shop-mast">
+  <a class="shop-way-out" href="./bookstore.html?v=local-editions#local-editions"><span aria-hidden="true">‹</span> 自分の出版棚に戻る</a>
+  <span class="shop-signature">路地裏の古書店</span>
+ </header>
+ <main class="preview-main">
+  <header class="preview-heading">
+   <p>このタブだけの出版見本 <span aria-hidden="true">·</span> 最初の見開き</p>
+   <h1 id="editionHeading" tabindex="-1">出版見本</h1>
+   <p id="editionByline" dir="auto"></p>
+  </header>
+  <p id="editionGone" role="status" hidden></p>
+  <section id="editionPreview" hidden aria-label="試し読み">
+   <input class="preview-mode" type="radio" name="edition-leaf" id="previewMap" aria-controls="editionMapLeaf" checked>
+   <input class="preview-mode" type="radio" name="edition-leaf" id="previewStory" aria-controls="editionStoryLeaf">
+   <div class="preview-tabs"><label for="previewMap">左頁　地図</label><label for="previewStory">右頁　物語</label></div>
+   <div class="preview-book">
+    <section class="preview-leaf preview-leaf--map" id="editionMapLeaf" aria-label="架空の舞台の地図"><img class="edition-atlas-img" src="edition-map.svg" alt="架空の灯守通り。古い街灯、石橋、古書店を描いた模式図。実際の位置情報ではありません。"></section>
+    <article class="preview-leaf preview-leaf--story" id="editionStoryLeaf" aria-labelledby="editionOpening">
+     <p class="preview-kicker">試し読み・冒頭</p><h2 id="editionOpening" dir="auto"></h2>
+     <div class="preview-story" id="editionOpeningText" dir="auto"></div><p class="preview-flourish" aria-hidden="true">❦</p>
+    </article>
+   </div>
+   <div class="edition-preview-tools">
+    <p>試し読みはここまでです。この本の購入・外部共有はできません。</p>
+    <details>
+     <summary>この本を棚から取り下げる</summary>
+     <p>このタブの棚からだけ削除します。元の栞やCSVには影響しません。</p>
+     <button class="edition-button" id="editionRemove" type="button">取り下げを確定</button>
+    </details>
+    <p id="editionRemoveStatus" role="status"></p>
+   </div>
+  </section>
+ </main>
+</body>
+</html>

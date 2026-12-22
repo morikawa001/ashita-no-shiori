@@ -738,10 +738,10 @@ const originalCoverTitle="Tomorrow’s Bookmark";
 const baseCoverColor="#3c4940", baseSpineColor="#4a3022";
 const bookMoodControls={mystery:"Mystery",romCom:"RomCom",lyrical:"Lyrical",historical:"Historical"};
 const titleGraphemes=typeof Intl.Segmenter==="function"?new Intl.Segmenter(undefined,{granularity:"grapheme"}):null;
-function bookTitle(value){
+function bookTitle(value,maximum=42){
  if(typeof value!=="string")return "";
  const clean=value.slice(0,420).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu," ").replace(/\s+/gu," ").trim();
- return (titleGraphemes?Array.from(titleGraphemes.segment(clean),s=>s.segment):Array.from(clean)).slice(0,42).join("").trimEnd();
+ return (titleGraphemes?Array.from(titleGraphemes.segment(clean),s=>s.segment):Array.from(clean)).slice(0,maximum).join("").trimEnd();
 }
 function normalizeBookDesign(value){
  const v=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
@@ -751,10 +751,11 @@ function normalizeBookDesign(value){
    const raw=genre[key], n=typeof raw==="number"||typeof raw==="string"&&raw.trim()!==""?Number(raw):NaN;
    return [key,Number.isFinite(n)?Math.min(100,Math.max(0,Math.round(n))):50];
  }));
- return {title:bookTitle(v.title),cover:color(v.cover,baseCoverColor),spine:color(v.spine,baseSpineColor),moods};
+ return {title:bookTitle(v.title),author:bookTitle(v.author,32),cover:color(v.cover,baseCoverColor),spine:color(v.spine,baseSpineColor),moods};
 }
 function applyBookDesign(value){
- const d=normalizeBookDesign(value), title=el("coverTitle");
+ const d=normalizeBookDesign(value), title=el("coverTitle"), author=el("coverAuthor");
+ author.textContent=d.author;author.hidden=!d.author;
  title.textContent=d.title||originalCoverTitle;
  if(d.title)title.removeAttribute("lang");else title.setAttribute("lang","en");
  title.setAttribute("dir","auto");
@@ -766,18 +767,19 @@ function applyBookDesign(value){
 }
 function bindBookDesign(){
  const modal=el("bookDesignDialog"),form=el("bookDesignForm"), swatch=el("bookDesignSwatch");
- const name=el("bookDesignName"), board=el("bookDesignCover"), spine=el("bookDesignSpine"), status=el("bookDesignStatus");
+ const name=el("bookDesignName"), author=el("bookDesignAuthor"), board=el("bookDesignCover"), spine=el("bookDesignSpine"), status=el("bookDesignStatus");
  const controls=Object.entries(bookMoodControls).map(([key,suffix])=>[key,el("bookDesign"+suffix),el("bookDesign"+suffix+"Value")]);
- const read=()=>normalizeBookDesign({title:name.value,cover:board.value,spine:spine.value,moods:Object.fromEntries(controls.map(([key,node])=>[key,node.value]))});
+ const read=()=>normalizeBookDesign({title:name.value,author:author.value,cover:board.value,spine:spine.value,moods:Object.fromEntries(controls.map(([key,node])=>[key,node.value]))});
  const preview=()=>{
    const d=read();
    el("bookDesignPreviewName").textContent=d.title||originalCoverTitle;
+   el("bookDesignPreviewAuthor").textContent=d.author;el("bookDesignPreviewAuthor").hidden=!d.author;
    swatch.style.setProperty("--personal-cover",d.cover);
    swatch.style.setProperty("--personal-spine",d.spine);
    controls.forEach(([key,node,out])=>{out.value=String(d.moods[key]);});
  };
  const populate=d=>{
-   name.value=d.title;board.value=d.cover;spine.value=d.spine;
+   name.value=d.title;author.value=d.author;board.value=d.cover;spine.value=d.spine;
    controls.forEach(([key,node])=>{node.value=String(d.moods[key]);});
    preview();
  };
@@ -797,7 +799,7 @@ function bindBookDesign(){
  form.addEventListener("submit",e=>{
    e.preventDefault();
    const d=read(), settings={...readGoalsSafe()};
-   if(!d.title&&d.cover===baseCoverColor&&d.spine===baseSpineColor&&Object.values(d.moods).every(v=>v===50))delete settings.bookDesign;
+   if(!d.title&&!d.author&&d.cover===baseCoverColor&&d.spine===baseSpineColor&&Object.values(d.moods).every(v=>v===50))delete settings.bookDesign;
    else settings.bookDesign=d;
    try{
      if(activeDb){
@@ -1230,6 +1232,13 @@ buildContents();
 bindGoals();
 bindDb();
 bindBookDesign();
+window.BookshopEditions?.bindEditor(()=>{
+ if(busy||dbBusy)return null;
+ const design=normalizeBookDesign(readGoalsSafe().bookDesign);
+ const editions=pages;
+ return {title:design.title,author:design.author,cover:design.cover,spine:design.spine,count:editions.length,demo:!activeDb,
+  readEpisode:i=>Number.isInteger(i)&&i>=0&&i<editions.length?editions[i].text:[]};
+});
 applyBookDesign(readGoalsSafe().bookDesign);
 el("showMap").addEventListener("click",()=>setRecordView(true));
 el("showWeight").addEventListener("click",()=>setRecordView(false));
