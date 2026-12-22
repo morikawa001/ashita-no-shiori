@@ -79,3 +79,37 @@
 @media(prefers-reduced-motion:reduce){
  .steam-wisp{animation:none;opacity:.34;transform:none}
 }
+
+/* Three adjoining banks share four shelf levels. Only this frame scrolls. */
+.shelf-wall{min-inline-size:0;inline-size:100%;align-self:start;scroll-margin-top:12px}
+.shelf-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 11px}
+.shelf-heading h2{margin:0;color:#e8c999;font-size:1.04rem;font-weight:normal;letter-spacing:.12em}
+.shelf-heading p{margin:4px 0 0;color:#cbbb9a;font-size:.73rem;line-height:1.55}
+.shelf-arrows{display:flex;align-items:center;gap:5px;flex:none}
+.shelf-arrows[hidden]{display:none}
+.shelf-arrows button{
+ inline-size:44px;block-size:44px;display:grid;place-items:center;margin:0;padding:0;
+ border:1px solid #ae8f5a9e;border-radius:5px;background:#2c392b;color:#f4ddac;
+ font:1.8rem/1 Georgia,serif;cursor:pointer;
+}
+.shelf-arrows button:hover:not([aria-disabled="true"]){background:#4e5135}
+.shelf-arrows button[aria-disabled="true"]{color:#cfc0a383;border-color:#ae8f5a52;cursor:default}
+#shelfPosition{white-space:nowrap;min-inline-size:4.1em;text-align:center;color:#ead4ad;font:.78rem/1.3 Georgia,serif}
+.shelf-scroll{
+ display:flex;gap:12px;min-inline-size:0;max-inline-size:100%;overflow-x:auto;overflow-y:hidden;
+ scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;touch-action:pan-x pan-y;
+ padding-block-end:9px;scrollbar-width:auto;scrollbar-color:#ad8858 #211b12;
+}
+.shelf-scroll::-webkit-scrollbar{height:12px}
+.shelf-scroll::-webkit-scrollbar-track{background:#211b12}
+.shelf-scroll::-webkit-scrollbar-thumb{background:#ad8858;border:2px solid #211b12;border-radius:6px}
+.shop-room--expanded .shelf-scroll>.shelf-bay{
+ flex:0 0 100%;min-inline-size:0;scroll-snap-align:start;position:relative;
+ box-shadow:inset 0 0 0 4px #21160e80,inset 0 0 0 6px #bd8c4f29,0 5px 9px #090d0980;
+}
+.shelf-bay h3{font-size:.9rem;font-weight:normal;letter-spacing:.17em;margin:0}
+@media(max-width:460px){
+ .shelf-tools{align-items:flex-end;flex-wrap:wrap;gap:7px}
+ .shelf-arrows{margin-inline-start:auto}
+ .shelf-scroll{gap:9px}
+}

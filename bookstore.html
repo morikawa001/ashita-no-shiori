@@ -7,11 +7,12 @@
   <meta name="referrer" content="no-referrer">
   <title>路地裏の古書店｜Tomorrow’s Bookmark</title>
   <link rel="stylesheet" href="bookstore.css?v=first-spread">
-  <link rel="stylesheet" href="bookshop-room.css?v=after-hours">
+  <link rel="stylesheet" href="bookshop-room.css?v=long-shelf">
+  <script defer src="bookshop-shelf.js?v=long-shelf"></script>
 </head>
 <body class="shop-room shop-room--expanded">
   <header class="shop-mast">
-    <a class="shop-way-out" href="./?v=after-hours" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
+    <a class="shop-way-out" href="./?v=long-shelf" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
     <span class="shop-signature" lang="en">Tomorrow’s Bookmark</span>
   </header>
   <main class="shop-main">
@@ -25,7 +26,7 @@
       </div>
       <p class="shop-overline" lang="en">THE LAMPLIT BOOKSHOP</p>
       <h1>路地裏の古書店</h1>
-      <p class="shop-welcome">灯りの当たる背表紙を選ぶと、最初の見開きを無料で読めます。</p>
+      <p class="shop-welcome">本棚を横にたどって、灯りの当たる一冊を見つけてください。</p>
     </header>
 
     <section class="shop-interior" aria-label="古書店の店内">
@@ -35,37 +36,114 @@
         <path d="M149 837h902m-933 37h964m-992 43h1020m-1052 51h1093m-1134 73h1165" stroke="#a47c54" stroke-opacity=".12"/>
         <path d="M3 641q489 10 598 0t594 0m-1192 11q489 10 598 0t594 0" stroke="#ad8958" stroke-opacity=".12"/>
       </svg>
-    <section class="bookcase" id="shelves" tabindex="-1" aria-labelledby="shelfTitle">
-      <div class="bookcase-sign"><span aria-hidden="true">❦</span><h2 id="shelfTitle">物語の棚</h2><span aria-hidden="true">❦</span></div>
-      <ul class="shelf" aria-label="第1段の本棚">
-        <li class="volume volume--display" style="--leather:#454136;--height:77%"><span class="spine" title="水音の手帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">水音の手帳</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=after-hours" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
-        <li class="volume volume--display" style="--leather:#553b31;--height:83%"><span class="spine" title="石畳と旅鞄（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">石畳と旅鞄</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=after-hours" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
-        <li class="volume volume--display" style="--leather:#3f424d;--height:70%"><span class="spine" title="眠らない街角（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">眠らない街角</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
-      </ul>
-      <ul class="shelf" aria-label="第2段の本棚">
-        <li class="volume volume--display" style="--leather:#4d4136;--height:80%"><span class="spine" title="灯りのない窓（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">灯りのない窓</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#393f34;--height:90%"><span class="spine" title="往復書簡（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">往復書簡</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=after-hours" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
-        <li class="volume volume--display" style="--leather:#3b4943;--height:72%"><span class="spine" title="薄明の小径（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">薄明の小径</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#453333;--height:87%"><span class="spine" title="忘れもの帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">忘れもの帳</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
-      </ul>
-      <ul class="shelf" aria-label="第3段の本棚">
-        <li class="volume volume--display" style="--leather:#4a4736;--height:86%"><span class="spine" title="夜明けの余白（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">夜明けの余白</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#4e3941;--height:93%"><span class="spine" title="硝子越しの月（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">硝子越しの月</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#414957;--height:75%"><span class="spine" title="遠い汽笛（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">遠い汽笛</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#574333;--height:96%"><span class="spine" title="二本の鍵（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">二本の鍵</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#663e36;--height:87%"><span class="spine" title="椿の返事（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">椿の返事</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
-      </ul>
-      <ul class="shelf" aria-label="第4段の本棚">
-        <li class="volume volume--display" style="--leather:#4a4941;--height:81%"><span class="spine" title="あの日の切符（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">あの日の切符</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#3f4c41;--height:94%"><span class="spine" title="冬の手紙（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">冬の手紙</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#574537;--height:84%"><span class="spine" title="鉛筆の家（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">鉛筆の家</span><span class="spine-number" aria-hidden="true">VIII</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#3c5352;--height:88%"><span class="spine" title="川辺の窓（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">川辺の窓</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--display" style="--leather:#4e3e34;--height:76%"><span class="spine" title="夜を綴じる（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">夜を綴じる</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
-      </ul>
-    </section>
+      <section class="shelf-wall" id="shelves" aria-labelledby="shelfTitle">
+        <div class="shelf-tools">
+          <div class="shelf-heading">
+            <h2 id="shelfTitle">物語の棚</h2>
+            <p id="shelfHelp">横にスクロールすると、奥の棚もご覧いただけます。</p>
+          </div>
+          <div class="shelf-arrows" id="shelfArrows" hidden aria-label="本棚の移動">
+            <button type="button" id="shelfPrev" aria-controls="shelfScroll" aria-label="左の棚へ" aria-disabled="true">‹</button>
+            <span id="shelfPosition" aria-live="polite" aria-atomic="true">棚 1 / 3</span>
+            <button type="button" id="shelfNext" aria-controls="shelfScroll" aria-label="右の棚へ" aria-disabled="false">›</button>
+          </div>
+        </div>
+        <div class="shelf-scroll" id="shelfScroll" tabindex="0" role="region" aria-label="横に移動できる本棚" aria-describedby="shelfHelp">
+          <section class="bookcase shelf-bay" id="shelf-bay-1" data-shelf-index="0" aria-labelledby="bay-title-1">
+            <div class="bookcase-sign"><span aria-hidden="true">❦</span><h3 id="bay-title-1">入口の棚</h3><span aria-hidden="true">❦</span></div>
+            <ul class="shelf" aria-label="入口の棚・第1段">
+              <li class="volume volume--display" style="--leather:#454136;--height:77%"><span class="spine" title="水音の手帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">水音の手帳</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=long-shelf" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
+              <li class="volume volume--display" style="--leather:#553b31;--height:83%"><span class="spine" title="石畳と旅鞄（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">石畳と旅鞄</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#41463b;--height:84%"><span class="spine" title="引き出しの底（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">引き出しの底</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#3f424d;--height:70%"><span class="spine" title="眠らない街角（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">眠らない街角</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="入口の棚・第2段">
+              <li class="volume volume--display" style="--leather:#4d4136;--height:80%"><span class="spine" title="灯りのない窓（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">灯りのない窓</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#393f34;--height:90%"><span class="spine" title="往復書簡（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">往復書簡</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#5b4233;--height:93%"><span class="spine" title="真夜中の手入れ（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">真夜中の手入れ</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#3b4943;--height:72%"><span class="spine" title="薄明の小径（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">薄明の小径</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#453333;--height:87%"><span class="spine" title="忘れもの帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">忘れもの帳</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="入口の棚・第3段">
+              <li class="volume volume--display" style="--leather:#4a4736;--height:86%"><span class="spine" title="夜明けの余白（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">夜明けの余白</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#4e3941;--height:93%"><span class="spine" title="硝子越しの月（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">硝子越しの月</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#414957;--height:75%"><span class="spine" title="遠い汽笛（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">遠い汽笛</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#574333;--height:96%"><span class="spine" title="二本の鍵（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">二本の鍵</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#663e36;--height:87%"><span class="spine" title="椿の返事（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">椿の返事</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="入口の棚・第4段">
+              <li class="volume volume--display" style="--leather:#4a4941;--height:81%"><span class="spine" title="あの日の切符（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">あの日の切符</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#3f4c41;--height:94%"><span class="spine" title="冬の手紙（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">冬の手紙</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#574537;--height:84%"><span class="spine" title="鉛筆の家（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">鉛筆の家</span><span class="spine-number" aria-hidden="true">VIII</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#3c5352;--height:88%"><span class="spine" title="川辺の窓（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">川辺の窓</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#4e3e34;--height:76%"><span class="spine" title="夜を綴じる（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">夜を綴じる</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+          </section>
+          <section class="bookcase shelf-bay" id="shelf-bay-2" data-shelf-index="1" aria-labelledby="bay-title-2">
+            <div class="bookcase-sign"><span aria-hidden="true">❦</span><h3 id="bay-title-2">通路の棚</h3><span aria-hidden="true">❦</span></div>
+            <ul class="shelf" aria-label="通路の棚・第1段">
+              <li class="volume volume--display" style="--leather:#495047;--height:96%"><span class="spine" title="坂道の約束（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">坂道の約束</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#4b3631;--height:75%"><span class="spine" title="空き瓶の手紙（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">空き瓶の手紙</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#49453a;--height:91%"><span class="spine" title="月曜の窓辺（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">月曜の窓辺</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=long-shelf" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+              <li class="volume volume--display" style="--leather:#41463b;--height:72%"><span class="spine" title="鉛色の旅券（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">鉛色の旅券</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="通路の棚・第2段">
+              <li class="volume volume--display" style="--leather:#5b4233;--height:86%"><span class="spine" title="長靴の午後（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">長靴の午後</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#444452;--height:95%"><span class="spine" title="坂下の茶会（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">坂下の茶会</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#554135;--height:77%"><span class="spine" title="ゆれる窓（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">ゆれる窓</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#495047;--height:83%"><span class="spine" title="港の時刻表（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">港の時刻表</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#4b3631;--height:89%"><span class="spine" title="風を聴く椅子（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">風を聴く椅子</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="通路の棚・第3段">
+              <li class="volume volume--display" style="--leather:#49453a;--height:74%"><span class="spine" title="北向きの窓（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">北向きの窓</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#363f46;--height:87%"><span class="spine" title="朝靄の標本（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">朝靄の標本</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#41463b;--height:92%"><span class="spine" title="小雨の行方（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">小雨の行方</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#5b4233;--height:78%"><span class="spine" title="渡り鳥の絵（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">渡り鳥の絵</span><span class="spine-number" aria-hidden="true">VIII</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#444452;--height:94%"><span class="spine" title="針と羅針盤（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">針と羅針盤</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="通路の棚・第4段">
+              <li class="volume volume--display" style="--leather:#554135;--height:81%"><span class="spine" title="旅人の帽子（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">旅人の帽子</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#495047;--height:84%"><span class="spine" title="時雨の栞（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">時雨の栞</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#4b3631;--height:93%"><span class="spine" title="炭火の残り香（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">炭火の残り香</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#49453a;--height:79%"><span class="spine" title="渡し守の昼（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">渡し守の昼</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#363f46;--height:88%"><span class="spine" title="夕映えの庭（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">夕映えの庭</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+          </section>
+          <section class="bookcase shelf-bay" id="shelf-bay-3" data-shelf-index="2" aria-labelledby="bay-title-3">
+            <div class="bookcase-sign"><span aria-hidden="true">❦</span><h3 id="bay-title-3">窓辺の棚</h3><span aria-hidden="true">❦</span></div>
+            <ul class="shelf" aria-label="窓辺の棚・第1段">
+              <li class="volume volume--display" style="--leather:#4b3631;--height:89%"><span class="spine" title="淡い街灯（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">淡い街灯</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#49453a;--height:74%"><span class="spine" title="遅い帰り道（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">遅い帰り道</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#363f46;--height:87%"><span class="spine" title="灯台の余白（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">灯台の余白</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#41463b;--height:92%"><span class="spine" title="庭の物音（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">庭の物音</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#5b4233;--height:78%"><span class="spine" title="ガラスの小箱（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">ガラスの小箱</span><span class="spine-number" aria-hidden="true">VIII</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="窓辺の棚・第2段">
+              <li class="volume volume--display" style="--leather:#444452;--height:94%"><span class="spine" title="宛先のない封筒（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">宛先のない封筒</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#554135;--height:81%"><span class="spine" title="窓に映る星（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">窓に映る星</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=long-shelf" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+              <li class="volume volume--display" style="--leather:#4b3631;--height:93%"><span class="spine" title="日曜の独白（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">日曜の独白</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#49453a;--height:79%"><span class="spine" title="星明かりの卓（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">星明かりの卓</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="窓辺の棚・第3段">
+              <li class="volume volume--display" style="--leather:#363f46;--height:88%"><span class="spine" title="忘れた宛名（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">忘れた宛名</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#41463b;--height:96%"><span class="spine" title="風が止む宿（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">風が止む宿</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#5b4233;--height:75%"><span class="spine" title="夕暮れの靴音（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">夕暮れの靴音</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#444452;--height:91%"><span class="spine" title="空の花瓶（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">空の花瓶</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#554135;--height:82%"><span class="spine" title="石段の星図（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">石段の星図</span><span class="spine-number" aria-hidden="true">VIII</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+            <ul class="shelf" aria-label="窓辺の棚・第4段">
+              <li class="volume volume--display" style="--leather:#495047;--height:72%"><span class="spine" title="扉の前の雨（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">扉の前の雨</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#4b3631;--height:86%"><span class="spine" title="回り道の便箋（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">回り道の便箋</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#49453a;--height:95%"><span class="spine" title="微睡む商店街（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">微睡む商店街</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#363f46;--height:77%"><span class="spine" title="真鍮の呼び鈴（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">真鍮の呼び鈴</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+              <li class="volume volume--display" style="--leather:#41463b;--height:83%"><span class="spine" title="最後の灯り（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">最後の灯り</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+            </ul>
+          </section>
+        </div>
+      </section>
       <figure class="shop-counter" aria-labelledby="counterCaption">
         <svg class="counter-art" viewBox="0 0 420 520" fill="none" aria-hidden="true" focusable="false">
           <defs>
