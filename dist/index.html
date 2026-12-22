@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><link rel="stylesheet" href="bookstore.css?v=first-spread"><script defer src="book.js?v=first-spread"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=book-design"><link rel="stylesheet" href="bookstore.css?v=first-spread"><script defer src="book.js?v=book-design"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -103,7 +103,7 @@
     <input id="dbInput" type="file" accept=".csv,.json,text/csv,application/json" hidden>
     <p id="dbStatus" role="status"></p>
   </section>
-  <div class="foot"><span>Tomorrow’s Bookmark</span><span>i</span></div>
+  <div class="foot"><button type="button" id="bookDesignOpen" class="book-design-launch" aria-haspopup="dialog">表紙と物語の設定</button><span>i</span></div>
 </section>
 <section class="leaf right intro-leaf" data-intro aria-labelledby="goalTitle" hidden>
   <span class="ribbon" aria-hidden="true"></span>
@@ -140,6 +140,37 @@
 <p class="spread-turn-tip">左ページを2回タップで前へ、右ページを2回タップで次へ</p>
 <p class="phone-turn-tip">画面の左半分は前へ、右半分は次へ。2回タップ</p>
 <p class="caption" id="dataCaption">架空の生活メモをもとにした書き下ろしの七話です。アプリ内でAIが生成するものではありません。</p></main>
+<dialog id="bookDesignDialog" class="save-location book-design-dialog" aria-labelledby="bookDesignTitle">
+  <div class="save-location-head"><h2 id="bookDesignTitle">表紙と物語の設定</h2><button type="button" id="bookDesignClose">閉じる</button></div>
+  <form id="bookDesignForm">
+    <div class="book-design-appearance">
+      <div class="book-design-fields">
+        <label for="bookDesignName">本のタイトル</label>
+        <input type="text" id="bookDesignName" autocomplete="off" maxlength="420" placeholder="Tomorrow’s Bookmark" aria-describedby="bookDesignNameHelp" dir="auto">
+        <p id="bookDesignNameHelp">空欄なら元のタイトル。上限42文字。</p>
+        <div class="book-design-colors">
+          <label for="bookDesignCover">表紙の色<input type="color" id="bookDesignCover" value="#3c4940"></label>
+          <label for="bookDesignSpine">背表紙の色<input type="color" id="bookDesignSpine" value="#4a3022"></label>
+        </div>
+      </div>
+      <figure class="book-design-preview">
+        <div id="bookDesignSwatch" class="book-design-swatch" aria-hidden="true"><span class="book-design-mini-spine"></span><span class="book-design-mini-title" id="bookDesignPreviewName" dir="auto">Tomorrow’s Bookmark</span></div>
+        <figcaption>表紙のプレビュー</figcaption>
+      </figure>
+    </div>
+    <fieldset class="book-design-moods" aria-describedby="bookDesignMoodNote">
+      <legend>物語の雰囲気</legend>
+      <p id="bookDesignMoodNote">それぞれ0（控えめ）〜100（強め）。将来の新しい物語に使う好みとして保存します。AI生成は未接続で、今ある物語や書店の作品は変わりません。</p>
+      <div class="book-design-range"><label for="bookDesignMystery">推理</label><input type="range" id="bookDesignMystery" value="50" min="0" max="100" step="1"><output id="bookDesignMysteryValue" for="bookDesignMystery">50</output></div>
+      <div class="book-design-range"><label for="bookDesignRomCom">ラブコメ</label><input type="range" id="bookDesignRomCom" value="50" min="0" max="100" step="1"><output id="bookDesignRomComValue" for="bookDesignRomCom">50</output></div>
+      <div class="book-design-range"><label for="bookDesignLyrical">叙情的</label><input type="range" id="bookDesignLyrical" value="50" min="0" max="100" step="1"><output id="bookDesignLyricalValue" for="bookDesignLyrical">50</output></div>
+      <div class="book-design-range"><label for="bookDesignHistorical">歴史もの風</label><input type="range" id="bookDesignHistorical" value="50" min="0" max="100" step="1"><output id="bookDesignHistoricalValue" for="bookDesignHistorical">50</output></div>
+    </fieldset>
+    <p id="bookDesignScope"></p>
+    <p id="bookDesignStatus" role="status"></p>
+    <div class="book-design-actions"><button type="submit">設定を保存</button><button type="button" id="bookDesignReset">初期値に戻す</button></div>
+  </form>
+</dialog>
 <dialog id="saveLocation" class="save-location" aria-labelledby="saveLocationTitle">
   <div class="save-location-head"><h2 id="saveLocationTitle">CSVの保存場所</h2><form method="dialog"><button type="submit" aria-label="閉じる">閉じる</button></form></div>
   <section>
