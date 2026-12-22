@@ -1,0 +1,73 @@
+/* A small membership card in the same leather-and-brass style as the bookshop. */
+[data-member-badge][hidden],.member-page [hidden]{display:none}
+.member-mast-actions{
+ display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+ min-inline-size:0;gap:.15rem .85rem;
+}
+.member-chip{
+ display:inline-flex;align-items:center;justify-content:center;gap:.36rem;min-block-size:44px;
+ box-sizing:border-box;padding:.4rem .6rem;border:1px solid #a68b5c8c;border-radius:4px;
+ background:radial-gradient(ellipse at 50% 0%,#a5874433,transparent 78%),#24312a;
+ font-size:.8rem;line-height:1.34;color:#f0dfb9;text-decoration:none;white-space:nowrap;
+}
+.member-chip:hover,.member-chip[data-member-state="active"]{border-color:#caab72;background-color:#364535}
+.member-chip:focus-visible,.member-form-button:focus-visible,.member-pass:focus-visible{outline:2px solid #ebcf91;outline-offset:3px}
+.member-chip svg{width:1rem;height:1rem;flex:none;color:#dcbb82}
+.member-chip [data-member-badge]{
+ font-size:.68rem;padding:.2em .36em;color:#f6dfa7;background:#605030;border:1px solid #9a8052;border-radius:2px;
+}
+.counter-membership{margin:.78rem 0 .06rem;text-align:center}
+.counter-membership .member-chip{border-color:#8a744f95;background-color:#2a3024}
+.member-page{
+ background:radial-gradient(ellipse at 51% 11%,#514c36,#28372b 42%,#142019 77%,#101812) fixed;
+}
+.member-entry{
+ width:min(100%,32rem);margin:clamp(1.6rem,6vw,5rem) auto 2rem;text-align:center;
+}
+.member-card{
+ position:relative;isolation:isolate;padding:clamp(1.25rem,4.1vw,2.4rem) clamp(.85rem,5vw,2.45rem);
+ border:1px solid #aa8951;border-radius:2.5rem 2.5rem 6px 6px;box-shadow:0 23px 51px #090e0ba1;
+ background:radial-gradient(ellipse at 50% 0,#666045 0,#384638 37%,#27352b 66%,#202a21 100%);
+}
+.member-card::before{
+ content:"";position:absolute;inset:.38rem;z-index:-1;border:1px solid #b3975e66;
+ border-radius:2.14rem 2.14rem 4px 4px;pointer-events:none;
+}
+.member-badge-art{
+ display:block;width:clamp(5.6rem,21vw,8rem);height:auto;margin:0 auto .45rem;color:#dbb878;
+ filter:drop-shadow(0 1px 7px #d7a9576b);
+}
+.member-card h1{
+ font-size:clamp(1.55rem,6vw,2.12rem);letter-spacing:.1em;line-height:1.4;margin:.65rem 0 .78rem;
+ color:#f9e8be;
+}
+.member-card p{margin:.5rem 0;font-size:1rem;line-height:1.62}
+.member-card .shop-overline{font-size:.73rem;margin:0 auto}
+.member-card #membershipNote{font-size:.85rem;color:#ecdbb6;margin:1.2rem 0 0}
+.member-form-button,.member-pass{
+ box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;min-block-size:44px;
+ font:inherit;font-size:.94rem;line-height:1.35;padding:.52rem .94rem;border:1px solid #be9e63;
+ border-radius:4px;text-align:center;cursor:pointer;
+}
+.member-form-button{
+ background:linear-gradient(#e4c98d,#bc9359);color:#251b10;text-decoration:none;
+}
+.member-form-button:hover{background:#f1d49b}
+.member-pass{background:transparent;color:#e9d6b0;border-color:transparent;text-underline-offset:.26em}
+button.member-pass{text-decoration:underline}
+.member-pass:hover{color:#fff0d1}
+.member-entry-controls{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:.4rem .55rem}
+.member-entry-controls[hidden]{display:none}
+#membershipStatus{font-size:.85rem;color:#f2d38d}
+#membershipStatus:empty{margin:0}
+@media(max-width:535px){
+ .mast--member{align-items:center;flex-wrap:wrap;padding-block-end:.75rem}
+ .mast--member .member-mast-actions{justify-content:flex-start;gap:.15rem .6rem}
+ .shop-mast .member-chip{font-size:.74rem}
+}
+@media(max-width:390px){
+ .member-chip{padding-inline:.45rem;gap:.27rem}
+ .shop-mast .member-chip svg{display:none}
+ .shop-mast .shop-way-out{font-size:.82rem}
+ .member-entry-controls>*{flex:1 1 100%}
+}
