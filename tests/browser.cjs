@@ -1,0 +1,100 @@
+const {readFileSync}=require('node:fs');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const base='https://fixture.test/';
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+ for(const width of [1280,390]){
+  const p=await browser.newPage({viewport:{width,height:844},isMobile:width<740,hasTouch:true,reducedMotion:'reduce'});
+  p.setDefaultTimeout(2200);
+  const errors=[];
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  await p.route('**/*',r=>{
+   const url=new URL(r.request().url());
+   if(url.origin!==base.slice(0,-1)||!/^\/[\w.-]+$/.test(url.pathname)){errors.push(url.origin);return r.abort()}
+   return r.fulfill({path:'dist'+url.pathname});
+  });
+  const click=id=>p.locator('#'+id).click();
+  const size=()=>p.evaluate(()=>[document.documentElement.scrollWidth,...['cover','book'].map(id=>document.getElementById(id)?.offsetHeight)]);
+  await p.goto(base+'index.html');
+  const cover=await size();
+  await click('openBook');
+  const spread=await size();
+  console.log(width,cover,spread);
+  assert.ok(Math.abs(cover[1]-spread[2])<=2);
+  assert.equal(spread[0],width);
+  await click('next');
+  await p.evaluate(()=>localStorage.setItem('ashita-no-shiori:drive-config',JSON.stringify({client:'fixture.apps.googleusercontent.com',app:'123',key:'x'.repeat(30)})));
+  await p.reload();
+  await click('openBook');
+  await click('next');
+  await click('dbOpen');
+  assert.ok(await p.isVisible('#driveConnect'));
+  await p.keyboard.press('Escape');
+  if(width<740){
+   const rect=await p.locator('#introTitle').boundingBox();
+   for(let i=0;i<2;i++)await p.touchscreen.tap(320,rect.y+12);
+   await p.waitForSelector('#goalTitle');
+   await click('prev');
+  }
+  await click('bookDesignOpen');
+  await p.fill('#bookDesignName','<img src=x onerror=alert(1)>');
+  await p.click('#bookDesignForm button[type=submit]');
+  assert.equal(await p.locator('#coverTitle img').count(),0);
+  await click('bookDesignClose');
+  for(const text of ['架空の港で灯がともる。','架空の港で夜が明ける。']){
+   await click('editionOpen');
+   await p.fill('#editionTitle','架空の港');
+   await p.fill('#editionExcerpt',text);
+   await p.click('#editionForm button[type=submit]');
+   assert.ok(await p.isDisabled('#editionConfirm'));
+   await p.check('#editionApproved');
+   await click('editionConfirm');
+   await p.waitForSelector('#editionDone');
+   assert.equal(await p.evaluate(()=>EditionStore.load().length),1);
+   await click('editionClose');
+  }
+  await click('next');
+  if(width<740){await click('next');await click('next')}
+  await p.locator('#contentsList button').first().click();
+  await p.waitForSelector('#story');
+  await click('toIntro');
+  await p.waitForSelector('#dbOpen');
+  const fixture={format:'ashita-no-shiori',version:1,settings:{},records:Array.from({length:7},(_,i)=>['2000-01-0'+(i+1),20]),pages:[{steps:1,chapter:'一',roman:'I',title:'架空',text:['<img src=x onerror=alert(1)>']}]};
+  for(const ext of ['json','csv']){
+   const data=ext==='json'?JSON.stringify(fixture):await p.evaluate(x=>BookCsv.encodeBookCsv(x),fixture);
+   await p.setInputFiles('#dbInput',{name:'fixture.'+ext,mimeType:'text/plain',buffer:Buffer.from(data)});
+   await p.waitForFunction(ext=>document.querySelector('#dbName').textContent.includes('fixture.'+ext),ext);
+   assert.equal(await p.textContent('#prose'),fixture.pages[0].text[0]);
+   assert.equal(await p.locator('#prose img').count(),0);
+  }
+  await p.goto(base+'bookstore.html');
+  assert.equal((await size())[0],width);
+  await p.click('#localEditionList a');
+  await p.click('details summary');await click('editionRemove');
+  assert.equal(await p.evaluate(()=>EditionStore.load().length),0);
+  await p.goBack();
+  await click('shelfNext');
+  await p.waitForFunction(()=>document.querySelector('#shelfPosition').textContent.includes('2 /'));
+  await click('shelfPrev');
+  await p.click('a.spine[href*="blue-thread"]');
+  await click('cartAdd');
+  await p.click('.preview-basket a');
+  await click('checkoutOpen');
+  await click('checkoutConfirm');
+  await p.waitForSelector('#ledgerReceipt');
+  await click('checkoutDone');
+  await click('cartReturnToShelf');
+  assert.ok(p.url().endsWith('#shelf-bay-1'));
+  await p.goto(base+'membership.html');
+  await click('memberLogin');
+  await p.waitForURL('**/bookstore.html*');
+  await p.click('.shop-way-out');
+  await p.waitForSelector('#openBook');
+  assert.deepEqual(errors,[]);
+  console.log(width,'passed');
+  await p.close();
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

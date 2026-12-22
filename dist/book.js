@@ -353,9 +353,13 @@ function render(){
  if(index<0)return;
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
- el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=(100*page.steps/10000)+"%";
+ el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=Math.min(100,page.steps/100)+"%";
  el("weight").textContent=weight.toFixed(1);el("eyebrow").textContent=storyChapterLabel+"　"+episodeLabel(index);el("story").textContent=page.title;
- el("prose").replaceChildren(...page.text.map(t=>{const p=document.createElement("p");p.textContent=t;return p;}));
+ const prose=document.createDocumentFragment();
+ for(const line of page.text){
+   const p=document.createElement("p");p.textContent=line;prose.append(p);
+ }
+ el("prose").replaceChildren(prose);
  const sampleSource=!activeDb?sampleSeason.episodes[index]?.source:"";
  el("sampleSource").hidden=!sampleSource;
  el("sampleSourceText").textContent=sampleSource||"";

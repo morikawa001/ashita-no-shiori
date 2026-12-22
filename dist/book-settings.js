@@ -3,7 +3,7 @@ function createSettings({el,cover,currentDb,locked,markDirty}){
 const {monthKey}=BookCsv;
 let refreshingGoals=()=>{};
 function commit(settings,status){
- if(locked()){status.textContent="処理中です。終了後にもう一度保存してください。";return;}
+ if(locked()){status.textContent="処理中です。終了後にもう一度保存してください。";return false;}
  const db=currentDb();
  if(db){
    db.settings=settings;
@@ -13,6 +13,7 @@ function commit(settings,status){
    localStorage.setItem(settingsKey,JSON.stringify(settings));
    status.textContent="このブラウザーに設定を保存しました。";
  }
+ return true;
 }
 const settingsKey="ashita-no-shiori.goals.v1";
 function readGoals(){
@@ -120,8 +121,7 @@ function bindBookDesign(){
    if(!d.title&&!d.author&&d.cover===baseCoverColor&&d.spine===baseSpineColor&&Object.values(d.moods).every(v=>v===50))delete settings.bookDesign;
    else settings.bookDesign=d;
    try{
-     if(locked()){status.textContent="処理中です。終了後にもう一度保存してください。";return;}
-     commit(settings,status);
+     if(!commit(settings,status))return;
      applyBookDesign(d);
      populate(d);
    }catch{

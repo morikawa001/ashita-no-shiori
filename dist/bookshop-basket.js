@@ -49,7 +49,7 @@
  const countLabels=document.querySelectorAll("[data-cart-count]");
  const cartReturn=get("cartReturnToShelf");
  const browseBay=new URLSearchParams(location.search).get("shelf");
- const liveBay=()=>counter?nearest()+1:1;
+ const liveBay=()=>counter?nearestShelfIndex()+1:1;
  const initialHash=location.hash.match(/^#shelf-bay-([123])$/);
  let priorBay=initialHash?Number(initialHash[1]):/^[123]$/.test(browseBay??"")?Number(browseBay):liveBay();
  const emptyText="かごは空です。灯りの当たる本を手に取ってみてください。";
