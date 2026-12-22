@@ -412,3 +412,19 @@
  .book-design-swatch{min-height:106px;}
  .book-design-range{grid-template-columns:5.25rem minmax(0,1fr) 1.8em;gap:5px;font-size:.85rem}
 }
+.record-tools{display:grid;grid-template-columns:5fr 5fr 8fr;gap:0}
+.record-tools button{padding-inline:1px;min-height:44px;font-size:clamp(.78rem,1.6vw,.92rem)}
+#moneyPanel{font-size:.87rem;line-height:1.65;margin-bottom:12px}
+.money-bars{padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font: .8rem Georgia,serif;text-align:center;font-variant-numeric:tabular-nums}
+.money-bars li{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}
+.money-bars b{font-weight:normal;overflow-wrap:anywhere;max-width:100%}
+.money-bars span{width:52%;border-radius:3px 3px 0 0;background:var(--green)}
+.money-bars li:last-child{color:#803e29;font-weight:bold}
+.money-bars li:last-child span{background:#894532}
+#moneyTotal{font-weight:bold}
+#moneyHint{color:var(--muted);font-size:.8rem}
+#moneyForm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+#moneyForm input,#moneyForm button{font:inherit;min-height:42px;border:1px solid #8c704b;border-radius:4px;padding:4px 8px}
+#moneyForm input{width:7em;background:#fff7df;color:var(--ink)}
+#moneyForm button{background:var(--green);color:white;cursor:pointer}
+@media(max-width:370px){.record-tools button{font-size:.75rem}.money-bars{font-size:.72rem}}

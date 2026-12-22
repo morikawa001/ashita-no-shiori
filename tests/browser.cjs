@@ -71,6 +71,13 @@ const base='https://fixture.test/';
   }
   await p.waitForSelector('#story');
   if(width<740)await click('prev');
+  await click('showWeight');
+  await click('showMoney');
+  assert.equal(await p.locator('#moneyBars li').count(),7);
+  assert.ok(await p.isHidden('#weightPanel'));
+  assert.ok(await p.isHidden('#moneyForm'));
+  assert.equal(await p.evaluate(()=>document.querySelector('#showWeight').offsetTop===document.querySelector('#showMoney').offsetTop),true);
+  await click('showMap');
   const photo=await p.evaluate(()=>{
    const canvas=document.createElement('canvas');
    canvas.width=1200;canvas.height=800;
@@ -116,7 +123,7 @@ const base='https://fixture.test/';
   assert.equal((await saving).suggestedFilename(),'illustration.png');
   await click('toIntro');
   await p.waitForSelector('#dbOpen');
-  const fixture={format:'ashita-no-shiori',version:1,settings:{},records:Array.from({length:7},(_,i)=>['2000-01-0'+(i+1),20]),pages:[{steps:1,chapter:'一',roman:'I',title:'架空',text:['<img src=x onerror=alert(1)>']}]};
+  const fixture={format:'ashita-no-shiori',version:1,settings:{budgets:{'2000-01':'1000'}},records:Array.from({length:7},(_,i)=>['2000-01-0'+(i+1),20]),pages:[{steps:1,chapter:'一',roman:'I',title:'架空',text:['<img src=x onerror=alert(1)>']}]};
   for(const ext of ['json','csv']){
    const data=ext==='json'?JSON.stringify(fixture):await p.evaluate(x=>BookCsv.encodeBookCsv(x),fixture);
    await p.setInputFiles('#dbInput',{name:'fixture.'+ext,mimeType:'text/plain',buffer:Buffer.from(data)});
@@ -125,6 +132,20 @@ const base='https://fixture.test/';
    assert.equal(await p.textContent('#prose'),fixture.pages[0].text[0]);
    assert.equal(await p.locator('#prose img').count(),0);
   }
+  await click('showMoney');
+  assert.equal(await p.locator('#moneyBars b').first().textContent(),'—');
+  for(const [value,label] of [['0','予算残額 1,000円'],['1200','予算超過 200円'],['','未記録'],['450','予算残額 550円']]){
+   await p.fill('#moneyAmount',value);
+   await p.click('#moneyForm button');
+   assert.ok((await p.textContent('#moneyPanel')).includes(label));
+  }
+  assert.ok((await p.textContent('#dbName')).includes('未保存'));
+  await click('toIntro');
+  await click('dbSaveAs');
+  const csvFile=p.waitForEvent('download');
+  await click('downloadBookCopy');
+  const saved=readFileSync(await (await csvFile).path(),'utf8');
+  assert.equal(await p.evaluate(s=>BookCsv.decodeBookCsv(s).settings.pocketYen['2000-01-07'],saved),450);
   await p.goto(base+'bookstore.html');
   assert.equal((await size())[0],width);
   await p.click('#localEditionList a');
