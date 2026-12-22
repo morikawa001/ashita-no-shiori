@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=book-design"><link rel="stylesheet" href="bookstore.css?v=first-spread"><link rel="stylesheet" href="bookshop-editions.css?v=ahiru-bookshop"><script defer src="bookshop-editions.js?v=ahiru-bookshop"></script><script defer src="book.js?v=ahiru-bookshop"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=ahiru-bookshop"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=book-design"><link rel="stylesheet" href="bookstore.css?v=first-spread"><link rel="stylesheet" href="bookshop-editions.css?v=ahiru-bookshop"><script defer src="bookshop-editions.js?v=ahiru-bookshop"></script><script defer src="book-csv.js"></script>
+<script defer src="book-settings.js"></script>
+<script defer src="book-drive.js"></script>
+<script defer src="book.js?v=boundaries"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=ahiru-bookshop"></script></head>
 <body><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -94,7 +97,7 @@
   </div>
   <section class="db-panel" aria-labelledby="dbTitle">
     <h2 id="dbTitle">データファイル</h2>
-    <p id="dbName" tabindex="-1">見本を表示中</p>
+    <p id="dbName" role="status" tabindex="-1">見本を表示中</p>
     <div class="db-actions">
       <button id="dbOpen" type="button" aria-haspopup="dialog">ファイルを開く</button>
       <button id="dbNew" type="button">新しく作成</button>
@@ -248,7 +251,8 @@
   </section>
   <section>
     <h3>Google Driveから直接読み込む</h3>
-    <p>初回設定後は、Google Driveの選択画面からCSVを選ぶだけで、最新の日記を表示します。</p>
+    <p>接続するとGoogleのスクリプトを読み込みます。選択したCSVは読み取り専用です。</p>
+    <button type="button" id="driveConnect" hidden>Google Driveに接続</button>
     <button id="driveChoose" type="button" disabled>Google Driveから選ぶ</button>
     <details class="drive-link-panel"><summary>Driveの選択画面が開かないとき：CSVのリンクで開く</summary>
       <p>このアプリで一度選んだCSVなら、Driveの「リンクをコピー」で取得したリンクを使えます。公開設定を変更する必要はありません。</p>
@@ -263,7 +267,7 @@
         <label>OAuthクライアントID<input id="driveClient" type="text" required spellcheck="false"></label>
         <label>ウェブサイト制限付きAPIキー<input id="driveKey" type="password" required></label>
         <label>プロジェクト番号<input id="driveApp" inputmode="numeric" type="text" required></label>
-        <button type="submit">このブラウザーに設定を保存</button>
+        <button type="submit">設定を保存してGoogleに接続</button>
         <button id="driveClear" type="button">設定を解除</button>
       </form>
     </details>
