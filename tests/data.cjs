@@ -32,3 +32,13 @@ test('original v1 export and authored sample',()=>{
  const sample=s=>s.slice(s.indexOf('const sampleSeason='),s.indexOf('let activeDb=')).replaceAll('\r','');
  assert.equal(sample(old),sample(readFileSync('dist/book.js','utf8')));
 });
+
+test('each expanded sample is three times the preserved original',()=>{
+ const source=readFileSync('dist/book.js','utf8');
+ const sample=JSON.parse(source.split('const sampleSeason=')[1].split(';')[0]);
+ const expanded=load('expanded-story.js','expandedStory');
+ assert.equal(sample.episodes.length,7);
+ for(const {date,text} of sample.episodes){
+  assert.equal(Array.from(expanded[date].join('')).length,3*Array.from(text.join('')).length,date);
+ }
+});

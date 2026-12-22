@@ -57,7 +57,18 @@ const base='https://fixture.test/';
   }
   await click('next');
   if(width<740){await click('next');await click('next')}
-  await p.locator('#contentsList button').first().click();
+  const lengths=[474,414,426,516,423,492,432];
+  for(let i=6;i>=0;i--){
+   await p.locator('#contentsList button').nth(i).click();
+   await p.waitForSelector('#story');
+   assert.equal((await p.textContent('#prose')).length,lengths[i]);
+   assert.equal((await size())[0],width);
+   assert.ok(await p.locator('#prose').evaluate(node=>{
+    const leaf=node.closest('.leaf');
+    return leaf.scrollHeight<=leaf.clientHeight+1 && node.lastElementChild.getBoundingClientRect().bottom<=leaf.getBoundingClientRect().bottom;
+   }));
+   if(i)await click('toContents');
+  }
   await p.waitForSelector('#story');
   if(width<740)await click('prev');
   const photo=await p.evaluate(()=>{
