@@ -2,8 +2,8 @@
 (() => {
  const storageKey="ashita-no-shiori.bookshop-member.v1";
  const flag="demo";
- const store="./bookstore.html?v=local-editions";
- const cover="./?v=local-editions";
+ const store="./bookstore.html?v=ahiru-bookshop";
+ const cover="./?v=ahiru-bookshop";
  const origin=new URLSearchParams(window.location.search).get("from");
  function route(from){
   if(from==="counter")return store+"#checkout-counter";
@@ -31,7 +31,7 @@
   if(!page)return;
   document.querySelector("#memberGuest").hidden=member||!available;
   document.querySelector("#memberActive").hidden=!member;
-  if(!available)notice("このタブでは会員体験を保存できません。古書店にはそのまま入れます。");
+  if(!available)notice("このタブでは会員体験を保存できません。あひるの古書店にはそのまま入れます。");
  }
  if(page){
   const enter=document.querySelector("#memberEnter");
@@ -52,7 +52,7 @@
    try {
     window.sessionStorage.setItem(storageKey,flag);
    } catch {
-    notice("このタブでは会員体験を保存できません。古書店にはそのまま入れます。");
+    notice("このタブでは会員体験を保存できません。あひるの古書店にはそのまま入れます。");
     return;
    }
    notice("");

@@ -43,7 +43,7 @@
   if(projected.length)window.sessionStorage.setItem(key,JSON.stringify(projected));
   else window.sessionStorage.removeItem(key);
  }
- const localShelf="./bookstore.html?v=local-editions#local-editions";
+ const localShelf="./bookstore.html?v=ahiru-bookshop#local-editions";
  const create=(tag,text,cls)=>{
   const e=document.createElement(tag);
   if(text!==undefined)e.textContent=text;
@@ -134,7 +134,7 @@
     excerpt.focus();return;
    }
    const duplicate=library.find(entry=>titleKey(entry.title)===titleKey(proposedTitle));
-   if(!duplicate&&library.length>=limit){error.textContent="このタブの棚は12冊までです。古書店で作品を取り下げてから追加してください。";return}
+   if(!duplicate&&library.length>=limit){error.textContent="このタブの棚は12冊までです。あひるの古書店で作品を取り下げてから追加してください。";return}
    let id;
    try {id=duplicate?.id||window.crypto.randomUUID()}catch{error.textContent="このブラウザーでは出版体験を利用できません。";return}
    draft=canonical({id,title:proposedTitle,author:penName,cover:selected.cover,spine:selected.spine,excerpt:lines});
