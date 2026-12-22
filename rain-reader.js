@@ -22,6 +22,7 @@
  pages.forEach((entry,i)=>menu.add(new Option((i+1)+"頁　"+entry.title,String(i))));
  function turn(i,focus=true){
   if(!Number.isInteger(i)||i<0||i>=pages.length)return;
+  if(focus&&i!==current)animateShopPage(book,i>current);
   current=i;
   const entry=pages[i];
   let label="試し読み";
