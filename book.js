@@ -321,11 +321,17 @@ function drawRoute(page){
  el("routeDesc").textContent=mapStatus+"。"+(routeText?routeText+"。":"")+(episode?.closed?storyPlaces[episode.closed].name+"は物語内で通行止め。":"")+"距離 "+distance.label+"（"+distance.note+"）。位置、経路、縮尺は実際のものではありません。";
  el("routeNote").textContent=mapStatus+" ｜ "+distance.note;
 }
-function setRecordView(mapVisible){
- el("mapPanel").hidden=!mapVisible;
- el("weightPanel").hidden=mapVisible;
- el("showMap").setAttribute("aria-pressed",String(mapVisible));
- el("showWeight").setAttribute("aria-pressed",String(!mapVisible));
+function drawMoney(){
+ if(index>=0&&!el("moneyPanel").hidden)
+  pocket.show(records[index+6][0],activeDb,records,readGoalsSafe());
+}
+function setRecordView(selected){
+ for(const button of document.querySelectorAll("#book .record-tools button[aria-controls]")){
+  const active=button===selected;
+  el(button.getAttribute("aria-controls")).hidden=!active;
+  button.setAttribute("aria-pressed",String(active));
+ }
+ drawMoney();
 }
 function render(){
  const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atContents=index===CONTENTS;
@@ -374,6 +380,7 @@ function render(){
  el("weightPeriod").textContent=personal?"記録 "+plotData.length+" 件":"最近7日間";
  draw(plotData,personal?"記録した体重":"朝食前の体重");
  drawRoute(page);
+ drawMoney();
 }
 const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), binding=el("bindingNav");
 const storyLeaves=[...book.querySelectorAll("[data-story]")], contentsLeaves=[...book.querySelectorAll("[data-contents]")];
@@ -688,6 +695,7 @@ const illustrations=createIllustrations({el,reveal(plate){
  plate.focus({preventScroll:true});
  plate.scrollIntoView({block:"center",behavior:motion.matches?"instant":"smooth"});
 }});
+const pocket=createPocketMoney({el,locked:()=>locked(),markDirty(){dbDirty=true;updateDbButtons()}});
 const reference=makeSizeReference();
 // Keep the original third episode as the binding reference. Only the demo uses the longer text.
 if(typeof expandedStory!=="undefined"){
@@ -722,6 +730,7 @@ function updateDbButtons(){
 let dbName="";
 function activateDb(data,name,handle,stamp){
  if(data.pages!==pages)illustrations.clear();
+ pocket.reset();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
  records=data.records;pages=data.pages;index=INTRO;mobileSide=0;
  el("dataOrigin").textContent="データファイルの記録";
@@ -741,7 +750,7 @@ async function dbWork(action){
    if(error?.name!=="AbortError")dbInfo(error?.name==="NotAllowedError"?"ファイルへのアクセスが許可されませんでした。":(error?.message||"ファイルを処理できませんでした。"));
  } finally {dbBusy=false;updateDbButtons();}
 }
-function canLeaveDb(){return !dbDirty||window.confirm("現在のファイルに未保存の設定があります。保存せずに切り替えますか？");}
+function canLeaveDb(){return !dbDirty||window.confirm("現在のファイルに未保存の変更があります。保存せずに切り替えますか？");}
 const fingerprint=file=>file.lastModified+":"+file.size;
 async function openDb(file,handle=null){
  if(!file||file.size>maxDbBytes)throw Error("10 MB以下のデータファイルを選んでください。");
@@ -884,8 +893,7 @@ window.BookshopEditions?.bindEditor(()=>{
   readEpisode:i=>Number.isInteger(i)&&i>=0&&i<editions.length?editions[i].text.slice(0,2):[]};
 });
 applyBookDesign(readGoalsSafe().bookDesign);
-el("showMap").addEventListener("click",()=>setRecordView(true));
-el("showWeight").addEventListener("click",()=>setRecordView(false));
+for(const button of book.querySelectorAll(".record-tools button"))button.addEventListener("click",()=>setRecordView(button));
 render();
 showCover(true);
 syncCoverHeight();

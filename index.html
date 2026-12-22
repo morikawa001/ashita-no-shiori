@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="book.css?v=boundaries"><link rel="stylesheet" href="bookstore.css?v=first-spread"><link rel="stylesheet" href="bookshop-editions.css?v=ahiru-bookshop"><script defer src="edition-store.js"></script>
+<link rel="stylesheet" href="book.css?v=pocket"><link rel="stylesheet" href="bookstore.css?v=first-spread"><link rel="stylesheet" href="bookshop-editions.css?v=ahiru-bookshop"><script defer src="edition-store.js"></script>
 <script defer src="bookshop-editions.js?v=views"></script>
 <script defer src="edition-editor.js"></script><script defer src="book-csv.js"></script>
 <script defer src="book-settings.js"></script>
@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="illustration.css">
 <script defer src="illustration.js"></script>
 <script defer src="expanded-story.js"></script>
-<script defer src="book.js?v=longer-story"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script></head>
+<script defer src="pocket-money.js"></script>
+<script defer src="book.js?v=pocket"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script></head>
 <body><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -58,6 +59,7 @@
 <div class="record-tools" role="group" aria-label="記録の表示切り替え">
   <button id="showMap" type="button" aria-controls="mapPanel" aria-pressed="true">移動の地図</button>
   <button id="showWeight" type="button" aria-controls="weightPanel" aria-pressed="false">体重の推移</button>
+  <button id="showMoney" type="button" aria-controls="moneyPanel" aria-pressed="false">お小遣いの推移</button>
 </div>
 <section class="route-panel" id="mapPanel" aria-labelledby="mapHeading">
   <div class="chart-head"><h2 id="mapHeading">この日の道のり</h2><strong id="routeDistance"></strong></div>
@@ -98,6 +100,18 @@
   <p class="route-note"><strong id="routeScene" hidden></strong><span id="routeNote" style="display:block"></span></p>
 </section>
 <section class="trend" id="weightPanel" hidden><div class="chart-head"><h2>体重の推移</h2><span id="weightPeriod">最近7日間</span></div><svg id="chart" viewBox="0 0 420 155" role="img" aria-labelledby="chartTitle chartDesc"><title id="chartTitle">体重の折れ線グラフ</title><desc id="chartDesc"></desc><g id="plot"></g></svg><details><summary>数値で見る</summary><ul class="readings" id="readings"></ul></details></section>
+<section id="moneyPanel" hidden aria-labelledby="moneyTitle">
+ <div class="chart-head"><h2 id="moneyTitle">日ごとの支出</h2><span>直近7日間・円</span></div>
+ <ol class="money-bars" id="moneyBars" aria-label="日別のお小遣い支出"></ol>
+ <p id="moneyTotal"></p>
+ <p id="moneyHint"></p>
+ <form id="moneyForm" hidden>
+  <label for="moneyAmount" id="moneyLabel"></label>
+  <input id="moneyAmount" type="text" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" autocomplete="off" placeholder="未記録" aria-describedby="moneyHint">
+  <button type="submit">反映</button>
+ </form>
+ <p role="status" id="moneyStatus"></p>
+</section>
 <aside class="sample-source" id="sampleSource" aria-labelledby="sampleSourceTitle" hidden>
   <h2 id="sampleSourceTitle">この話の原作メモ（架空）</h2><p id="sampleSourceText"></p>
 </aside>
