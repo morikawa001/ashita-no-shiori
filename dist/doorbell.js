@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const creak=new Audio("./doorbell.wav?v=wood1");
+ const creak=new Audio("./doorbell.wav?v=wood2");
  creak.preload="auto";
  let entering=false;
  window.addEventListener("pageshow",()=>{entering=false});
