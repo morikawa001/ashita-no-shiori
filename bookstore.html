@@ -7,10 +7,11 @@
   <meta name="referrer" content="no-referrer">
   <title>路地裏の古書店｜Tomorrow’s Bookmark</title>
   <link rel="stylesheet" href="bookstore.css?v=first-spread">
+  <link rel="stylesheet" href="bookshop-room.css?v=after-hours">
 </head>
-<body class="shop-room">
+<body class="shop-room shop-room--expanded">
   <header class="shop-mast">
-    <a class="shop-way-out" href="./?v=first-spread" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
+    <a class="shop-way-out" href="./?v=after-hours" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
     <span class="shop-signature" lang="en">Tomorrow’s Bookmark</span>
   </header>
   <main class="shop-main">
@@ -27,22 +28,106 @@
       <p class="shop-welcome">灯りの当たる背表紙を選ぶと、最初の見開きを無料で読めます。</p>
     </header>
 
+    <section class="shop-interior" aria-label="古書店の店内">
+      <svg class="shop-room-depth" viewBox="0 0 1200 1100" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
+        <path d="M1 70 151 161H1049L1199 70M151 161V817M1049 161V817M1 1040l150-223h898l150 223" stroke="#ac8c5c" stroke-opacity=".22" stroke-width="2"/>
+        <path d="M210 816 111 1099m189-282-63 282m164-282-27 282m152-282-12 282m130-282 8 282m114-282 25 282m87-282 59 282m34-282 107 282" stroke="#bf9666" stroke-opacity=".15" stroke-width="1.5"/>
+        <path d="M149 837h902m-933 37h964m-992 43h1020m-1052 51h1093m-1134 73h1165" stroke="#a47c54" stroke-opacity=".12"/>
+        <path d="M3 641q489 10 598 0t594 0m-1192 11q489 10 598 0t594 0" stroke="#ad8958" stroke-opacity=".12"/>
+      </svg>
     <section class="bookcase" id="shelves" tabindex="-1" aria-labelledby="shelfTitle">
       <div class="bookcase-sign"><span aria-hidden="true">❦</span><h2 id="shelfTitle">物語の棚</h2><span aria-hidden="true">❦</span></div>
-      <ul class="shelf" aria-label="上段の本棚">
+      <ul class="shelf" aria-label="第1段の本棚">
         <li class="volume volume--display" style="--leather:#454136;--height:77%"><span class="spine" title="水音の手帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">水音の手帳</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=first-spread" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
+        <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=after-hours" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
         <li class="volume volume--display" style="--leather:#553b31;--height:83%"><span class="spine" title="石畳と旅鞄（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">石畳と旅鞄</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=first-spread" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+        <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=after-hours" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
         <li class="volume volume--display" style="--leather:#3f424d;--height:70%"><span class="spine" title="眠らない街角（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">眠らない街角</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
       </ul>
-      <ul class="shelf" aria-label="下段の本棚">
+      <ul class="shelf" aria-label="第2段の本棚">
         <li class="volume volume--display" style="--leather:#4d4136;--height:80%"><span class="spine" title="灯りのない窓（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">灯りのない窓</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
         <li class="volume volume--display" style="--leather:#393f34;--height:90%"><span class="spine" title="往復書簡（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">往復書簡</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
-        <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=first-spread" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+        <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=after-hours" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
         <li class="volume volume--display" style="--leather:#3b4943;--height:72%"><span class="spine" title="薄明の小径（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">薄明の小径</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
         <li class="volume volume--display" style="--leather:#453333;--height:87%"><span class="spine" title="忘れもの帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">忘れもの帳</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
       </ul>
+      <ul class="shelf" aria-label="第3段の本棚">
+        <li class="volume volume--display" style="--leather:#4a4736;--height:86%"><span class="spine" title="夜明けの余白（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">夜明けの余白</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#4e3941;--height:93%"><span class="spine" title="硝子越しの月（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">硝子越しの月</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#414957;--height:75%"><span class="spine" title="遠い汽笛（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">遠い汽笛</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#574333;--height:96%"><span class="spine" title="二本の鍵（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">二本の鍵</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#663e36;--height:87%"><span class="spine" title="椿の返事（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">椿の返事</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+      </ul>
+      <ul class="shelf" aria-label="第4段の本棚">
+        <li class="volume volume--display" style="--leather:#4a4941;--height:81%"><span class="spine" title="あの日の切符（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">あの日の切符</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#3f4c41;--height:94%"><span class="spine" title="冬の手紙（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">冬の手紙</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#574537;--height:84%"><span class="spine" title="鉛筆の家（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">鉛筆の家</span><span class="spine-number" aria-hidden="true">VIII</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#3c5352;--height:88%"><span class="spine" title="川辺の窓（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">川辺の窓</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#4e3e34;--height:76%"><span class="spine" title="夜を綴じる（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">夜を綴じる</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
+      </ul>
+    </section>
+      <figure class="shop-counter" aria-labelledby="counterCaption">
+        <svg class="counter-art" viewBox="0 0 420 520" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="counter-halo"><stop stop-color="#d89449" stop-opacity=".65"/><stop offset=".43" stop-color="#b57b44" stop-opacity=".27"/><stop offset="1" stop-color="#6c4830" stop-opacity="0"/></radialGradient>
+            <linearGradient id="counter-beam" x1="208" x2="205" y1="87" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd19a" stop-opacity=".31"/><stop offset="1" stop-color="#d59c5c" stop-opacity="0"/></linearGradient>
+            <linearGradient id="counter-front" x1="48" x2="376" y1="303" y2="448" gradientUnits="userSpaceOnUse"><stop stop-color="#492d1c"/><stop offset=".44" stop-color="#74482b"/><stop offset="1" stop-color="#322117"/></linearGradient>
+            <linearGradient id="counter-top" x1="185" x2="203" y1="260" y2="323" gradientUnits="userSpaceOnUse"><stop stop-color="#855b38"/><stop offset=".36" stop-color="#ac7950"/><stop offset="1" stop-color="#55351f"/></linearGradient>
+            <linearGradient id="counter-cup" x1="188" x2="242" y1="264" y2="279" gradientUnits="userSpaceOnUse"><stop stop-color="#ab8861"/><stop offset=".54" stop-color="#f4d5a3"/><stop offset="1" stop-color="#c19467"/></linearGradient>
+            <linearGradient id="counter-brass" x1="268" x2="343" y1="231" y2="291" gradientUnits="userSpaceOnUse"><stop stop-color="#54412e"/><stop offset=".47" stop-color="#af8352"/><stop offset="1" stop-color="#503826"/></linearGradient>
+            <pattern id="counter-grain" width="11" height="9" patternUnits="userSpaceOnUse"><path d="M1 0v9m3-9q2 4 0 9m3-9v9m2-9v9" stroke="#e2b080" stroke-opacity=".13" stroke-width=".48"/></pattern>
+          </defs>
+          <ellipse cx="210" cy="458" rx="193" ry="45" fill="#0a0b08" opacity=".63"/>
+          <ellipse cx="208" cy="239" rx="180" ry="195" fill="url(#counter-halo)"/>
+          <path d="M68 274V132q0-25 25-25h233q25 0 25 25v142M76 247v-103q0-27 23-27h221q22 0 22 27v103" stroke="#ba9269" stroke-opacity=".22" stroke-width="1.2"/>
+          <path d="M117 125v113m55-113v113m77-113v113m56-113v113M74 213h270m-270 8h270" stroke="#c09b70" stroke-opacity=".11"/>
+          <path d="M174 86h68l92 241H82Z" fill="url(#counter-beam)"/>
+          <path d="M208 2v34m-5 0h10v6h-10z" stroke="#b8925e" stroke-width="1.8"/>
+          <path d="M190 44h36l23 40h-83l24-40Z" fill="#26291c" stroke="#b28951" stroke-width="2"/>
+          <path d="M196 47l-11 31m17-31-5 31m12-31v31m7-31 5 31m1-31 12 31" stroke="#9f794e" opacity=".61"/>
+          <path d="M166 84q42 9 83 0M177 87q29 6 59 0" stroke="#f4cd85" stroke-width="1.5" stroke-linecap="round"/>
+          <ellipse cx="210" cy="85" rx="29" ry="3.6" fill="#ecb86b" opacity=".42"/>
+          <path d="M44 319h331v137H44z" fill="url(#counter-front)" stroke="#a77549" stroke-opacity=".73" stroke-width="2"/>
+          <path d="M49 321h321v134H49z" fill="url(#counter-grain)" opacity=".65"/>
+          <path d="M59 336h300v103H59zm6 6h288v91H65zM152 341v92m8-92v92m93-92v92m8-92v92" stroke="#b98456" stroke-opacity=".49" stroke-width="1.4"/>
+          <path d="M77 354h64v66H77zm103 0h54v66h-54zm95 0h64v66h-64z" stroke="#2f1d12" stroke-opacity=".75" stroke-width="2"/>
+          <path d="M80 420h61m43 0h50m45 0h58" stroke="#9e6b44" stroke-opacity=".33"/>
+          <path d="M39 449h341v13H39z" fill="#3d281a" stroke="#855a39" stroke-width="1.4"/>
+          <path d="M33 304l57-43h244l52 43v14H33v-14Z" fill="url(#counter-top)" stroke="#c08a59" stroke-width="1.5"/>
+          <path d="M34 304h351v9H34z" fill="#352319" opacity=".54"/>
+          <path d="M91 266h244M65 283h287M51 294h328" stroke="#c99662" stroke-opacity=".30"/>
+          <path d="M43 314h333" stroke="#c58e59" stroke-opacity=".68"/>
+          <!-- A closed account book and pen suggest the owner without showing a person. -->
+          <g transform="rotate(-10 127 283)">
+            <path d="M96 277h61l8 20H89z" fill="#292722" opacity=".53"/>
+            <path d="M99 272h54l9 18H92z" fill="#474d3b" stroke="#a48a5c" stroke-width="1.1"/>
+            <path d="M92 290h70v4H92z" fill="#bfa078" opacity=".78"/>
+            <path d="M105 276h42l4 9h-50z" stroke="#d5b38b" stroke-opacity=".55" stroke-width=".8"/>
+            <path d="M138 272l5 15" stroke="#503129" stroke-width="1.8"/>
+            <path d="M111 301h54m-58 0 4-1.2m55 1h1" stroke="#c9a26a" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+          <path d="M268 273h71l8 22h-85z" fill="#352619" stroke="#ce9b5e" stroke-width="1"/>
+          <path d="M270 284h67m-61 5h50" stroke="#c19a68" stroke-opacity=".47"/>
+          <path d="M277 275v-21q0-11 9-11h34q10 0 10 10v22z" fill="url(#counter-brass)" stroke="#be945f" stroke-width="1.4"/>
+          <path d="M282 257h44v9h-44zm3-23h39v11h-39z" fill="#31271c" stroke="#ad8351" stroke-width="1.3"/>
+          <path d="M287 270h7m6 0h7m6 0h7m-12 17h8" stroke="#eac28d" stroke-width="1.05" stroke-linecap="round" opacity=".72"/>
+          <!-- Coffee and three very slow wisps above the cup. -->
+          <ellipse cx="214" cy="277" rx="37" ry="8" fill="#251e16" opacity=".49"/>
+          <ellipse cx="213" cy="275" rx="32" ry="7" fill="#c6a378" opacity=".82"/>
+          <ellipse cx="213" cy="274" rx="23" ry="4" stroke="#8d6846" opacity=".75"/>
+          <path d="M233 254q20-4 15 8-3 5-13 3" stroke="#d1a97b" stroke-width="3"/>
+          <path d="M195 252h41l-4 15q-3 7-16 7t-17-7z" fill="url(#counter-cup)" stroke="#d5b189" stroke-width="1.1"/>
+          <ellipse cx="216" cy="253" rx="20.5" ry="4.7" fill="#ead1a9"/>
+          <ellipse cx="216" cy="253.5" rx="17.5" ry="3.3" fill="#533624"/>
+          <path d="M204 254q8 2 15 0" stroke="#c39061" stroke-width=".85" stroke-linecap="round" opacity=".78"/>
+          <g class="coffee-steam" fill="none" stroke="#f6e4c8" stroke-linecap="round">
+            <path class="steam-wisp" d="M210 243c-9-11 10-15 1-27-5-7-4-12 0-16" stroke-width="1.65"/>
+            <path class="steam-wisp" d="M221 237c7-8-5-15 2-24 6-7 5-13 2-17" stroke-width="1.15"/>
+            <path class="steam-wisp" d="M230 232c-4-8 7-13 4-21" stroke-width="1.05"/>
+          </g>
+        </svg>
+        <figcaption id="counterCaption" class="sr-only">薄明かりのレジカウンター。閉じた帳面とペンのそばで、コーヒーに湯気が立っています。</figcaption>
+      </figure>
     </section>
 
     <p class="shop-note">展示はフィクションの見本です。個人の記録は並びません。</p>
