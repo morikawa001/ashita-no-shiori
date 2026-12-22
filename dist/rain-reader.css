@@ -1,0 +1,8 @@
+.rain-nav:not([hidden]){display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,14px);margin:18px auto 0}
+.rain-nav button{min-height:46px;white-space:nowrap;touch-action:manipulation}
+.rain-nav select{min-width:0;max-width:22rem;min-height:46px;padding:0 .5rem;background:#f0dfb9;color:#362919;border:1px solid #b49862;border-radius:4px;font:inherit}
+.preview-heading h1+p{margin-top:.6em}
+.rain-end{text-align:center;color:var(--gold)}
+.rain-end a{color:inherit;display:inline-block;padding:12px}
+#storyLeaf{scroll-margin:10px}
+@media(max-width:480px){.rain-nav button{padding-inline:10px}.rain-nav select{font-size:.88rem;flex:1}}
