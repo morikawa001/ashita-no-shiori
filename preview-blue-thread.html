@@ -4,13 +4,16 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="referrer" content="no-referrer">
- <meta name="description" content="あひるの古書店で、物語の最初の見開きを無料で試し読み。">
+ <meta name="description" content="あひるの古書店で、物語の冒頭2ページを無料で試し読み。">
  <title>青い糸と、白紙の手紙｜あひるの古書店・試し読み</title>
  <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="bookstore.css?v=first-spread">
   <link rel="stylesheet" href="bookshop-basket.css?v=shop-checkout">
   <script defer src="bookshop-basket.js?v=boundaries"></script>
   <link rel="stylesheet" href="sample-page.css?v=1">
+  <link rel="stylesheet" href="rain-reader.css?v=7">
+  <script defer src="shop-turn.js?v=1"></script>
+  <script defer src="rain-reader.js?v=8"></script>
 </head>
 <body class="shop-room preview-room">
  <header class="shop-mast">
@@ -19,7 +22,7 @@
  </header>
  <main class="preview-main">
   <header class="preview-heading">
-   <p>無料試し読み <span aria-hidden="true">·</span> 最初の見開き</p>
+   <p>無料試し読み <span aria-hidden="true">·</span> 冒頭2ページ</p>
    <h1>青い糸と、白紙の手紙</h1>
   </header>
   <input class="preview-mode" type="radio" name="preview-leaf" id="previewMap" aria-controls="mapLeaf">
@@ -79,7 +82,7 @@
    </section>
    <article class="preview-leaf preview-leaf--story" id="storyLeaf" aria-labelledby="openingTitle">
     <p class="preview-kicker">第一章　第1話</p>
-    <h2 id="openingTitle">雨上がりの青い糸</h2>
+    <h2 id="openingTitle" tabindex="-1">雨上がりの青い糸</h2>
     <div class="preview-story"><p>雨上がり、あなたは三島駅を出て、源兵衛川の橋を渡った。濡れた欄干に青い糸が一巻き。</p>
      <p>傘をたたむのに手間取らなければ、きっと見過ごしていた。留め紐の小さなボタンが、今日はなかなか穴をくぐってくれなかったのだ。欄干に傘を立てかけた拍子に、青いものが小指に触れた。</p>
      <p>糸の先には、今にも落ちそうな雨の粒がひとつ。川をのぞき込むと、澄んだ流れの底で、水草がいっせいに下流を指した。傘の先で橋板をこつんと叩くと、雨の粒が落ちた。小さな波紋はすぐさま流されていった。</p>
@@ -91,6 +94,21 @@
     <p class="preview-flourish" aria-hidden="true">❦</p>
    </article>
   </div>
+  <template id="secondPage" data-book="blue-thread" data-title="三段目の鍵">
+    <p>楽寿園の脇を抜け、昨日とは違う小道から古書店へ。塀の上を歩く白猫を追って角を曲がると、見慣れた店を背中から見る格好になった。</p>
+    <p>表の看板はあんなに立派なのに、裏口には、鉛筆で「押す」と書いた小さな木片がぶら下がっている。押すと、戸の向こうで店主が「どうぞ」と言った。</p>
+    <p>裏階段を上ると、三段目で青い糸が途切れた。踏み板の隙間から真鍮の鍵が出てきた。鍵にも、昨日と同じ三つの結び目。階段の高窓から差した光の中で、細かな埃がゆっくり舞っている。白猫のひげにも一本、青い繊維が引っかかっていた。</p>
+    <p>拾い上げると、親指にぴたりと収まる丸いくぼみがあった。ここを何度も押さえて回した人がいたのだ。あなたも同じところに指を当ててみた。そのくぼみだけが妙に明るい。ほかの部分はすっかりくすんで、爪でこすると、青い粉がほんの少し落ちた。</p>
+    <p>店の鍵でも、階段の先の扉の鍵でもない。二度目に鍵がつかえたとき、下の方で、かたんと軽い音がした。</p>
+    <p>白猫は、脇の小さな郵便受けを見ていた。差し込み口から、古い配達票の端が出ていた。</p>
+    <p>猫の前足が、もう一度、真鍮の蓋を持ち上げた。かたん。</p>
+  </template>
+  <p class="rain-tip">左へスワイプで次へ、右へスワイプで前へ。<br>本の左右をダブルタップしてもめくれます。</p>
+  <nav class="rain-nav" aria-label="ページをめくる" hidden>
+   <button type="button" class="basket-button" id="previousPage">‹ 前へ</button>
+   <select id="chapter" aria-label="目次からページを選ぶ"></select>
+   <button type="button" class="basket-button" id="nextPage">次へ ›</button>
+  </nav>
   <div class="preview-actions">
    <details class="preview-continuation">
     <summary>続きを読む</summary>

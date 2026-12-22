@@ -4,13 +4,16 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="referrer" content="no-referrer">
- <meta name="description" content="あひるの古書店で、物語の最初の見開きを無料で試し読み。">
+ <meta name="description" content="あひるの古書店で、物語の冒頭2ページを無料で試し読み。">
  <title>時計屋の十三分｜あひるの古書店・試し読み</title>
  <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="bookstore.css?v=first-spread">
   <link rel="stylesheet" href="bookshop-basket.css?v=shop-checkout">
   <script defer src="bookshop-basket.js?v=boundaries"></script>
   <link rel="stylesheet" href="sample-page.css?v=1">
+  <link rel="stylesheet" href="rain-reader.css?v=7">
+  <script defer src="shop-turn.js?v=1"></script>
+  <script defer src="rain-reader.js?v=8"></script>
 </head>
 <body class="shop-room preview-room">
  <header class="shop-mast">
@@ -19,7 +22,7 @@
  </header>
  <main class="preview-main">
   <header class="preview-heading">
-   <p>無料試し読み <span aria-hidden="true">·</span> 最初の見開き</p>
+   <p>無料試し読み <span aria-hidden="true">·</span> 冒頭2ページ</p>
    <h1>時計屋の十三分</h1>
   </header>
   <input class="preview-mode" type="radio" name="preview-leaf" id="previewMap" aria-controls="mapLeaf">
@@ -60,7 +63,7 @@
    </section>
    <article class="preview-leaf preview-leaf--story" id="storyLeaf" aria-labelledby="openingTitle">
     <p class="preview-kicker">短編　冒頭</p>
-    <h2 id="openingTitle">遅れている時計</h2>
+    <h2 id="openingTitle" tabindex="-1">遅れている時計</h2>
     <div class="preview-story"><p>路地裏の時計屋では、どの時計も十三分だけ遅れていた。理由を聞くと、店主は「修理では直せません」と言って、あなたに椅子を勧めた。</p>
      <p>お茶の湯気の向こうで、秒針だけが律儀に進んでいた。あなたはコートを着たまま、椅子に腰を下ろした。</p>
      <p>旧街道を走る最終バスが、角を曲がる音がした。乗るはずだったバスだ。停留所まで走れば間に合ったのに、店先の大時計を見て、まだ十分はあると思った。ガラス戸に映った赤い尾灯が二つ、すうっと遠ざかった。膝の上の紙袋から、焼きたてのパンの匂いがした。</p>
@@ -74,6 +77,25 @@
     <p class="preview-flourish" aria-hidden="true">❦</p>
    </article>
   </div>
+  <template id="secondPage" data-book="clockmaker" data-title="もう一枚の切符">
+    <p>「いつ、ここへ来たんですか」</p>
+    <p>母が入院して、もう三か月になる。昨夜も、病室の窓から見える時計台の針が、遠くてよく読めないとこぼしていた。</p>
+    <p>「あなたが初めて、一人でバスに乗った日です」</p>
+    <p>店主は菓子缶の底に敷いた花柄の紙をめくった。そこにもう一枚、同じ水色の切符があった。こちらには子供料金の赤い判が押してある。片隅に、爪の先ほどの三日月の穴。昔、車掌さんが切符を切るたびに、その小さな月を集めたくて床を探した。</p>
+    <p>覚えている。降りる停留所を二つも通り過ぎて、知らない町で途方に暮れた。泣くのが恥ずかしくて、靴に砂が入ったふりをして、いつまでもしゃがんでいた。</p>
+    <p>迎えに来た母は、両手にひとつずつ、温かいパンを持っていた。</p>
+    <p>「あのとき、母はどうして私のいる場所がわかったんでしょう」</p>
+    <p>店主は答えず、壁の鳩時計の小窓を開けた。中から聞こえたのは、短いブレーキの音と、聞き覚えのある車内放送だった。</p>
+    <p>膝の紙袋がかさりと鳴った。焼きたてのパンは、今夜も二つある。</p>
+    <p>「今度は、あなたが迎えに行きますか」</p>
+    <p>ガラス戸の向こうに、さっき見送ったばかりのバスが停まっていた。窓の曇りを小さな手が丸くぬぐった。</p>
+  </template>
+  <p class="rain-tip">左へスワイプで次へ、右へスワイプで前へ。<br>本の左右をダブルタップしてもめくれます。</p>
+  <nav class="rain-nav" aria-label="ページをめくる" hidden>
+   <button type="button" class="basket-button" id="previousPage">‹ 前へ</button>
+   <select id="chapter" aria-label="目次からページを選ぶ"></select>
+   <button type="button" class="basket-button" id="nextPage">次へ ›</button>
+  </nav>
   <div class="preview-actions">
    <details class="preview-continuation">
     <summary>続きを読む</summary>
