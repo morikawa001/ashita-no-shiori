@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const bell=new Audio("./doorbell.wav");
+ const bell=new Audio("./doorbell.wav?v=2");
  bell.preload="auto";
  let entering=false;
  window.addEventListener("pageshow",()=>{entering=false});
@@ -24,7 +24,7 @@
     bell.pause();
     finish();
    }
-   const timeout=setTimeout(finish,1250);
+   const timeout=setTimeout(finish,1800);
    window.addEventListener("pagehide",cancel);
    bell.onended=bell.onerror=finish;
    try{
