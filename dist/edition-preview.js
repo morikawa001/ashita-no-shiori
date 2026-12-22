@@ -5,6 +5,9 @@
  function bindPreview(){
   const body=$("editionPreview"), gone=$("editionGone");
   if(!body)return;
+  const book=body.querySelector(".preview-book");
+  book.style.touchAction="pan-y pinch-zoom";
+  bindShopTurns(book,()=>{},()=>0);
   const id=new URLSearchParams(window.location.search).get("id");
   const missing=message=>{
    $("editionHeading").textContent="この本は棚にありません";
