@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><script defer src="book.js?v=mishima-map"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><script defer src="book.js?v=mishima-story-walks"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -64,7 +64,7 @@
     <text x="133" y="117" fill="#345a60">源兵衛川</text><text x="277" y="113">旧東海道</text>
    </g>
   </svg>
-  <p id="routeNote" class="route-note"></p>
+  <p class="route-note"><strong id="routeScene" hidden></strong><span id="routeNote" style="display:block"></span></p>
 </section>
 <section class="trend" id="weightPanel" hidden><div class="chart-head"><h2>体重の推移</h2><span id="weightPeriod">最近7日間</span></div><svg id="chart" viewBox="0 0 420 155" role="img" aria-labelledby="chartTitle chartDesc"><title id="chartTitle">体重の折れ線グラフ</title><desc id="chartDesc"></desc><g id="plot"></g></svg><details><summary>数値で見る</summary><ul class="readings" id="readings"></ul></details></section>
 <aside class="sample-source" id="sampleSource" aria-labelledby="sampleSourceTitle" hidden>
