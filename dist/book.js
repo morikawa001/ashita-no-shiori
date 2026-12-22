@@ -9,10 +9,35 @@ const sampleSeason={
       "chapter": "第一話",
       "roman": "I",
       "title": "雨上がりの青い糸",
-      "source": "雨がやんでから、パンを買いに裏通りへ歩いた。",
+      "source": "雨がやみ、三島駅から源兵衛川の橋を渡って古書店へ寄った。",
       "text": [
-        "雨上がり、あなたはパンを買いに裏通りへ入った。古書店の返却箱から、青い糸が一本のぞいている。つまむと、三つの結び目が指に当たった。窓の白猫が、その手をじっと見ていた。",
-        "「昨日もそこに？」と聞くと、店主は首を振った。「結び目は、うちでは付けません」。糸の先は、店の奥の階段へ伸びていた。"
+        "雨上がり、あなたは三島駅を出て、源兵衛川の橋を渡った。濡れた欄干に青い糸が一巻き。渡った先の古書店の返却箱にも、同じ色の糸がのぞいていた。つまむと、三つの結び目が指に当たった。",
+        "「昨日もそこに？」と聞くと、店主は首を振った。「結び目は、うちでは付けません」。窓の白猫が、糸の伸びていく先を見ていた。店の奥の階段だった。"
+      ],
+      "walk": [
+        "station",
+        [
+          75,
+          49
+        ],
+        [
+          81,
+          60
+        ],
+        [
+          83,
+          81
+        ],
+        [
+          105,
+          78
+        ],
+        "bridge",
+        [
+          194,
+          82
+        ],
+        "bookshop"
       ]
     },
     {
@@ -21,10 +46,30 @@ const sampleSeason={
       "chapter": "第二話",
       "roman": "II",
       "title": "古書店の小さな鍵",
-      "source": "帰り道に古書店へ寄り、裏階段を上った。",
+      "source": "楽寿園の脇を通って古書店に寄り、裏階段を上った。",
       "text": [
-        "古書店の裏階段を上ると、三段目で青い糸が途切れた。踏み板の隙間に真鍮の鍵があり、鍵にも昨日と同じ三つの結び目がついていた。",
-        "店主の鍵でも、階段の先の扉の鍵でもない。白猫が見ていたのは、その脇の小さな郵便受けだった。差し込み口から、古い配達票の端が出ていた。"
+        "楽寿園の脇を抜け、昨日とは違う小道から古書店へ。裏階段を上ると、三段目で青い糸が途切れた。踏み板の隙間から真鍮の鍵が出てきた。鍵にも、昨日と同じ三つの結び目。",
+        "店の鍵でも、階段の先の扉の鍵でもない。白猫は、脇の小さな郵便受けを見ていた。差し込み口から、古い配達票の端が出ていた。"
+      ],
+      "walk": [
+        "garden",
+        [
+          106,
+          57
+        ],
+        [
+          105,
+          78
+        ],
+        [
+          110,
+          95
+        ],
+        [
+          151,
+          98
+        ],
+        "bookshop"
       ]
     },
     {
@@ -33,10 +78,30 @@ const sampleSeason={
       "chapter": "第三話",
       "roman": "III",
       "title": "霧のなかの栞",
-      "source": "霧の中を歩き、帰りに温かいスープを買った。",
+      "source": "霧の日。三嶋大社の前を通り、温かいスープを買って古書店へ。",
       "text": [
-        "温かいスープの袋を窓辺に置き、昨日の鍵を差すと、郵便受けはあっけなく開いた。中には配達票と、青い糸を通した栞が一枚。",
-        "配達票の宛名は空欄で、折り目のそばに『明かりのある方へ』とある。顔を上げると、もう閉店の時刻なのに、霧の向こうのパン屋だけ灯っていた。"
+        "三嶋大社の前の通りは、鳥居の上が見えないほどの霧だった。温かいスープの袋を下げて古書店へ。昨日の鍵を郵便受けに差すと、配達票と青い糸の栞が出てきた。",
+        "宛名は空欄で、折り目のそばに『明かりのある方へ』とある。顔を上げると、旧東海道の霧の向こうに、閉店後のパン屋の明かりだけが浮かんでいた。"
+      ],
+      "walk": [
+        "shrine",
+        [
+          319,
+          70
+        ],
+        [
+          281,
+          74
+        ],
+        [
+          238,
+          79
+        ],
+        [
+          194,
+          82
+        ],
+        "bookshop"
       ]
     },
     {
@@ -45,11 +110,44 @@ const sampleSeason={
       "chapter": "第四話",
       "roman": "IV",
       "title": "橋を渡らない道",
-      "source": "橋が工事中で、川沿いを回ってパン屋まで歩いた。",
+      "source": "源兵衛川の橋が工事中。下流の小橋を回ってパン屋へ。",
       "text": [
-        "工事中の橋を避け、川沿いを回ってパン屋へ。ガラス戸には青い糸が結ばれ、結び目は二つ。看板をしまう人が言った。「昔の渡し場からの道しるべでね。一つは橋、二つはうち、三つは古書店」",
-        "糸の謎は解けたのに、配達票の宛名は空白のままだ。帰り際、その人があなたの手元を見た。「その紙、まだ折ったままじゃないですか？」"
-      ]
+        "源兵衛川の橋に工事の柵が立っていた。あなたは下流の小橋に回り、昨日灯っていたパン屋に着いた。ガラス戸の青い糸には結び目が二つ。店の人は言った。「一つは橋、二つはうち、三つは古書店。昔の道しるべです」",
+        "橋で見た糸がようやく腑に落ちた。それでも配達票の宛名は空白のままだ。帰り際、店の人があなたの手元を見た。「その紙、まだ折ったままじゃないですか？」"
+      ],
+      "walk": [
+        [
+          105,
+          78
+        ],
+        [
+          110,
+          95
+        ],
+        [
+          151,
+          98
+        ],
+        "lowerBridge",
+        [
+          188,
+          101
+        ],
+        [
+          235,
+          94
+        ],
+        [
+          238,
+          79
+        ],
+        [
+          281,
+          74
+        ],
+        "bakery"
+      ],
+      "closed": "bridge"
     },
     {
       "date": "2026-12-18",
@@ -57,10 +155,13 @@ const sampleSeason={
       "chapter": "第五話",
       "roman": "V",
       "title": "出かけなかった日の手がかり",
-      "source": "雨の日。外出はせず、家でお茶をいれて休んだ。",
+      "source": "雨の日。外には出ず、家でお茶をいれて休んだ。",
       "text": [
-        "雨。今日は出かけず、台所でお茶をいれた。湯気が引くのを待ちながら配達票を広げると、折り目の内側に鉛筆の文字が残っていた。『いちばん下の棚。宛名はいりません』。",
+        "雨。今日は橋を渡らず、家でお茶をいれた。湯気が引くのを待ちながら配達票を広げると、折り目の内側に鉛筆の文字が残っていた。『いちばん下の棚。宛名はいりません』。",
         "宛名の空欄は、書き忘れじゃない。名前も知らない次の人へ、誰かが何かを預けたのだ。あなたは配達票を、開いたまま机の上に置いた。"
+      ],
+      "walk": [
+        "home"
       ]
     },
     {
@@ -69,10 +170,26 @@ const sampleSeason={
       "chapter": "第六話",
       "roman": "VI",
       "title": "いちばん下の棚",
-      "source": "雨がやみ、いつもの道を歩いて古書店へ行った。",
+      "source": "雨がやみ、源兵衛川の橋を渡って古書店へ戻った。",
       "text": [
-        "古書店の、いちばん下の棚の奥に小さな木箱があった。ふたに彫られたのは三つの結び目。開けると、名前のない手紙が並んでいた。",
+        "柵の外れた源兵衛川の橋を渡った。橋の糸はもうなかった。配達票を開いたまま持って、古書店のいちばん下の棚をのぞく。奥の木箱には三つの結び目が彫られ、中には名前のない手紙が並んでいた。",
         "「次にここへ来る人へ、その日のことを一行だけ残すんです」と店主。『帰り道のコロッケがまだ温かかった』と書いた人もいる。箱の手前に、白紙が一枚あった。"
+      ],
+      "walk": [
+        [
+          83,
+          81
+        ],
+        [
+          105,
+          78
+        ],
+        "bridge",
+        [
+          194,
+          82
+        ],
+        "bookshop"
       ]
     },
     {
@@ -81,16 +198,41 @@ const sampleSeason={
       "chapter": "第七話",
       "roman": "VII",
       "title": "四つめの結び目",
-      "source": "近所をひと回りして、机に向かい、一行だけ書いた。",
+      "source": "古書店に寄り、旧東海道を三嶋大社の前から時計屋の方へ歩いた。",
       "text": [
-        "近所をひと回りしてから、あなたは白紙に一行書いた。『出かけなかった日が、いちばんの手がかりでした』。古書店の箱に栞とはさんで戻すと、窓辺の猫がようやく目を閉じた。",
-        "青い糸をたどった一週間は、これでおしまい。帰り道、いつも暗い時計屋に灯りがついていた。ガラス戸の取っ手に、結び目が四つ。"
+        "『出かけなかった日が、いちばんの手がかりでした』。机で書いた一行を栞にはさみ、古書店の箱に戻すと、窓辺の白猫がようやく目を閉じた。これで、あなたの手紙にも宛名はいらない。",
+        "帰りは旧東海道を東へ。三嶋大社の前を過ぎると、いつも暗い時計屋に明かりがついていた。ガラス戸の取っ手に、結び目が四つ。"
+      ],
+      "walk": [
+        "bookshop",
+        [
+          194,
+          82
+        ],
+        [
+          238,
+          79
+        ],
+        [
+          281,
+          74
+        ],
+        [
+          319,
+          70
+        ],
+        "shrine",
+        [
+          354,
+          71
+        ],
+        "clock"
       ]
     }
   ]
 };
 let records=[["2026-12-08",66.4],["2026-12-09",66.2],["2026-12-10",66.3],["2026-12-11",66.1],["2026-12-12",66],["2026-12-13",66.2],["2026-12-14",65.9],["2026-12-15",65.8],["2026-12-16",66],["2026-12-17",66.1],["2026-12-18",66.2],["2026-12-19",65.9],["2026-12-20",66]];
-let pages=sampleSeason.episodes.map(({date,source,...page})=>page);
+let pages=sampleSeason.episodes.map(({date,source,walk,closed,...page})=>page);
 // This volume is one chapter, with one numbered episode per daily record.
 // CSV's legacy chapter and roman fields remain independent of these labels.
 const storyChapterLabel="第一章";
@@ -122,30 +264,60 @@ function draw(data,heading="朝食前の体重"){
  });
  el("chartDesc").textContent=heading+"。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
 }
-// Illustrative walks over hand-drawn streets, chosen only by episode order.
-const routeSketches=[
- [[75,33],[75,49],[81,60],[83,81],[105,78],[153,79],[194,82],[238,79],[281,74],[319,70],[336,70]],
- [[94,79],[105,78],[106,57],[110,43],[143,48],[180,55],[180,68],[194,82],[188,101],[171,100]],
- [[72,103],[80,102],[110,95],[151,98],[188,101],[235,94],[238,79],[281,74],[296,53],[318,54]],
-];
+// Positions are in this illustration's SVG, never real-world coordinates.
+const storyPlaces={
+ station:{name:"三島駅",xy:[75,33]},
+ garden:{name:"楽寿園",xy:[110,43]},
+ bridge:{name:"源兵衛川の橋",xy:[153,79]},
+ lowerBridge:{name:"下流の小橋",xy:[161,99]},
+ bookshop:{name:"古書店",xy:[188,101]},
+ shrine:{name:"三嶋大社",xy:[342,71]},
+ bakery:{name:"パン屋",xy:[306,71]},
+ home:{name:"自宅",xy:[44,102]},
+ clock:{name:"時計屋",xy:[382,69]},
+};
+const routeNumbers=["①","②","③"];
 function distanceForPage(page){
  const measured=typeof page.distanceKm==="number"&&Number.isFinite(page.distanceKm)&&page.distanceKm>=0;
  const km=measured?page.distanceKm:page.steps*.70/1000;
  return {label:(measured?"":"約 ")+km.toLocaleString("ja-JP",{minimumFractionDigits:1,maximumFractionDigits:2})+" km",
          note:measured?"記録された距離":"歩数×0.70 mの目安"};
 }
+function mapPin(place,number){
+ const [x,y]=place.xy;
+ const pin=svg("g",{"aria-hidden":"true","data-story-stop":place.name});
+ pin.append(svg("title",{},place.name),svg("circle",{cx:x,cy:y,r:7.1,fill:"#8c4233",stroke:"#fff1d2","stroke-width":1.7}),
+   svg("text",{x,y:y+3.6,"text-anchor":"middle",fill:"#fff7de","font-size":10,"font-family":"Georgia,serif","font-weight":"700"},String(number)));
+ return pin;
+}
 function drawRoute(page){
- const sketch=routeSketches[index%routeSketches.length];
- const [sx,sy]=sketch[0],[ex,ey]=sketch.at(-1);
- const pts=sketch.map(p=>p.join(",")).join(" ");
- const distance=distanceForPage(page), plot=el("routePlot");
- plot.replaceChildren(svg("polyline",{points:pts,stroke:"#fff1d2","stroke-width":5.8,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}),
-   svg("polyline",{points:pts,stroke:"#943f32","stroke-width":3.2,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":"4 3.5",fill:"none"}),
-   svg("circle",{cx:sx,cy:sy,r:4.2,stroke:"#80513a","stroke-width":1.5,fill:"#f5e8c5"}),
-   svg("circle",{cx:ex,cy:ey,r:4.6,stroke:"#fff1d2","stroke-width":1.5,fill:"#943f32"}));
+ // Only the authored sample has a known route; a private page supplies no locations.
+ const episode=activeDb?null:sampleSeason.episodes[index];
+ const walk=episode?.walk??[];
+ const stops=walk.filter(place=>typeof place==="string").map(key=>storyPlaces[key]);
+ const coords=walk.map(place=>typeof place==="string"?storyPlaces[place].xy:place);
+ const distance=distanceForPage(page), plot=el("routePlot"), caption=el("routeScene");
+ plot.replaceChildren();
+ if(coords.length>1){
+   const points=coords.map(p=>p.join(",")).join(" ");
+   plot.append(svg("polyline",{points,stroke:"#fff1d2","stroke-width":5.8,"stroke-linejoin":"round","stroke-linecap":"round",fill:"none"}),
+     svg("polyline",{points,stroke:"#943f32","stroke-width":3.2,"stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":"4 3.5",fill:"none"}));
+ }
+ if(episode?.closed){
+   const place=storyPlaces[episode.closed], [x,y]=place.xy;
+   const closed=svg("g",{"data-story-closed":place.name,"aria-hidden":"true"});
+   closed.append(svg("title",{},place.name+"（物語内で通行止め）"),svg("circle",{cx:x,cy:y,r:6.4,fill:"#f2e7c8",stroke:"#6d5243","stroke-width":1.5}),
+     svg("path",{d:"M"+(x-2.7)+" "+(y-2.7)+"l5.4 5.4m0-5.4l-5.4 5.4",fill:"none",stroke:"#6d5243","stroke-width":1.5,"stroke-linecap":"round"}));
+   plot.append(closed);
+ }
+ stops.forEach((place,i)=>plot.append(mapPin(place,i+1)));
+ const routeText=stops.map(({name},i)=>routeNumbers[i]+name).join(" → ")+(coords.length===1?"（外出なし）":"");
+ caption.hidden=!routeText;
+ caption.textContent=routeText;
  el("routeDistance").textContent=distance.label;
- el("routeDesc").textContent="三島駅、楽寿園、源兵衛川、三嶋大社と旧東海道をモチーフにした架空の地図。距離 "+distance.label+"（"+distance.note+"）。位置、経路、縮尺は実際のものではありません。";
- el("routeNote").textContent=distance.note+" ・ 三島を模した架空地図（実際の経路ではありません）";
+ const mapStatus=episode?"三島風の架空地図・経路":"三島風の架空地図（記録地点との対応なし）";
+ el("routeDesc").textContent=mapStatus+"。"+(routeText?routeText+"。":"")+(episode?.closed?storyPlaces[episode.closed].name+"は物語内で通行止め。":"")+"距離 "+distance.label+"（"+distance.note+"）。位置、経路、縮尺は実際のものではありません。";
+ el("routeNote").textContent=mapStatus+" ｜ "+distance.note;
 }
 function setRecordView(mapVisible){
  el("mapPanel").hidden=!mapVisible;
