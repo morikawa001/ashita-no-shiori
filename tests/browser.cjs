@@ -59,6 +59,50 @@ const base='https://fixture.test/';
   if(width<740){await click('next');await click('next')}
   await p.locator('#contentsList button').first().click();
   await p.waitForSelector('#story');
+  if(width<740)await click('prev');
+  const photo=await p.evaluate(()=>{
+   const canvas=document.createElement('canvas');
+   canvas.width=1200;canvas.height=800;
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#346298';ctx.fillRect(0,0,1200,800);
+   ctx.fillStyle='#ffda93';ctx.beginPath();ctx.arc(600,360,190,0,Math.PI*2);ctx.fill();
+   return canvas.toDataURL().split(',')[1];
+  });
+  const sample={name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(photo,'base64')};
+  await click('cameraOpen');
+  assert.equal(await p.getAttribute('#cameraCapture','capture'),'environment');
+  await p.setInputFiles('#cameraLibrary',{...sample,buffer:Buffer.from('invalid')});
+  await p.waitForFunction(()=>document.querySelector('#cameraStatus').textContent.includes('JPEG'));
+  async function pickPhoto(button){
+   const picker=p.waitForEvent('filechooser');
+   await click(button);
+   await (await picker).setFiles(sample);
+   await p.waitForSelector('#inkPlate');
+   await p.locator('#inkPlate img').evaluate(img=>img.decode());
+  }
+  await pickPhoto('takePicture');
+  const result=await p.locator('#inkPlate img').evaluate(img=>{
+   const c=document.createElement('canvas');
+   const ctx=c.getContext('2d');
+   ctx.drawImage(img,0,0);
+   const [r,g,b]=ctx.getImageData(90,90,1,1).data;
+   return [img.naturalWidth,r>g&&g>b,img.getBoundingClientRect().top>=document.querySelector('#prose').getBoundingClientRect().bottom];
+  });
+  assert.deepEqual(result,[880,true,true]);
+  assert.equal((await size())[0],width);
+  await click('next');
+  assert.equal(await p.getAttribute('#inkPlate img','src'),null);
+  await click('prev');
+  await p.waitForSelector('#inkPlate');
+  if(width<740)await click('prev');
+  await click('cameraOpen');
+  await click('removePicture');
+  assert.equal(await p.getAttribute('#inkPlate img','src'),null);
+  await click('cameraOpen');
+  await pickPhoto('choosePicture');
+  const saving=p.waitForEvent('download');
+  await click('inkPlate');
+  assert.equal((await saving).suggestedFilename(),'illustration.png');
   await click('toIntro');
   await p.waitForSelector('#dbOpen');
   const fixture={format:'ashita-no-shiori',version:1,settings:{},records:Array.from({length:7},(_,i)=>['2000-01-0'+(i+1),20]),pages:[{steps:1,chapter:'一',roman:'I',title:'架空',text:['<img src=x onerror=alert(1)>']}]};
@@ -66,6 +110,7 @@ const base='https://fixture.test/';
    const data=ext==='json'?JSON.stringify(fixture):await p.evaluate(x=>BookCsv.encodeBookCsv(x),fixture);
    await p.setInputFiles('#dbInput',{name:'fixture.'+ext,mimeType:'text/plain',buffer:Buffer.from(data)});
    await p.waitForFunction(ext=>document.querySelector('#dbName').textContent.includes('fixture.'+ext),ext);
+   assert.equal(await p.getAttribute('#inkPlate img','src'),null);
    assert.equal(await p.textContent('#prose'),fixture.pages[0].text[0]);
    assert.equal(await p.locator('#prose img').count(),0);
   }

@@ -350,6 +350,7 @@ function render(){
    el("next").textContent="次の頁　›";
    if(!atEpigraph)el("count").textContent += mobileSide===0?"・左頁":"・右頁";
  }
+ illustrations.show(index<0?null:pages[index]);
  if(index<0)return;
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
@@ -682,6 +683,11 @@ function makeSizeReference(){
  index=EPIGRAPH; mobileSide=0;
  return sample;
 }
+const illustrations=createIllustrations({el,reveal(plate){
+ if(compactBook.matches){mobileSide=1;render()}
+ plate.focus({preventScroll:true});
+ plate.scrollIntoView({block:"center",behavior:motion.matches?"instant":"smooth"});
+}});
 const reference=makeSizeReference();
 const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
 function syncCoverHeight(){
@@ -711,6 +717,7 @@ function updateDbButtons(){
 }
 let dbName="";
 function activateDb(data,name,handle,stamp){
+ if(data.pages!==pages)illustrations.clear();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
  records=data.records;pages=data.pages;index=INTRO;mobileSide=0;
  el("dataOrigin").textContent="データファイルの記録";
