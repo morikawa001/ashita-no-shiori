@@ -91,6 +91,10 @@ const sampleSeason={
 };
 let records=[["2026-12-08",66.4],["2026-12-09",66.2],["2026-12-10",66.3],["2026-12-11",66.1],["2026-12-12",66],["2026-12-13",66.2],["2026-12-14",65.9],["2026-12-15",65.8],["2026-12-16",66],["2026-12-17",66.1],["2026-12-18",66.2],["2026-12-19",65.9],["2026-12-20",66]];
 let pages=sampleSeason.episodes.map(({date,source,...page})=>page);
+// This volume is one chapter, with one numbered episode per daily record.
+// CSV's legacy chapter and roman fields remain independent of these labels.
+const storyChapterLabel="第一章";
+const episodeLabel=i=>"第"+(i+1)+"話";
 const EPIGRAPH=-3, INTRO=-2, CONTENTS=-1;
 let index=EPIGRAPH, mobileSide=0;
 let activeDb=null;
@@ -162,7 +166,7 @@ function render(){
  el("toIntro").hidden=atEpigraph||atIntro;
  el("prev").disabled=atEpigraph;
  el("next").disabled=index===pages.length-1;
- el("next").textContent=atIntro?"目次へ　›":atContents?(pages.length?"第一話を読む　›":"読める章はありません"):"次の頁　›";
+ el("next").textContent=atIntro?"目次へ　›":atContents?(pages.length?episodeLabel(0)+"を読む　›":"読める話はありません"):"次の頁　›";
  el("prev").textContent=atIntro?"‹　扉":atContents?"‹　はじめに":index===0?"‹　目次":"‹　前の頁";
  el("count").textContent=atEpigraph?"":atIntro?"はじめに":atContents?"目次":(index+1)+" / "+pages.length;
  if(compactBook.matches){
@@ -177,7 +181,7 @@ function render(){
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
  el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=(100*page.steps/10000)+"%";
- el("weight").textContent=weight.toFixed(1);el("chapter").textContent=page.chapter;el("eyebrow").textContent="第 "+page.roman+" 章";el("story").textContent=page.title;
+ el("weight").textContent=weight.toFixed(1);el("eyebrow").textContent=storyChapterLabel+"　"+episodeLabel(index);el("story").textContent=page.title;
  el("prose").replaceChildren(...page.text.map(t=>{const p=document.createElement("p");p.textContent=t;return p;}));
  const sampleSource=!activeDb?sampleSeason.episodes[index]?.source:"";
  el("sampleSource").hidden=!sampleSource;
@@ -373,17 +377,17 @@ function flipTo(target,{phoneSide=1}={}){
  step();
 }
 function buildContents(){
- el("tocSubtitle").textContent=activeDb?"足あとと、小さな物語":sampleSeason.title+"（全7話）";
+ el("tocSubtitle").textContent=storyChapterLabel+"　"+(activeDb?"足あとと、小さな物語":sampleSeason.title+"（全"+sampleSeason.episodes.length+"話）");
  el("tocOrigin").textContent=activeDb?"短編小説・フィクション":"書き下ろし・架空の連載見本";
- el("tocNote").textContent=pages.length?(activeDb?"読みたい章を選ぶと、その頁へ移ります。":"初めて読むときは、第一話から順に。"):"このファイルには、まだ日記がありません。";
+ el("tocNote").textContent=pages.length?(activeDb?"読みたい話を選ぶと、その頁へ移ります。":"初めて読むときは、"+episodeLabel(0)+"から順に。"):"このファイルには、まだ日記がありません。";
  el("contentsList").replaceChildren(...pages.map((page,i)=>{
    const li=document.createElement("li"), button=document.createElement("button");
    button.type="button";
-   const entry=document.createElement("span"), chapter=document.createElement("small"), title=document.createElement("strong");
+   const entry=document.createElement("span"), episode=document.createElement("small"), title=document.createElement("strong");
    entry.className="toc-entry";
-   chapter.textContent=page.chapter;
+   episode.textContent=episodeLabel(i);
    title.textContent=page.title;
-   entry.append(chapter,title);
+   entry.append(episode,title);
    const folio=document.createElement("span");
    folio.className="toc-folio";
    folio.textContent="p. "+String(3+i*2).padStart(2,"0");
@@ -480,7 +484,7 @@ book.addEventListener("wheel",e=>{
 },{passive:false});
 const compactBook=window.matchMedia("(max-width:740px)");
 function makeSizeReference(){
- // Before the contents was added, the cover opened on chapter three.
+ // Before the contents was added, the cover opened on episode three.
  // Give that spread its original styling and measure it independently.
  index=2;
  render();
@@ -613,7 +617,7 @@ function decodeBookCsv(text){
  const records=[],chapters=new Map(),paragraphs=new Map(),budgets=Object.create(null);
  let meta=null, goals=null;
  const unquote=text=>text[0]==="'"&&spreadsheetText.test(text.slice(1))?text.slice(1):text;
- const positiveIndex=s=>{const n=Number(s);if(!Number.isSafeInteger(n)||n<1)throw Error("章または段落の番号が正しくありません。");return n;};
+ const positiveIndex=s=>{const n=Number(s);if(!Number.isSafeInteger(n)||n<1)throw Error("話または段落の番号が正しくありません。");return n;};
  const extra=s=>{if(!s)return {};const value=JSON.parse(s);if(!value||typeof value!=="object"||Array.isArray(value))throw Error("CSVの追加項目の形式が正しくありません。");return value;};
  for(const values of rows){
    if(values.length!==csvHeader.length)throw Error("CSVの列数を確認してください。");
@@ -624,7 +628,7 @@ function decodeBookCsv(text){
    else if(r.row_type==="weight")records.push([r.date,Number(r.weight_kg)]);
    else if(r.row_type==="chapter"){
      const i=positiveIndex(r.chapter_no);
-     if(chapters.has(i))throw Error("CSVに同じ章の番号が複数あります。");
+     if(chapters.has(i))throw Error("CSVに同じ話の番号が複数あります。");
      chapters.set(i,{...extra(r.extra_json),steps:r.steps===""?NaN:Number(r.steps),chapter:r.chapter,roman:r.chapter_roman,title:r.title,text:[]});
    }else if(r.row_type==="paragraph"){
      const i=positiveIndex(r.chapter_no), k=positiveIndex(r.paragraph_no);
@@ -637,10 +641,10 @@ function decodeBookCsv(text){
  if(!meta||!goals)throw Error("CSVに必要な設定行がありません。");
  const ordered=(map,label)=>Array.from({length:map.size},(_,i)=>{if(!map.has(i+1))throw Error(label+"の番号が連続していません。");return map.get(i+1);});
  for(const [i,list] of paragraphs){
-   if(!chapters.has(i))throw Error("段落に対応する章が見つかりません。");
+   if(!chapters.has(i))throw Error("段落に対応する話が見つかりません。");
    chapters.get(i).text=ordered(list,"段落");
  }
- return {...meta,format:dbFormat,version:1,settings:{...goals,budgets:{...budgets}},records,pages:ordered(chapters,"章")};
+ return {...meta,format:dbFormat,version:1,settings:{...goals,budgets:{...budgets}},records,pages:ordered(chapters,"話")};
 }
 
 function validateDb(data){
