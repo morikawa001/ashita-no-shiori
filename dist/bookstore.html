@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="あしたの栞の架空の古書店。灯りの当たる背表紙から物語を読めます。">
+  <meta name="referrer" content="no-referrer">
+  <title>路地裏の古書店｜Tomorrow’s Bookmark</title>
+  <link rel="stylesheet" href="bookstore.css?v=lamplight">
+</head>
+<body class="shop-room">
+  <header class="shop-mast">
+    <a class="shop-way-out" href="./" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
+    <span class="shop-signature" lang="en">Tomorrow’s Bookmark</span>
+  </header>
+  <main class="shop-main">
+    <header class="shop-title">
+      <div class="shop-lamp" aria-hidden="true">
+        <svg viewBox="0 0 86 64" fill="none" focusable="false">
+         <path d="M43 2v9m-4 0h8m-14 5h20l11 20H22l11-20Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+         <path d="M30 36h26m-23 5h20m-10 0v6m-19-7-11 10m18-7-5 12m36-15 11 10m-18-7 5 12" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+         <path d="M35 17l-4 16m8-16-2 16m6-16v16m4-16 2 16m2-16 4 16" stroke="currentColor" stroke-opacity=".43"/>
+        </svg>
+      </div>
+      <p class="shop-overline" lang="en">THE LAMPLIT BOOKSHOP</p>
+      <h1>路地裏の古書店</h1>
+      <p class="shop-welcome">灯りの当たる背表紙から、物語をひらけます。</p>
+    </header>
+
+    <section class="bookcase" id="shelves" tabindex="-1" aria-labelledby="shelfTitle">
+      <div class="bookcase-sign"><span aria-hidden="true">❦</span><h2 id="shelfTitle">物語の棚</h2><span aria-hidden="true">❦</span></div>
+      <ul class="shelf" aria-label="上段の本棚">
+        <li class="volume volume--display" style="--leather:#454136;--height:77%"><span class="spine" title="水音の手帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">水音の手帳</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="#blue-thread" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
+        <li class="volume volume--display" style="--leather:#553b31;--height:83%"><span class="spine" title="石畳と旅鞄（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">石畳と旅鞄</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="#white-cat" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+        <li class="volume volume--display" style="--leather:#3f424d;--height:70%"><span class="spine" title="眠らない街角（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">眠らない街角</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
+      </ul>
+      <ul class="shelf" aria-label="下段の本棚">
+        <li class="volume volume--display" style="--leather:#4d4136;--height:80%"><span class="spine" title="灯りのない窓（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">灯りのない窓</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#393f34;--height:90%"><span class="spine" title="往復書簡（展示用）"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">往復書簡</span><span class="spine-number" aria-hidden="true">IV</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="#clockmaker" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+        <li class="volume volume--display" style="--leather:#3b4943;--height:72%"><span class="spine" title="薄明の小径（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">薄明の小径</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
+        <li class="volume volume--display" style="--leather:#453333;--height:87%"><span class="spine" title="忘れもの帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">忘れもの帳</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
+      </ul>
+    </section>
+
+    <div class="reading-desk" aria-label="書見台">
+      <article class="reading-sheet" id="blue-thread" tabindex="-1" aria-labelledby="blueTitle">
+        <a class="shelf-return" href="#shelves">‹ 本棚に戻る</a>
+        <p class="sheet-folio">書見台 <span aria-hidden="true">·</span> 連載見本・全七話</p>
+        <h2 id="blueTitle">青い糸と、白紙の手紙</h2>
+        <p>雨上がりの源兵衛川。橋の欄干と古書店の返却箱に、同じ青い糸があった。三つの結び目を数えたとき、窓辺の白猫は、店の奥の階段を見ていた。</p>
+        <p>三島を模した地図をたどりながら、「あなた」が宛名のない手紙の謎を追う七日間。</p>
+        <a class="read-volume" href="./?read=blue-thread">第一章　第1話を読む <span aria-hidden="true">›</span></a>
+      </article>
+      <article class="reading-sheet" id="white-cat" tabindex="-1" aria-labelledby="catTitle">
+        <a class="shelf-return" href="#shelves">‹ 本棚に戻る</a>
+        <p class="sheet-folio">書見台 <span aria-hidden="true">·</span> 短編</p>
+        <h2 id="catTitle">白猫と雨の郵便受け</h2>
+        <p>雨が降ると、白猫は空の郵便受けの下で待った。あなたは傘を差しかけたが、猫は見向きもしない。五時になると一度だけ、小さく鳴いた。</p>
+        <p>ある晩、郵便受けのふたが風に持ち上がった。内側には、鉛筆で「雨の日はここで待ってて」とある。翌朝、あなたはその下に「晴れの日も」と書き足した。</p>
+        <p>晴れた五時、猫はやっぱり来た。今度は鳴かずに、あなたの靴の上に座った。</p>
+        <p class="sheet-end" aria-label="おわり">❦</p>
+      </article>
+      <article class="reading-sheet" id="clockmaker" tabindex="-1" aria-labelledby="clockTitle">
+        <a class="shelf-return" href="#shelves">‹ 本棚に戻る</a>
+        <p class="sheet-folio">書見台 <span aria-hidden="true">·</span> 短編</p>
+        <h2 id="clockTitle">時計屋の十三分</h2>
+        <p>路地裏の時計屋では、どの時計も十三分だけ遅れていた。理由を聞くと、店主は「修理では直せません」と言って、あなたに椅子を勧めた。</p>
+        <p>十三分のあいだに、冷めかけたお茶を飲み、ガラスの向こうで首をかしげる鳥を見た。外へ急ぐ予定は、いつのまにか思い出せなくなっていた。</p>
+        <p>立ち上がると、店主は止めていた振り子を押した。「また十三分ぶん休みたくなったら、どうぞ」。店を出た時計は、ぴたりと合っていた。</p>
+        <p class="sheet-end" aria-label="おわり">❦</p>
+      </article>
+    </div>
+    <p class="shop-note">展示はフィクションの見本です。個人の記録は並びません。</p>
+  </main>
+</body>
+</html>

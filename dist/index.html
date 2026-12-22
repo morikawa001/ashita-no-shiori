@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><script defer src="book.js?v=mishima-story-pages"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><link rel="stylesheet" href="bookstore.css?v=lamplight"><script defer src="book.js?v=lamplight"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -16,6 +16,14 @@
     <button id="openBook" type="button" aria-controls="book" title="表紙をダブルクリック、または2回タップでも開けます">栞の頁を開く</button>
   </div>
 </section>
+<a class="bookshop-door" id="bookshopDoor" href="./bookstore.html">
+  <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
+    <path d="M5 40h38M8 40V20h32v20M5 20l4-9h30l4 9H5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M11 20v-1l3-8m4 9 2-9m4 9v-9m6 9-2-9m8 9-3-9M20 40V26h9v14M12 26h5v8h-5zm20 0h5v8h-5zM26 34h1m-6-26h6m-3-3v3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M10 23h28" stroke="currentColor" stroke-width=".7" opacity=".62"/>
+  </svg>
+  <span>書店に入る</span><small lang="en">BOOKSHOP</small>
+</a>
 <div class="book" id="book">
 <div class="leaf left epigraph-endpaper" data-epigraph aria-hidden="true" hidden></div>
 <section class="leaf right epigraph-leaf" data-epigraph aria-labelledby="epigraphText" hidden>
@@ -128,7 +136,7 @@
 </div>
 </div>
 <nav aria-label="ページをめくる" class="nav" id="pageNav"><button id="prev" type="button">‹　前の頁</button><span id="count" aria-live="polite"></span><button id="next" type="button">次の頁　›</button></nav>
-<div class="binding-nav" id="bindingNav"><button id="toIntro" type="button" hidden>はじめに戻る</button><button id="toContents" type="button" hidden>目次に戻る</button><button id="closeBook" type="button">表紙に戻る</button></div>
+<div class="binding-nav" id="bindingNav"><button id="toIntro" type="button" hidden>はじめに戻る</button><button id="toContents" type="button" hidden>目次に戻る</button><button id="closeBook" type="button">表紙に戻る</button><a class="bookshop-reader-return" id="bookshopReaderReturn" href="./bookstore.html#shelves" hidden>書店に戻る</a></div>
 <p class="spread-turn-tip">左ページを2回タップで前へ、右ページを2回タップで次へ</p>
 <p class="phone-turn-tip">画面の左半分は前へ、右半分は次へ。2回タップ</p>
 <p class="caption" id="dataCaption">架空の生活メモをもとにした書き下ろしの七話です。アプリ内でAIが生成するものではありません。</p></main>
