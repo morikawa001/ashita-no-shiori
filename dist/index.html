@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=deep-brown-spine"><script defer src="book.js?v=opening-words"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=serial-seven-days"><script defer src="book.js?v=serial-seven-days"></script></head>
 <body><header class="mast"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -42,11 +42,14 @@
   <p id="routeNote" class="route-note"></p>
 </section>
 <section class="trend" id="weightPanel" hidden><div class="chart-head"><h2>体重の推移</h2><span id="weightPeriod">最近7日間</span></div><svg id="chart" viewBox="0 0 420 155" role="img" aria-labelledby="chartTitle chartDesc"><title id="chartTitle">体重の折れ線グラフ</title><desc id="chartDesc"></desc><g id="plot"></g></svg><details><summary>数値で見る</summary><ul class="readings" id="readings"></ul></details></section>
+<aside class="sample-source" id="sampleSource" aria-labelledby="sampleSourceTitle" hidden>
+  <h2 id="sampleSourceTitle">この章の原作メモ（架空）</h2><p id="sampleSourceText"></p>
+</aside>
 <div class="foot"><span id="dataOrigin">架空のサンプルデータ</span><span id="folioL">06</span></div></section>
 <article class="leaf right" data-story aria-labelledby="story"><span class="ribbon" aria-hidden="true"></span><div class="running"><span>街角の探偵手帳</span><span id="chapter">第三話</span></div>
 <div class="vignette" aria-hidden="true"><svg viewBox="0 0 300 111" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="currentColor" stroke-width=".6" opacity=".65"/></pattern></defs><path d="M30 91c77 11 162 12 243-4M46 101c61 4 122 5 204-3M54 86h189M170 82l18 8m-30-8 8 10m-21-10-5 8" stroke="currentColor" opacity=".55"/><path d="M82 86V42l34-25 35 25v44m-77-42 42-33 43 33M88 47h55m-32 39V61h18v25M91 57h12v14H91zm43-2h10v16h-10z" stroke="currentColor" stroke-width="1.5"/><path d="M83 42l33-25 35 25zm7 9h53v32H90z" fill="url(#h)" opacity=".30"/><path d="M150 86V55l26-19 31 19v31m-61-29 30-25 36 25m-46 4h21v13h-21zM66 85V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5m143 50V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5" stroke="currentColor" stroke-width="1.2"/><path d="M242 17a14 14 0 1 0 14 16 13 13 0 0 1-14-16zM220 23h8m-4-4v8M265 52h6m-3-3v6M228 63h4m-2-2v4" stroke="currentColor"/><path d="M47 84c6-5 14-4 19 0m150 0c8-5 16-4 24 0M122 91l-17 6m27-5-8 8m57-6 22 5" stroke="currentColor" opacity=".65"/></svg></div>
 <p class="kicker" id="eyebrow">第 III 章</p><h2 id="story" tabindex="-1">霧のなかの栞</h2><div class="story" id="prose"></div><div class="flourish" aria-hidden="true">— ❦ —</div>
-<div class="foot"><span>短編小説・フィクション</span><span id="folioR">07</span></div></article>
+<div class="foot"><span id="storyOrigin">短編小説・フィクション</span><span id="folioR">07</span></div></article>
 <section class="leaf left intro-leaf" data-intro aria-labelledby="introTitle" hidden>
   <div class="running"><span>街角の探偵手帳</span><span>この帖の使い方</span></div>
   <div class="intro-note">
@@ -86,7 +89,7 @@
 </section>
 <section class="leaf left toc-leaf toc-front" data-contents aria-labelledby="contentsTitle" hidden>
   <div class="running"><span>街角の探偵手帳</span><span>扉</span></div>
-  <div class="toc-intro"><span class="toc-mark" aria-hidden="true">❦</span><h1 id="contentsTitle" tabindex="-1">目次</h1><p>足あとと、小さな物語</p></div>
+  <div class="toc-intro"><span class="toc-mark" aria-hidden="true">❦</span><h1 id="contentsTitle" tabindex="-1">目次</h1><p id="tocSubtitle">足あとと、小さな物語</p></div>
   <div class="foot"><span>Tomorrow’s Bookmark</span><span>00</span></div>
 </section>
 <section class="leaf right toc-leaf" data-contents aria-labelledby="contentsListTitle" hidden>
@@ -95,7 +98,7 @@
   <h2 id="contentsListTitle" tabindex="-1">小さな事件簿</h2>
   <ol id="contentsList" class="contents-list"></ol>
   <p class="toc-note" id="tocNote">読みたい章を選ぶと、その頁へ移ります。</p>
-  <div class="foot"><span>短編小説・フィクション</span><span>01</span></div>
+  <div class="foot"><span id="tocOrigin">短編小説・フィクション</span><span>01</span></div>
 </section>
 </div>
 </div>
@@ -103,7 +106,7 @@
 <div class="binding-nav" id="bindingNav"><button id="toIntro" type="button" hidden>はじめに戻る</button><button id="toContents" type="button" hidden>目次に戻る</button><button id="closeBook" type="button">表紙に戻る</button></div>
 <p class="spread-turn-tip">左ページを2回タップで前へ、右ページを2回タップで次へ</p>
 <p class="phone-turn-tip">画面の左半分は前へ、右半分は次へ。2回タップ</p>
-<p class="caption" id="dataCaption">架空の記録で試す、非連携の見本です。</p></main>
+<p class="caption" id="dataCaption">架空の生活メモをもとにした書き下ろしの七話です。アプリ内でAIが生成するものではありません。</p></main>
 <dialog id="saveLocation" class="save-location" aria-labelledby="saveLocationTitle">
   <div class="save-location-head"><h2 id="saveLocationTitle">CSVの保存場所</h2><form method="dialog"><button type="submit" aria-label="閉じる">閉じる</button></form></div>
   <section>

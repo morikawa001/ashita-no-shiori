@@ -341,3 +341,8 @@
  #book.at-epigraph{min-height:var(--bound-height,0px)}
  .book .epigraph-leaf h1{font-size:clamp(1.25rem,5.2vw,1.8rem)}
 }
+
+/* Keep the fictional source note on the record side, separate from the novel. */
+.sample-source{margin:4px 0 15px;padding-top:9px;border-top:1px solid var(--rule);color:var(--muted)}
+.sample-source h2{font-size:.81rem;letter-spacing:.05em}
+.sample-source p{margin-top:3px;font-size:.9rem;line-height:1.55}
