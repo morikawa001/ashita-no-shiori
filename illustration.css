@@ -2,8 +2,10 @@
 .record-heading .twin-camera{background:none;color:var(--ink);border:1px solid transparent;border-radius:6px;min-width:46px;min-height:46px;cursor:pointer;padding:0;margin-top:12px;touch-action:manipulation}
 .twin-camera svg{display:block;margin:auto;filter:drop-shadow(1px 2px 1px #42281244)}
 .twin-camera:hover,.twin-camera:focus-visible{background:#fff4d54d;border-color:var(--rule)}
-.ink-plate{display:block;align-self:center;margin:auto;padding:6px 0 12px;max-width:100%;mix-blend-mode:multiply}
-.ink-plate img{display:block;width:auto;height:auto;max-width:min(100%,310px);max-height:185px;margin:auto;object-fit:contain}
+/* Reserve the same space as the 300 x 111 drawing, independent of photo dimensions. */
+.ink-plate:not([hidden]) + .vignette{display:none}
+.ink-plate:not([hidden]){display:block;position:relative;aspect-ratio:300/111;mix-blend-mode:multiply}
+.ink-plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #cameraDialog{width:min(420px,94vw);background:#20332b;color:#efe1bf;border:1px solid #ad9063;border-radius:8px;padding:22px;font:1rem/1.75 var(--serif);text-align:center}
 #cameraDialog::backdrop{background:#100f0abb}
 #cameraDialog h2{font-size:1.3rem;color:var(--gold)}
