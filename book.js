@@ -1,10 +1,96 @@
 "use strict";
-let records=[
-  ['2026-12-08',66.4],['2026-12-09',66.2],['2026-12-10',66.3],['2026-12-11',65.9],['2026-12-12',66.0],['2026-12-13',65.8],['2026-12-14',65.9],['2026-12-15',65.7],['2026-12-16',65.6]];
-let pages=[
-  {steps:6120,chapter:"第一話",roman:"I",title:"雨上がりの青い糸",text:["雨が上がると、石畳のすき間に青い糸が一本残っていた。ソルはしゃがみ込み、そこから裏通りの古書店を見上げた。窓の向こうで、白い猫が古い地図の上に座っている。","店主いわく、その猫は昨晩から家に帰っていないらしい。青い糸は首輪からほつれたものだった。「さて、先に知っているのはどっちだろうね。猫のほうか、地図のほうか」"]},
-  {steps:8100,chapter:"第二話",roman:"II",title:"古書店の小さな鍵",text:["古書店の裏階段を上ると、三段目で猫が振り返った。踏み板の端には、薄い真鍮の鍵が挟まっていた。猫は鍵ではなく、階段の向こうの扉を見ている。","扉の下には、昨日の日付で止まった配達票が一枚。ソルがそれを拾ったとき、通りの時計が五時を打った。扉の向こうで、待ちくたびれたような足音がした。"]},
-  {steps:6940,chapter:"第三話",roman:"III",title:"霧のなかの栞",text:["夕暮れの霧が街灯をぼかすころ、古書店の奥で白い猫が小さく鳴いた。真鍮の鍵で開いたのは扉ではなく、その脇に置かれた郵便受けだった。中には、青い糸を挟んだ栞が一枚。","裏には「帰り道は、明かりのある方へ」とあった。顔を上げると、通りの向こうでパン屋がまだ灯りをつけている。猫は先に石畳へ飛び下りて、そこでこちらを待った。"]}];
+// An authored serial demonstration. No model or other service generates these pages.
+const sampleSeason={
+  "title": "青い糸と、白紙の手紙",
+  "episodes": [
+    {
+      "date": "2026-12-14",
+      "steps": 6120,
+      "chapter": "第一話",
+      "roman": "I",
+      "title": "雨上がりの青い糸",
+      "source": "雨がやんでから、パンを買いに裏通りへ歩いた。",
+      "text": [
+        "雨上がり、あなたはパンを買いに裏通りへ入った。古書店の返却箱から、青い糸が一本のぞいている。つまむと、三つの結び目が指に当たった。窓の白猫が、その手をじっと見ていた。",
+        "「昨日もそこに？」と聞くと、店主は首を振った。「結び目は、うちでは付けません」。糸の先は、店の奥の階段へ伸びていた。"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "steps": 8100,
+      "chapter": "第二話",
+      "roman": "II",
+      "title": "古書店の小さな鍵",
+      "source": "帰り道に古書店へ寄り、裏階段を上った。",
+      "text": [
+        "古書店の裏階段を上ると、三段目で青い糸が途切れた。踏み板の隙間に真鍮の鍵があり、鍵にも昨日と同じ三つの結び目がついていた。",
+        "店主の鍵でも、階段の先の扉の鍵でもない。白猫が見ていたのは、その脇の小さな郵便受けだった。差し込み口から、古い配達票の端が出ていた。"
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "steps": 6940,
+      "chapter": "第三話",
+      "roman": "III",
+      "title": "霧のなかの栞",
+      "source": "霧の中を歩き、帰りに温かいスープを買った。",
+      "text": [
+        "温かいスープの袋を窓辺に置き、昨日の鍵を差すと、郵便受けはあっけなく開いた。中には配達票と、青い糸を通した栞が一枚。",
+        "配達票の宛名は空欄で、折り目のそばに『明かりのある方へ』とある。顔を上げると、もう閉店の時刻なのに、霧の向こうのパン屋だけ灯っていた。"
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "steps": 8400,
+      "chapter": "第四話",
+      "roman": "IV",
+      "title": "橋を渡らない道",
+      "source": "橋が工事中で、川沿いを回ってパン屋まで歩いた。",
+      "text": [
+        "工事中の橋を避け、川沿いを回ってパン屋へ。ガラス戸には青い糸が結ばれ、結び目は二つ。看板をしまう人が言った。「昔の渡し場からの道しるべでね。一つは橋、二つはうち、三つは古書店」",
+        "糸の謎は解けたのに、配達票の宛名は空白のままだ。帰り際、その人があなたの手元を見た。「その紙、まだ折ったままじゃないですか？」"
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "steps": 860,
+      "chapter": "第五話",
+      "roman": "V",
+      "title": "出かけなかった日の手がかり",
+      "source": "雨の日。外出はせず、家でお茶をいれて休んだ。",
+      "text": [
+        "雨。今日は出かけず、台所でお茶をいれた。湯気が引くのを待ちながら配達票を広げると、折り目の内側に鉛筆の文字が残っていた。『いちばん下の棚。宛名はいりません』。",
+        "宛名の空欄は、書き忘れじゃない。名前も知らない次の人へ、誰かが何かを預けたのだ。あなたは配達票を、開いたまま机の上に置いた。"
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "steps": 7300,
+      "chapter": "第六話",
+      "roman": "VI",
+      "title": "いちばん下の棚",
+      "source": "雨がやみ、いつもの道を歩いて古書店へ行った。",
+      "text": [
+        "古書店の、いちばん下の棚の奥に小さな木箱があった。ふたに彫られたのは三つの結び目。開けると、名前のない手紙が並んでいた。",
+        "「次にここへ来る人へ、その日のことを一行だけ残すんです」と店主。『帰り道のコロッケがまだ温かかった』と書いた人もいる。箱の手前に、白紙が一枚あった。"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "steps": 4100,
+      "chapter": "第七話",
+      "roman": "VII",
+      "title": "四つめの結び目",
+      "source": "近所をひと回りして、机に向かい、一行だけ書いた。",
+      "text": [
+        "近所をひと回りしてから、あなたは白紙に一行書いた。『出かけなかった日が、いちばんの手がかりでした』。古書店の箱に栞とはさんで戻すと、窓辺の猫がようやく目を閉じた。",
+        "青い糸をたどった一週間は、これでおしまい。帰り道、いつも暗い時計屋に灯りがついていた。ガラス戸の取っ手に、結び目が四つ。"
+      ]
+    }
+  ]
+};
+let records=[["2026-12-08",66.4],["2026-12-09",66.2],["2026-12-10",66.3],["2026-12-11",66.1],["2026-12-12",66],["2026-12-13",66.2],["2026-12-14",65.9],["2026-12-15",65.8],["2026-12-16",66],["2026-12-17",66.1],["2026-12-18",66.2],["2026-12-19",65.9],["2026-12-20",66]];
+let pages=sampleSeason.episodes.map(({date,source,...page})=>page);
 const EPIGRAPH=-3, INTRO=-2, CONTENTS=-1;
 let index=EPIGRAPH, mobileSide=0;
 let activeDb=null;
@@ -93,6 +179,10 @@ function render(){
  el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=(100*page.steps/10000)+"%";
  el("weight").textContent=weight.toFixed(1);el("chapter").textContent=page.chapter;el("eyebrow").textContent="第 "+page.roman+" 章";el("story").textContent=page.title;
  el("prose").replaceChildren(...page.text.map(t=>{const p=document.createElement("p");p.textContent=t;return p;}));
+ const sampleSource=!activeDb?sampleSeason.episodes[index]?.source:"";
+ el("sampleSource").hidden=!sampleSource;
+ el("sampleSourceText").textContent=sampleSource||"";
+ el("storyOrigin").textContent=activeDb?"短編小説・フィクション":"連載見本・フィクション";
  el("folioL").textContent=String(2+index*2).padStart(2,"0");el("folioR").textContent=String(3+index*2).padStart(2,"0");
  const personal=page.personalEntry===true;
  const series=personal&&Array.isArray(page.weightSeries)?page.weightSeries.filter(r=>Array.isArray(r)&&typeof r[0]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(r[1])&&r[1]>0).slice(-7):[];
@@ -283,7 +373,9 @@ function flipTo(target,{phoneSide=1}={}){
  step();
 }
 function buildContents(){
- el("tocNote").textContent=pages.length?"読みたい章を選ぶと、その頁へ移ります。":"このファイルには、まだ日記がありません。";
+ el("tocSubtitle").textContent=activeDb?"足あとと、小さな物語":sampleSeason.title+"（全7話）";
+ el("tocOrigin").textContent=activeDb?"短編小説・フィクション":"書き下ろし・架空の連載見本";
+ el("tocNote").textContent=pages.length?(activeDb?"読みたい章を選ぶと、その頁へ移ります。":"初めて読むときは、第一話から順に。"):"このファイルには、まだ日記がありません。";
  el("contentsList").replaceChildren(...pages.map((page,i)=>{
    const li=document.createElement("li"), button=document.createElement("button");
    button.type="button";
@@ -390,11 +482,12 @@ const compactBook=window.matchMedia("(max-width:740px)");
 function makeSizeReference(){
  // Before the contents was added, the cover opened on chapter three.
  // Give that spread its original styling and measure it independently.
- index=pages.length-1;
+ index=2;
  render();
  const sample=decorativeCopy(book);
  sample.querySelectorAll("[data-contents],[data-intro],[data-epigraph]").forEach(leaf=>leaf.remove());
  sample.querySelector(".route-panel").remove();
+ sample.querySelector(".sample-source").remove();
  sample.querySelector(".record-tools").remove();
  sample.querySelector(".trend").hidden=false;
  sample.querySelector(".trend svg").classList.add("probe-chart");
