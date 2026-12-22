@@ -3,7 +3,7 @@
  const storageKey="ashita-no-shiori.bookshop-member.v1";
  const flag="demo";
  const store="./bookstore.html?v=ahiru-bookshop";
- const cover="./?v=ahiru-bookshop";
+ const cover="./index.html?v=boundaries";
  const origin=new URLSearchParams(window.location.search).get("from");
  function route(from){
   if(from==="counter")return store+"#checkout-counter";

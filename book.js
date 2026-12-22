@@ -1,4 +1,6 @@
 "use strict";
+(()=>{
+const {dbFormat,maxDbBytes,encodeBookCsv,decodeBookCsv,validateDb}=BookCsv;
 // An authored serial demonstration. No model or other service generates these pages.
 const sampleSeason={
   "title": "青い糸と、白紙の手紙",
@@ -348,12 +350,17 @@ function render(){
    el("next").textContent="次の頁　›";
    if(!atEpigraph)el("count").textContent += mobileSide===0?"・左頁":"・右頁";
  }
+ illustrations.show(index<0?null:pages[index]);
  if(index<0)return;
  const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
  el("date").dateTime=date;el("date").textContent=local(date);
- el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=(100*page.steps/10000)+"%";
+ el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=Math.min(100,page.steps/100)+"%";
  el("weight").textContent=weight.toFixed(1);el("eyebrow").textContent=storyChapterLabel+"　"+episodeLabel(index);el("story").textContent=page.title;
- el("prose").replaceChildren(...page.text.map(t=>{const p=document.createElement("p");p.textContent=t;return p;}));
+ const prose=document.createDocumentFragment();
+ for(const line of page.text){
+   const p=document.createElement("p");p.textContent=line;prose.append(p);
+ }
+ el("prose").replaceChildren(prose);
  const sampleSource=!activeDb?sampleSeason.episodes[index]?.source:"";
  el("sampleSource").hidden=!sampleSource;
  el("sampleSourceText").textContent=sampleSource||"";
@@ -599,7 +606,7 @@ el("closeBook").addEventListener("click",closeBook);
 el("prev").addEventListener("click",()=>stepBy(-1));
 el("next").addEventListener("click",()=>stepBy(1));
 document.addEventListener("keydown",e=>{
- if(closed||(el("saveLocation").open||el("openLocation").open||el("bookDesignDialog").open)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(closed||document.querySelector("dialog[open]")||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stepBy(e.key==="ArrowRight"?1:-1);}
 });
 const isPageControl=target=>target.closest("button,a,input,select,textarea,label,summary,[contenteditable]");
@@ -676,6 +683,11 @@ function makeSizeReference(){
  index=EPIGRAPH; mobileSide=0;
  return sample;
 }
+const illustrations=createIllustrations({el,reveal(plate){
+ if(compactBook.matches){mobileSide=1;render()}
+ plate.focus({preventScroll:true});
+ plate.scrollIntoView({block:"center",behavior:motion.matches?"instant":"smooth"});
+}});
 const reference=makeSizeReference();
 const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
 function syncCoverHeight(){
@@ -683,239 +695,18 @@ function syncCoverHeight(){
  if(!outer.height)return;
  const left=refLeft.getBoundingClientRect(),right=refRight.getBoundingClientRect();
  const height=compactBook.matches?outer.height-Math.min(left.height,right.height):outer.height;
+ if(stage.style.getPropertyValue("--bound-height")===height+"px")return;
  stage.style.setProperty("--bound-height",height+"px");
  cover.style.setProperty("--cover-page-height",height+"px");
 }
-let fileHandle=null, fileStamp=null, dbDirty=false, refreshingGoals=()=>{}, dbBusy=false;
-const settingsKey="ashita-no-shiori.goals.v1";
-const monthKey=/^\d{4}-(0[1-9]|1[0-2])$/;
-function readGoals(){
- return activeDb?activeDb.settings:JSON.parse(localStorage.getItem(settingsKey)||"{}")||{};
-}
-function bindGoals(){
- const form=el("goalForm"), weight=el("goalWeight"), steps=el("goalSteps"), status=el("goalStatus");
- const month=el("goalMonth"), budget=el("goalBudget"), date=new Date();
- month.value=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
- const showBudget=()=>{
-   month.setCustomValidity("");
-   try {budget.value=readGoals().budgets?.[month.value]??"";} catch {budget.value="";}
- };
- refreshingGoals=()=>{
-   const stored=readGoalsSafe();
-   weight.value=stored.weight??"";
-   steps.value=stored.steps??"";
-   el("goalNote").textContent=activeDb?"設定を入力したあと、左のデータファイルの保存ボタンでファイルに書き込みます。":"ファイルを開いていないときは、このブラウザーに保存します。";
-   status.textContent="";
-   showBudget();
- };
- refreshingGoals();
- month.addEventListener("input",showBudget);
- form.addEventListener("input",()=>{status.textContent="";});
- form.addEventListener("submit",event=>{
-   event.preventDefault();
-   month.setCustomValidity(monthKey.test(month.value)?"":"対象月を YYYY-MM の形式で入力してください。");
-   if(!form.reportValidity())return;
-   try {
-     const budgets={...readGoals().budgets};
-     if(budget.value==="")delete budgets[month.value];
-     else budgets[month.value]=budget.value;
-     const settings={...readGoalsSafe(),weight:weight.value,steps:steps.value,budgets};
-     if(activeDb){
-       activeDb.settings=settings;
-       dbDirty=true;
-       status.textContent="設定を反映しました。データファイルを保存してください。";
-       updateDbButtons();
-     }else{
-       localStorage.setItem(settingsKey,JSON.stringify(settings));
-       status.textContent="このブラウザーに設定を保存しました。";
-     }
-   } catch {status.textContent="設定を保存できませんでした。";}
- });
-}
-function readGoalsSafe(){try{return readGoals();}catch{return {};}}
-// Optional personalization stored in the existing settings object, never in a story.
-const originalCoverTitle="Tomorrow’s Bookmark";
-const baseCoverColor="#3c4940", baseSpineColor="#4a3022";
-const bookMoodControls={mystery:"Mystery",romCom:"RomCom",lyrical:"Lyrical",historical:"Historical"};
-const titleGraphemes=typeof Intl.Segmenter==="function"?new Intl.Segmenter(undefined,{granularity:"grapheme"}):null;
-function bookTitle(value,maximum=42){
- if(typeof value!=="string")return "";
- const clean=value.slice(0,420).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu," ").replace(/\s+/gu," ").trim();
- return (titleGraphemes?Array.from(titleGraphemes.segment(clean),s=>s.segment):Array.from(clean)).slice(0,maximum).join("").trimEnd();
-}
-function normalizeBookDesign(value){
- const v=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
- const color=(v,fallback)=>typeof v==="string"&&/^#[\da-f]{6}$/i.test(v)?v.toLowerCase():fallback;
- const genre=v.moods&&typeof v.moods==="object"?v.moods:{};
- const moods=Object.fromEntries(Object.keys(bookMoodControls).map(key=>{
-   const raw=genre[key], n=typeof raw==="number"||typeof raw==="string"&&raw.trim()!==""?Number(raw):NaN;
-   return [key,Number.isFinite(n)?Math.min(100,Math.max(0,Math.round(n))):50];
- }));
- return {title:bookTitle(v.title),author:bookTitle(v.author,32),cover:color(v.cover,baseCoverColor),spine:color(v.spine,baseSpineColor),moods};
-}
-function applyBookDesign(value){
- const d=normalizeBookDesign(value), title=el("coverTitle"), author=el("coverAuthor");
- author.textContent=d.author;author.hidden=!d.author;
- title.textContent=d.title||originalCoverTitle;
- if(d.title)title.removeAttribute("lang");else title.setAttribute("lang","en");
- title.setAttribute("dir","auto");
- cover.toggleAttribute("data-personal-title",Boolean(d.title));
- cover.toggleAttribute("data-cover-custom",d.cover!==baseCoverColor);
- cover.toggleAttribute("data-spine-custom",d.spine!==baseSpineColor);
- cover.style.setProperty("--personal-cover",d.cover);
- cover.style.setProperty("--personal-spine",d.spine);
-}
-function bindBookDesign(){
- const modal=el("bookDesignDialog"),form=el("bookDesignForm"), swatch=el("bookDesignSwatch");
- const name=el("bookDesignName"), author=el("bookDesignAuthor"), board=el("bookDesignCover"), spine=el("bookDesignSpine"), status=el("bookDesignStatus");
- const controls=Object.entries(bookMoodControls).map(([key,suffix])=>[key,el("bookDesign"+suffix),el("bookDesign"+suffix+"Value")]);
- const read=()=>normalizeBookDesign({title:name.value,author:author.value,cover:board.value,spine:spine.value,moods:Object.fromEntries(controls.map(([key,node])=>[key,node.value]))});
- const preview=()=>{
-   const d=read();
-   el("bookDesignPreviewName").textContent=d.title||originalCoverTitle;
-   el("bookDesignPreviewAuthor").textContent=d.author;el("bookDesignPreviewAuthor").hidden=!d.author;
-   swatch.style.setProperty("--personal-cover",d.cover);
-   swatch.style.setProperty("--personal-spine",d.spine);
-   controls.forEach(([key,node,out])=>{out.value=String(d.moods[key]);});
- };
- const populate=d=>{
-   name.value=d.title;author.value=d.author;board.value=d.cover;spine.value=d.spine;
-   controls.forEach(([key,node])=>{node.value=String(d.moods[key]);});
-   preview();
- };
- el("bookDesignOpen").addEventListener("click",()=>{
-   if(busy||dbBusy)return;
-   populate(normalizeBookDesign(readGoalsSafe().bookDesign));
-   el("bookDesignScope").textContent=activeDb?"CSVに残すには、反映したあとデータファイルの「保存場所を指定」または「上書き保存」をお使いください。Driveへの自動保存はしません。":"このブラウザー内に保存します。CSVに含めるには、あとで「保存場所を指定」をお使いください。";
-   status.textContent="";
-   modal.showModal();
- });
- el("bookDesignClose").addEventListener("click",()=>modal.close());
- el("bookDesignReset").addEventListener("click",()=>{
-   populate(normalizeBookDesign());
-   status.textContent="初期値を表示しました。「設定を保存」で確定します。";
- });
- form.addEventListener("input",()=>{status.textContent="";preview();});
- form.addEventListener("submit",e=>{
-   e.preventDefault();
-   const d=read(), settings={...readGoalsSafe()};
-   if(!d.title&&!d.author&&d.cover===baseCoverColor&&d.spine===baseSpineColor&&Object.values(d.moods).every(v=>v===50))delete settings.bookDesign;
-   else settings.bookDesign=d;
-   try{
-     if(activeDb){
-       activeDb.settings=settings;
-       dbDirty=true;
-       status.textContent="設定を反映しました。CSVに残すにはデータファイルを保存してください。";
-       updateDbButtons();
-     }else{
-       localStorage.setItem(settingsKey,JSON.stringify(settings));
-       status.textContent="このブラウザーに設定を保存しました。";
-     }
-     applyBookDesign(d);
-     populate(d);
-   }catch{
-     status.textContent="設定を保存できませんでした。";
-   }
- });
-}
-const dbFormat="ashita-no-shiori";
+let fileHandle=null, fileStamp=null, dbDirty=false, dbBusy=false;
 const fileTypes=[{description:"あしたの栞 CSV",accept:{"text/csv":[".csv"]}}];
 const openTypes=[...fileTypes,{description:"旧形式のJSON",accept:{"application/json":[".json"]}}];
-const csvHeader=["row_type","version","date","weight_kg","steps","chapter","chapter_roman","title","chapter_no","paragraph_no","diary_text","goal_weight_kg","daily_goal_steps","monthly_budget_yen","extra_json"];
-const spreadsheetText=/^['\t\r\n]|^\s*[=+\-@]/;
-function cellCsv(value){
- const raw=String(value??"");
- const safe=spreadsheetText.test(raw)?"'"+raw:raw;
- return '"'+safe.replace(/"/g,'""')+'"';
-}
-function csvExtras(obj, omitted){
- const data=Object.fromEntries(Object.entries(obj).filter(([key])=>!omitted.includes(key)));
- return Object.keys(data).length?JSON.stringify(data):"";
-}
-function encodeBookCsv(data){
- const rows=[csvHeader.join(",")], add=row=>rows.push(csvHeader.map(key=>cellCsv(row[key])).join(","));
- add({row_type:"ashita-no-shiori",version:data.version,extra_json:csvExtras(data,["format","version","settings","records","pages"])});
- const goals=data.settings??{};
- add({row_type:"goals",goal_weight_kg:goals.weight,daily_goal_steps:goals.steps,extra_json:csvExtras(goals,["weight","steps","budgets"])});
- Object.entries(goals.budgets??{}).sort(([a],[b])=>a.localeCompare(b)).forEach(([date,amount])=>add({row_type:"budget",date,monthly_budget_yen:amount}));
- data.records.forEach(([date,kg])=>add({row_type:"weight",date,weight_kg:kg}));
- data.pages.forEach((p,i)=>{
-   const chapter_no=i+1, date=data.records[i+6]?.[0];
-   add({row_type:"chapter",date,chapter_no,steps:p.steps,chapter:p.chapter,chapter_roman:p.roman,title:p.title,extra_json:csvExtras(p,["steps","chapter","roman","title","text"])});
-   p.text.forEach((line,k)=>add({row_type:"paragraph",date,chapter_no,paragraph_no:k+1,diary_text:line}));
- });
- return "\uFEFF"+rows.join("\r\n")+"\r\n";
-}
-function readCsvRows(text){
- const rows=[];let row=[],value="",inside=false,ended=false;
- const cell=()=>{row.push(value);value="";ended=false;};
- const line=()=>{cell();if(row.some(Boolean))rows.push(row);row=[];};
- for(let i=0;i<text.length;i++){
-   const c=text[i];
-   if(inside){
-     if(c==='"'&&text[i+1]==='"'){value+='"';i++;}
-     else if(c==='"'){inside=false;ended=true;}
-     else value+=c;
-   }else if(c===",")cell();
-   else if(c==="\n"||c==="\r"){line();if(c==="\r"&&text[i+1]==="\n")i++;}
-   else if(c==='"'&&!value&&!ended)inside=true;
-   else if(c==='"'||ended)throw Error("CSVの引用符の形式を確認してください。");
-   else value+=c;
- }
- if(inside)throw Error("CSVの引用符が閉じられていません。");
- if(row.length||value||ended)line();
- return rows;
-}
-function decodeBookCsv(text){
- const rows=readCsvRows(text.replace(/^\uFEFF/,""));
- const header=rows.shift();
- if(!header||header.join(",")!==csvHeader.join(","))throw Error("あしたの栞で保存したCSVを選んでください。");
- const records=[],chapters=new Map(),paragraphs=new Map(),budgets=Object.create(null);
- let meta=null, goals=null;
- const unquote=text=>text[0]==="'"&&spreadsheetText.test(text.slice(1))?text.slice(1):text;
- const positiveIndex=s=>{const n=Number(s);if(!Number.isSafeInteger(n)||n<1)throw Error("話または段落の番号が正しくありません。");return n;};
- const extra=s=>{if(!s)return {};const value=JSON.parse(s);if(!value||typeof value!=="object"||Array.isArray(value))throw Error("CSVの追加項目の形式が正しくありません。");return value;};
- for(const values of rows){
-   if(values.length!==csvHeader.length)throw Error("CSVの列数を確認してください。");
-   const r=Object.fromEntries(csvHeader.map((key,i)=>[key,unquote(values[i])]));
-   if(r.row_type==="ashita-no-shiori"&&!meta&&r.version==="1")meta=extra(r.extra_json);
-   else if(r.row_type==="goals"&&!goals)goals={...extra(r.extra_json),weight:r.goal_weight_kg,steps:r.daily_goal_steps};
-   else if(r.row_type==="budget"&&monthKey.test(r.date)&&!(r.date in budgets))budgets[r.date]=r.monthly_budget_yen;
-   else if(r.row_type==="weight")records.push([r.date,Number(r.weight_kg)]);
-   else if(r.row_type==="chapter"){
-     const i=positiveIndex(r.chapter_no);
-     if(chapters.has(i))throw Error("CSVに同じ話の番号が複数あります。");
-     chapters.set(i,{...extra(r.extra_json),steps:r.steps===""?NaN:Number(r.steps),chapter:r.chapter,roman:r.chapter_roman,title:r.title,text:[]});
-   }else if(r.row_type==="paragraph"){
-     const i=positiveIndex(r.chapter_no), k=positiveIndex(r.paragraph_no);
-     if(!paragraphs.has(i))paragraphs.set(i,new Map());
-     const list=paragraphs.get(i);
-     if(list.has(k))throw Error("CSVに同じ段落の番号が複数あります。");
-     list.set(k,r.diary_text);
-   }else throw Error("CSVの行種別またはバージョンが正しくありません。");
- }
- if(!meta||!goals)throw Error("CSVに必要な設定行がありません。");
- const ordered=(map,label)=>Array.from({length:map.size},(_,i)=>{if(!map.has(i+1))throw Error(label+"の番号が連続していません。");return map.get(i+1);});
- for(const [i,list] of paragraphs){
-   if(!chapters.has(i))throw Error("段落に対応する話が見つかりません。");
-   chapters.get(i).text=ordered(list,"段落");
- }
- return {...meta,format:dbFormat,version:1,settings:{...goals,budgets:{...budgets}},records,pages:ordered(chapters,"話")};
-}
-
-function validateDb(data){
- const object=x=>x&&typeof x==="object"&&!Array.isArray(x);
- const count=x=>Number.isSafeInteger(x)&&x>=0;
- const word=x=>typeof x==="string"&&x.length>0&&x.length<500;
- const date=x=>typeof x==="string"&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x)&&new Date(x).toISOString().slice(0,10)===x;
- const numeric=(x,integer,allowZero=false)=>(x===""||x===undefined)||((typeof x==="string"||typeof x==="number")&&String(x).trim()!==""&&Number.isFinite(Number(x))&&(allowZero?Number(x)>=0:Number(x)>0)&&(!integer||Number.isSafeInteger(Number(x))));
- if(!object(data)||data.format!==dbFormat||data.version!==1||!Array.isArray(data.records)||!Array.isArray(data.pages)||(data.pages.length&&data.records.length<data.pages.length+6))throw Error("この形式のデータファイルは読み込めません。");
- if(!data.records.every((r,i,all)=>Array.isArray(r)&&r.length===2&&date(r[0])&&typeof r[1]==="number"&&Number.isFinite(r[1])&&r[1]>0&&(!i||all[i-1][0]<r[0])))throw Error("体重記録の日付または数値を確認してください。");
- if(!data.pages.every(p=>object(p)&&count(p.steps)&&word(p.chapter)&&word(p.roman)&&word(p.title)&&Array.isArray(p.text)&&p.text.every(x=>typeof x==="string")))throw Error("日記の形式が正しくありません。");
- const goals=data.settings??{}, budgets=goals.budgets??{};
- if(!object(goals)||!object(budgets)||!numeric(goals.weight,false)||!numeric(goals.steps,true)||!Object.entries(budgets).every(([m,x])=>monthKey.test(m)&&numeric(x,true,true)))throw Error("目標または予算の形式が正しくありません。");
- return {...data,settings:{...goals,budgets:{...budgets}}};
-}
+const locked=()=>busy||dbBusy;
+const {bindGoals,bindBookDesign,applyBookDesign,normalizeBookDesign,readGoalsSafe,refreshingGoals}=createSettings({
+ el,cover,currentDb:()=>activeDb,locked,markDirty(){dbDirty=true;updateDbButtons();}
+});
+const bindDrive=createDrive({el,locked,canLeaveDb,dbWork,openDb});
 function updateDbButtons(){
  el("dbOpen").disabled=el("dbNew").disabled=el("dbSaveAs").disabled=dbBusy;
  el("dbSave").disabled=dbBusy||!fileHandle;
@@ -926,6 +717,7 @@ function updateDbButtons(){
 }
 let dbName="";
 function activateDb(data,name,handle,stamp){
+ if(data.pages!==pages)illustrations.clear();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
  records=data.records;pages=data.pages;index=INTRO;mobileSide=0;
  el("dataOrigin").textContent="データファイルの記録";
@@ -990,158 +782,6 @@ async function writeNewFile(data,suggestedName){
 }
 
 // Direct cloud import is opt-in. Only configuration is persisted, never access tokens.
-const driveConfigKey="ashita-no-shiori:drive-config";
-const maxDbBytes=10*1024*1024;
-function isDriveConfig(c){
- return !!c&&/^[\w-]+\.apps\.googleusercontent\.com$/.test(c.client)&&/^[\w-]{25,}$/.test(c.key)&&/^\d+$/.test(c.app);
-}
-function readDriveConfig(){
- try{const c=JSON.parse(localStorage.getItem(driveConfigKey));return isDriveConfig(c)?c:null;}catch{return null;}
-}
-let driveSdk,driveIdentity;
-function prepareDriveIdentity(){
- if(!driveIdentity)driveIdentity=(window.google?.accounts?.oauth2?Promise.resolve():googleScript("https://accounts.google.com/gsi/client")).catch(error=>{driveIdentity=null;throw error;});
- return driveIdentity;
-}
-function googleScript(url){
- return new Promise((resolve,reject)=>{
-   const script=document.createElement("script");
-   const fail=()=>{script.remove();reject(Error("Google Driveの接続に失敗しました。時間をおいて再度お試しください。"));};
-   const timer=setTimeout(fail,12000);
-   script.src=url;script.async=true;
-   script.onload=()=>{clearTimeout(timer);resolve();};
-   script.onerror=()=>{clearTimeout(timer);fail();};
-   document.head.append(script);
- });
-}
-function prepareDrive(){
- if(!driveSdk)driveSdk=Promise.all([
-   prepareDriveIdentity(),
-   window.gapi?Promise.resolve():googleScript("https://apis.google.com/js/api.js")
- ]).then(()=>new Promise((resolve,reject)=>{
-   const fail=()=>reject(Error("Google Driveのファイル選択画面を準備できませんでした。"));
-   window.gapi.load("picker",{callback:resolve,onerror:fail,ontimeout:fail,timeout:10000});
- })).catch(error=>{driveSdk=null;throw error;});
- return driveSdk;
-}
-function pickDriveFile(config,token){
- return new Promise((resolve,reject)=>{
-   const picker=window.google.picker;
-   const view=new picker.DocsView(picker.ViewId.DOCS).setIncludeFolders(true)
-     .setSelectFolderEnabled(false).setMimeTypes("text/csv,application/csv,application/vnd.ms-excel,text/plain,application/octet-stream");
-   const ui=new picker.PickerBuilder().addView(view).setOAuthToken(token)
-     .setDeveloperKey(config.key).setAppId(config.app).setOrigin(window.location.origin)
-     .setCallback(event=>{
-       const action=event[picker.Response.ACTION];
-       if(action===picker.Action.CANCEL){ui.dispose();resolve(null);}
-       if(action===picker.Action.PICKED){ui.dispose();resolve(event[picker.Response.DOCUMENTS]?.[0]??null);}
-       if(action==="error"){ui.dispose();reject(Error("Google Driveの設定を確認してください。"));}
-     }).build();
-   ui.setVisible(true);
- });
-}
-function getDriveLinkDoc(value){
- let url;
- try{url=new URL(value.trim());}catch{}
- if(url?.origin!=="https://drive.google.com"||url.username||url.password)throw Error("drive.google.com のCSVファイルのリンクを貼り付けてください。");
- const id=url.pathname.match(/^\/file\/d\/([\w-]+)(?:\/(?:view|preview|edit))?\/?$/)?.[1]??(url.pathname==="/open"?url.searchParams.get("id"):null);
- if(!id||!/^[\w-]+$/.test(id))throw Error("フォルダのリンクではなく、CSVファイルのリンクを貼り付けてください。");
- return {id,resourceKey:url.searchParams.get("resourcekey"),fromLink:true};
-}
-async function readDriveCsv(doc,token){
- const id=doc.id;
- if(typeof id!=="string"||!/^[\w-]+$/.test(id))throw Error("Google Driveのファイルを選んでください。");
- const base="https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id);
- const headers={Authorization:"Bearer "+token};
- const key=doc.resourceKey;
- if(typeof key==="string"&&/^[\w-]+$/.test(key))headers["X-Goog-Drive-Resource-Keys"]=id+"/"+key;
- const options={headers,credentials:"omit",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(25000)};
- const meta=await fetch(base+"?fields=name,size,capabilities(canDownload)&supportsAllDrives=true",options);
- if(!meta.ok)throw Error(doc.fromLink&&[403,404].includes(meta.status)?"このリンクのCSVはまだ栞に許可されていません。利用できるブラウザーの「Google Driveから選ぶ」で一度このCSVを選ぶか、ダウンロードして読み込んでください。":"このCSVへのアクセスを確認できませんでした。同じGoogleアカウントでログインしているかご確認ください。");
- const info=await meta.json();
- const name=info.name??doc.name;
- if(typeof name!=="string"||!/\.csv$/i.test(name))throw Error("Google Driveの .csv ファイルを指定してください。");
- if(info.capabilities?.canDownload===false)throw Error("このCSVはダウンロードが許可されていません。");
- if(!Number.isFinite(Number(info.size))||Number(info.size)>maxDbBytes)throw Error("10 MB以下のCSVを選んでください。");
- const data=await fetch(base+"?alt=media&supportsAllDrives=true",options);
- if(!data.ok)throw Error("CSVを取得できませんでした。もう一度ファイルを選んでください。");
- return new File([await data.blob()],name,{type:"text/csv"});
-}
-function bindDrive(opener){
- const status=el("driveStatus"), choose=el("driveChoose"), linkOpen=el("driveOpenLink"), details=el("driveSettings"), form=el("driveSetup");
- let config=readDriveConfig(), running=false, prepared=false, identityReady=false;
- const sync=()=>{choose.disabled=!config||!prepared||running;linkOpen.disabled=!config||!identityReady||running;};
- const showFields=()=>{
-   el("driveClient").value=config?.client??"";
-   el("driveKey").value=config?.key??"";
-   el("driveApp").value=config?.app??"";
- };
- const prepare=async()=>{
-   if(!config){status.textContent="未設定です。下の方法なら、設定なしで読み込めます。";sync();return;}
-   status.textContent="Google Driveの選択画面を準備しています…";
-   try{await prepareDriveIdentity();identityReady=true;sync();}
-   catch(error){identityReady=false;prepared=false;status.textContent=error.message;sync();return;}
-   try{await prepareDrive();prepared=true;status.textContent="読み込むCSVだけを取得します。Drive上のファイルは変更しません。";}
-   catch{prepared=false;status.textContent="Driveの選択画面を開けません。許可済みCSVなら「CSVのリンクで開く」を使えます。";}
-   sync();
- };
- showFields();sync();
- form.addEventListener("submit",event=>{
-   event.preventDefault();
-   if(running)return;
-   const c={client:el("driveClient").value.trim(),key:el("driveKey").value.trim(),app:el("driveApp").value.trim()};
-   if(!isDriveConfig(c)){status.textContent="クライアントID、APIキー、数字のプロジェクト番号をご確認ください。";return;}
-   config=c;
-   try{localStorage.setItem(driveConfigKey,JSON.stringify(config));}
-   catch{details.open=true;status.textContent="設定を保存できないブラウザーです。CSVをダウンロードして読み込んでください。";config=null;sync();return;}
-   details.open=false;prepare();
- });
- el("driveClear").addEventListener("click",()=>{
-   if(running)return;
-   try{localStorage.removeItem(driveConfigKey);}catch{status.textContent="設定を解除できませんでした。";return;}
-   config=null;showFields();prepare();
- });
- const start=(linkDoc=null)=>{
-   if(!config||(linkDoc?!identityReady:!prepared)||running||dbBusy||busy)return;
-   const selectedConfig=config;
-   running=true;sync();status.textContent="Googleの認証画面を開いています…";
-   const finish=()=>{running=false;sync();};
-   const authError=()=>{status.textContent="Googleに接続できませんでした。ログインやポップアップの許可を確認してください。";if(!opener.open)opener.showModal();finish();};
-   try{
-     const client=window.google.accounts.oauth2.initTokenClient({
-       client_id:selectedConfig.client,scope:"https://www.googleapis.com/auth/drive.file",
-       include_granted_scopes:false,
-       callback:async response=>{
-         if(response.error||!response.access_token){authError();return;}
-         opener.close(); // Native dialog is above the Google Picker, so hide it first.
-         try{
-           const doc=linkDoc??await pickDriveFile(selectedConfig,response.access_token);
-           if(!doc){status.textContent="ファイルの選択を取り消しました。";if(!opener.open)opener.showModal();return;}
-           if(!canLeaveDb())return;
-           await dbWork(async()=>{
-             try{await openDb(await readDriveCsv(doc,response.access_token));}
-             catch(error){
-               status.textContent=error?.name==="TimeoutError"?"Google Driveの読み込みがタイムアウトしました。":(error?.message||"読み込めませんでした。");
-               if(!opener.open)opener.showModal();
-             }
-           });
-         }catch(error){status.textContent=error?.message||"選択画面を開けませんでした。";if(!opener.open)opener.showModal();}
-         finally{finish();}
-       },
-       error_callback:authError
-     });
-     client.requestAccessToken();
-   }catch{authError();}
- };
- choose.addEventListener("click",()=>start());
- el("driveLinkForm").addEventListener("submit",event=>{
-   event.preventDefault();
-   try{start(getDriveLinkDoc(el("driveLinkInput").value));}
-   catch(error){status.textContent=error.message;}
- });
- return prepare;
-}
-
 function bindDb(){
  const opener=el("openLocation"), openStatus=el("openLocationStatus");
  const prepare=bindDrive(opener);
@@ -1237,7 +877,7 @@ window.BookshopEditions?.bindEditor(()=>{
  const design=normalizeBookDesign(readGoalsSafe().bookDesign);
  const editions=pages;
  return {title:design.title,author:design.author,cover:design.cover,spine:design.spine,count:editions.length,demo:!activeDb,
-  readEpisode:i=>Number.isInteger(i)&&i>=0&&i<editions.length?editions[i].text:[]};
+  readEpisode:i=>Number.isInteger(i)&&i>=0&&i<editions.length?editions[i].text.slice(0,2):[]};
 });
 applyBookDesign(readGoalsSafe().bookDesign);
 el("showMap").addEventListener("click",()=>setRecordView(true));
@@ -1248,3 +888,5 @@ syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
 [reference,refLeft,refRight].forEach(node=>sizeWatch.observe(node));
 compactBook.addEventListener("change",()=>{render();syncCoverHeight();});
+
+})();

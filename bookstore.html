@@ -6,17 +6,21 @@
   <meta name="description" content="あしたの栞の「あひるの古書店」。路地裏で、灯りの当たる背表紙から物語を読めます。">
   <meta name="referrer" content="no-referrer">
   <title>あひるの古書店｜Tomorrow’s Bookmark</title>
-  <link rel="stylesheet" href="bookstore.css?v=first-spread">
-  <link rel="stylesheet" href="bookshop-room.css?v=long-shelf">
-  <script defer src="bookshop-shelf.js?v=long-shelf"></script>
+  <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bookstore.css?v=first-spread">
+  <link rel="stylesheet" href="bookshop-room.css?v=boundaries">
+  <script defer src="bookshop-shelf.js?v=boundaries"></script>
   <link rel="stylesheet" href="bookshop-basket.css?v=shop-checkout">
-  <script defer src="bookshop-basket.js?v=shop-checkout"></script>
-  <link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=ahiru-bookshop"></script>
-<link rel="stylesheet" href="bookshop-editions.css?v=ahiru-bookshop"><script defer src="bookshop-editions.js?v=ahiru-bookshop"></script>
+  <script defer src="bookshop-checkout.js"></script>
+  <script defer src="bookshop-basket.js?v=boundaries"></script>
+  <link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script>
+<link rel="stylesheet" href="bookshop-editions.css?v=ahiru-bookshop"><script defer src="edition-store.js"></script>
+<script defer src="bookshop-editions.js?v=views"></script>
+<script defer src="edition-shelf.js"></script>
 </head>
 <body class="shop-room shop-room--expanded">
   <header class="shop-mast">
-    <a class="shop-way-out" href="./?v=ahiru-bookshop" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
+    <a class="shop-way-out" href="./index.html?v=boundaries" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
     <a class="member-chip" data-member-link href="./membership.html?from=store&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a>
   </header>
   <main class="shop-main">

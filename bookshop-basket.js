@@ -49,13 +49,7 @@
  const countLabels=document.querySelectorAll("[data-cart-count]");
  const cartReturn=get("cartReturnToShelf");
  const browseBay=new URLSearchParams(location.search).get("shelf");
- const liveBay=()=>{
-  const view=get("shelfScroll");
-  if(!view)return 1;
-  const left=view.getBoundingClientRect().left;
-  const shelves=[...view.querySelectorAll("[data-shelf-index]")];
-  return shelves.reduce((best,bay,i)=>Math.abs(bay.getBoundingClientRect().left-left)<Math.abs(shelves[best].getBoundingClientRect().left-left)?i:best,0)+1;
- };
+ const liveBay=()=>counter?nearestShelfIndex()+1:1;
  const initialHash=location.hash.match(/^#shelf-bay-([123])$/);
  let priorBay=initialHash?Number(initialHash[1]):/^[123]$/.test(browseBay??"")?Number(browseBay):liveBay();
  const emptyText="かごは空です。灯りの当たる本を手に取ってみてください。";
@@ -124,31 +118,5 @@
  if(!counter||!dialog)return;
  for(const link of document.querySelectorAll("[data-cart-jump]"))link.addEventListener("click",()=>{priorBay=liveBay()});
  cartReturn.addEventListener("click",()=>{cartReturn.href="#shelf-bay-"+priorBay});
- const draft=get("ledgerDraft"), receipt=get("ledgerReceipt");
- const title=get("ledgerTitle");
- get("checkoutOpen").addEventListener("click",()=>{
-  refresh();
-  if(!available||!basket.length)return;
-  draft.hidden=false;receipt.hidden=true;
-  get("ledgerMessage").textContent="";
-  title.textContent="お会計";
-  dialog.showModal();
-  title.focus();
- });
- get("checkoutCancel").addEventListener("click",()=>dialog.close());
- get("checkoutDone").addEventListener("click",()=>dialog.close());
- buy.addEventListener("click",()=>{
-  if(!available||!basket.length||!dialog.open||draft.hidden)return;
-  const checkedOut=basket.slice();
-  if(!persist([])){get("ledgerMessage").textContent=storageMessage;return}
-  render();
-  itemRows(get("receiptItems"),checkedOut,false);
-  get("receiptTotal").textContent=price(subtotal(checkedOut));
-  draft.hidden=true;receipt.hidden=false;
-  title.textContent="模擬会計が完了しました";
-  title.focus();
- });
- dialog.addEventListener("close",()=>{
-  (get("checkoutOpen").disabled?get("counterTitle"):get("checkoutOpen")).focus({preventScroll:true});
- });
+ bindCheckout({get,dialog,buy,refresh,readBasket:()=>available?basket:[],persist,render,itemRows,price,subtotal,storageMessage});
 })();

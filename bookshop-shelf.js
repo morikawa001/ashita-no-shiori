@@ -12,9 +12,10 @@ function offsetTo(i){
  const target=bays[i].getBoundingClientRect(), frame=viewport.getBoundingClientRect();
  return target.left-frame.left+viewport.scrollLeft;
 }
-function nearest(){
+function nearestShelfIndex(){
  const left=viewport.getBoundingClientRect().left;
- return bays.reduce((best,bay,i)=>Math.abs(bay.getBoundingClientRect().left-left)<Math.abs(bays[best].getBoundingClientRect().left-left)?i:best,0);
+ const offsets=bays.map(bay=>Math.abs(bay.getBoundingClientRect().left-left));
+ return offsets.indexOf(Math.min(...offsets));
 }
 function reflect(i){
  current=i;
@@ -45,10 +46,11 @@ viewport.addEventListener("keydown",event=>{
 });
 viewport.addEventListener("scroll",()=>{
  if(pending)return;
- pending=true;requestAnimationFrame(()=>{pending=false;reflect(nearest())});
+ pending=true;requestAnimationFrame(()=>{pending=false;reflect(nearestShelfIndex())});
 },{passive:true});
 window.addEventListener("resize",()=>move(current,false));
 window.addEventListener("hashchange",restoreAnchor);
+window.addEventListener("pageshow",()=>requestAnimationFrame(()=>reflect(nearestShelfIndex())));
 arrows.hidden=false;
 restoreAnchor();
-reflect(nearest());
+reflect(nearestShelfIndex());
