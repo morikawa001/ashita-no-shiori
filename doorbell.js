@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const bell=new Audio("./doorbell.wav?v=cow1");
+ const bell=new Audio("./doorbell.wav?v=cow2");
  bell.preload="auto";
  let entering=false;
  window.addEventListener("pageshow",()=>{entering=false});
