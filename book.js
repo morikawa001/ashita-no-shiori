@@ -1147,8 +1147,14 @@ bindGoals();
 bindDb();
 el("showMap").addEventListener("click",()=>setRecordView(true));
 el("showWeight").addEventListener("click",()=>setRecordView(false));
+// This deep link only selects a built-in public story; it never opens a file.
+const publicShelfPreview=new URLSearchParams(window.location.search).get("read")==="blue-thread";
+if(publicShelfPreview){
+ index=0;
+ el("bookshopReaderReturn").hidden=false;
+}
 render();
-showCover(true);
+showCover(!publicShelfPreview);
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
 [reference,refLeft,refRight].forEach(node=>sizeWatch.observe(node));
