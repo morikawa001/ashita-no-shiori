@@ -1,0 +1,6 @@
+.preview-heading .serial-info,#serialNotice{margin:.85rem auto;text-align:center;font-size:.92rem;color:#e6d2a4;line-height:1.85}
+#serialNav:not([hidden]){display:flex;justify-content:center;gap:.6rem;margin:1rem auto;align-items:center;flex-wrap:wrap}
+#serialNav button,#serialIndex{min-height:44px;max-width:100%}
+#serialIndex{font:inherit;padding:0 .65rem;color:#352518;background:#ecdcb6;border:1px solid #ae8c51;border-radius:4px}
+#storyLeaf{scroll-margin-top:1rem}
+@media(max-width:580px){#serialIndex{order:-1;width:100%}#serialNav button{flex:1}}

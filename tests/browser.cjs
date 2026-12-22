@@ -143,6 +143,46 @@ const base='https://fixture.test/';
   await click('checkoutDone');
   await click('cartReturnToShelf');
   assert.ok(p.url().endsWith('#shelf-bay-1'));
+  for(const [id,length] of [['blue-thread',31],['white-cat',30],['clockmaker',30]]){
+   await p.goto(base+'preview-'+id+'.html');
+   if(id!=='blue-thread'){
+    assert.ok(await p.isHidden('#serialNav'));
+    await click('cartAdd');
+    await p.click('.preview-basket a');
+    await click('checkoutOpen');
+    await click('checkoutConfirm');
+    await p.click('#receiptItems a');
+   }
+   assert.ok(await p.isHidden('#cartAdd'));
+   assert.equal(await p.locator('#serialIndex option').count(),length);
+   await click('serialNext');
+   await p.reload();
+   assert.equal(await p.inputValue('#serialIndex'),'1');
+   await click('serialPrev');
+   const days=await p.evaluate(()=>{
+    const entries=[];
+    const next=document.getElementById('serialNext');
+    do{
+     const leaf=document.querySelector('.preview-story');
+     if(!leaf.offsetHeight||document.documentElement.scrollWidth>innerWidth)throw Error('reader layout');
+     entries.push([document.querySelector('.preview-kicker').textContent.split('　')[0],leaf.textContent]);
+     if(next.disabled)break;
+     next.click();
+    }while(entries.length<40);
+    return entries;
+   });
+   assert.equal(days.length,length);
+   assert.equal(new Set(days.map(row=>row[0])).size,length);
+   assert.equal(new Set(days.map(row=>row[1])).size,length);
+   const count=days.reduce((n,row)=>n+Array.from(row[1]).length,0);
+   assert.ok((await p.textContent('.serial-info')).includes(count.toLocaleString('ja-JP')));
+   await p.selectOption('#serialIndex','0');
+   assert.ok(await p.isDisabled('#serialPrev'));
+  }
+  await p.goto(base+'bookstore.html');
+  assert.equal(await p.locator('#readingLinks a').count(),3);
+  await p.locator('#readingLinks a').first().click();
+  await p.waitForSelector('#serialNav');
   await p.goto(base+'membership.html');
   await click('memberLogin');
   await p.waitForURL('**/bookstore.html*');

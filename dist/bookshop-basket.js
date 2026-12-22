@@ -1,6 +1,7 @@
 "use strict";
 (() => {
  const key="ashita-no-shiori.store-basket.v1";
+ const libraryKey="ashita-no-shiori.serial-library.v1";
  const catalog=Object.freeze({
   "blue-thread":{title:"青い糸と、白紙の手紙",amount:300,bay:1},
   "white-cat":{title:"白猫と雨の郵便受け",amount:200,bay:2},
@@ -13,10 +14,22 @@
  const subtotal=ids=>ids.reduce((n,id)=>n+catalog[id].amount,0);
  let basket=[], available=true;
  const storageMessage="このブラウザーでは、かごを利用できません。試し読みはできます。";
+ function owned(){
+  try{return safeIds(JSON.parse(sessionStorage.getItem(libraryKey)))}
+  catch{return []}
+ }
+ function checkout(ids){
+  try{sessionStorage.setItem(libraryKey,JSON.stringify(safeIds([...owned(),...ids])))}
+  catch{return false}
+  // An interrupted basket cleanup is reconciled by load() on the next visit.
+  basket=[];
+  try{sessionStorage.removeItem(key)}catch{}
+  return true;
+ }
  function load(){
   try {
    const stored=window.sessionStorage.getItem(key);
-   try {basket=safeIds(JSON.parse(stored))} catch {basket=[]}
+   try {basket=safeIds(JSON.parse(stored)).filter(id=>!owned().includes(id))} catch {basket=[]}
    available=true;
   } catch {available=false;basket=[]}
  }
@@ -39,6 +52,7 @@
   if(className)element.className=className;
   return element;
  }
+ window.ShopLibrary=Object.freeze({has:id=>owned().includes(id)});
  const preview=get("cartAdd");
  const counter=get("checkout-counter");
  const dialog=get("checkoutLedger");
@@ -58,7 +72,13 @@
   for(const id of ids){
    const {title,amount}=catalog[id];
    const row=node("li");
-   row.append(node("span",title,"basket-book-title"),node("span",price(amount),"basket-price"));
+   const label=node(withRemove?"span":"a",title,"basket-book-title");
+   if(!withRemove){
+    label.href="./preview-"+id+".html?v=serial";
+    label.textContent+=" を読む";
+    label.style.color="inherit";
+   }
+   row.append(label,node("span",price(amount),"basket-price"));
    if(withRemove){
     const remove=node("button","取り除く","basket-button basket-remove");
     remove.type="button";
@@ -81,11 +101,23 @@
   if(preview){
    const titleId=preview.dataset.product;
    const already=basket.includes(titleId);
-   preview.disabled=!available||already;
+   const purchased=owned().includes(titleId);
+   preview.closest(".preview-basket").hidden=purchased;
+   preview.disabled=purchased||!available||already;
    preview.textContent=already?"かごに入っています":"かごに入れる";
    if(!available)status.textContent=storageMessage;
   }
   if(counter){
+   const library=owned(),links=get("readingLinks");
+   get("readingShelf").hidden=!library.length;
+   links.replaceChildren();
+   for(const id of library){
+    const read=node("a",catalog[id].title,"basket-button");
+    read.href="./preview-"+id+".html?v=serial";
+    links.append(read);
+    const link=document.querySelector('a.spine[href*="preview-'+id+'.html"]');
+    if(link)link.setAttribute("aria-label",catalog[id].title+"（会計済み）を読む");
+   }
    const open=get("checkoutOpen");
    open.disabled=!available||!basket.length||typeof dialog?.showModal!=="function";
    counterStatus.textContent=!available?storageMessage:basket.length?(open.disabled?"このブラウザーでは会計画面を開けません。":basket.length+"冊の本をお預かりしています。"):emptyText;
@@ -99,8 +131,8 @@
   }
  }
  function refresh(){load();render()}
- refresh();
  for(const region of document.querySelectorAll("[data-cart-ui]"))region.hidden=false;
+ refresh();
  window.addEventListener("pageshow",refresh);
  if(preview){
   const id=preview.dataset.product;
@@ -118,5 +150,5 @@
  if(!counter||!dialog)return;
  for(const link of document.querySelectorAll("[data-cart-jump]"))link.addEventListener("click",()=>{priorBay=liveBay()});
  cartReturn.addEventListener("click",()=>{cartReturn.href="#shelf-bay-"+priorBay});
- bindCheckout({get,dialog,buy,refresh,readBasket:()=>available?basket:[],persist,render,itemRows,price,subtotal,storageMessage});
+ bindCheckout({get,dialog,buy,refresh,readBasket:()=>available?basket:[],checkout,render,itemRows,price,subtotal,storageMessage});
 })();

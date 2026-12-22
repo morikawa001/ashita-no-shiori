@@ -1,5 +1,5 @@
 "use strict";
-function bindCheckout({get,dialog,buy,refresh,readBasket,persist,render,itemRows,price,subtotal,storageMessage}){
+function bindCheckout({get,dialog,buy,refresh,readBasket,checkout,render,itemRows,price,subtotal,storageMessage}){
  const draft=get("ledgerDraft"), receipt=get("ledgerReceipt");
  const title=get("ledgerTitle");
  get("checkoutOpen").addEventListener("click",()=>{
@@ -16,7 +16,7 @@ function bindCheckout({get,dialog,buy,refresh,readBasket,persist,render,itemRows
  buy.addEventListener("click",()=>{
   if(!readBasket().length||!dialog.open||draft.hidden)return;
   const checkedOut=readBasket().slice();
-  if(!persist([])){get("ledgerMessage").textContent=storageMessage;return}
+  if(!checkout(checkedOut)){get("ledgerMessage").textContent=storageMessage;return}
   render();
   itemRows(get("receiptItems"),checkedOut,false);
   get("receiptTotal").textContent=price(subtotal(checkedOut));

@@ -4,22 +4,26 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="referrer" content="no-referrer">
- <meta name="description" content="あひるの古書店で、物語の最初の見開きを無料で試し読み。">
+ <meta name="description" content="あひるの古書店で、物語の第1話を無料で試し読み。">
  <title>白猫と雨の郵便受け｜あひるの古書店・試し読み</title>
  <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="bookstore.css?v=first-spread">
   <link rel="stylesheet" href="bookshop-basket.css?v=shop-checkout">
-  <script defer src="bookshop-basket.js?v=boundaries"></script>
+  <script defer src="bookshop-basket.js?v=serial"></script>
+ <link rel="stylesheet" href="serial.css">
+ <script defer src="serial-white-cat.js"></script>
+ <script defer src="serial-reader.js"></script>
 </head>
 <body class="shop-room preview-room">
  <header class="shop-mast">
-  <a class="shop-way-out" href="./bookstore.html?v=ahiru-bookshop#shelf-bay-2"><span aria-hidden="true">‹</span> 本棚に戻る</a>
+  <a class="shop-way-out" href="./bookstore.html?v=serial#shelf-bay-2"><span aria-hidden="true">‹</span> 本棚に戻る</a>
   <span class="shop-signature">あひるの古書店</span>
  </header>
  <main class="preview-main">
   <header class="preview-heading">
    <p>無料試し読み <span aria-hidden="true">·</span> 最初の見開き</p>
    <h1>白猫と雨の郵便受け</h1>
+   <p class="serial-info">雨宮 すず　·　商店街の物語<br>30日分　全30話 完結　2,857字</p>
   </header>
   <input class="preview-mode" type="radio" name="preview-leaf" id="previewMap" aria-controls="mapLeaf" checked>
   <input class="preview-mode" type="radio" name="preview-leaf" id="previewStory" aria-controls="storyLeaf">
@@ -64,24 +68,24 @@
    </section>
    <article class="preview-leaf preview-leaf--story" id="storyLeaf" aria-labelledby="openingTitle">
     <p class="preview-kicker">短編　冒頭</p>
-    <h2 id="openingTitle">雨の五時</h2>
+    <h2 tabindex="-1" id="openingTitle">雨の五時</h2>
     <div class="preview-story"><p>雨が降ると、白猫は空の郵便受けの下で待った。あなたは傘を差しかけたが、猫は見向きもしない。五時になると一度だけ、小さく鳴いた。</p>
      <p>ある晩、郵便受けのふたが風に持ち上がった。あなたは猫の目線までしゃがみ込んだ。ふたの内側に、小さな文字が見えた。</p></div>
     <p class="preview-flourish" aria-hidden="true">❦</p>
    </article>
   </div>
-  <div class="preview-actions">
-   <details class="preview-continuation">
-    <summary>続きを読む</summary>
-    <p>試し読みはここまでです。模擬会計は体験できますが、続きの閲覧や実際の購入はできません。</p>
-   </details>
-  </div>
+  <p id="serialNotice">第1話は無料です。模擬会計後、このタブで最終話まで読めます。</p>
+  <nav id="serialNav" aria-label="物語を読む" hidden>
+   <button type="button" class="basket-button" id="serialPrev">‹ 前の話</button>
+   <select id="serialIndex" aria-label="日付と話を選ぶ"></select>
+   <button type="button" class="basket-button" id="serialNext">次の話 ›</button>
+  </nav>
    <section class="preview-basket" data-cart-ui hidden aria-label="この本のかごと見本価格">
     <p>見本価格 <strong id="previewPrice"></strong></p>
     <p class="basket-small">購入体験のデモです。実際の請求はありません。</p>
     <div class="basket-actions">
      <button class="basket-button basket-button--primary" type="button" id="cartAdd" data-product="white-cat" disabled><svg class="basket-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 10h18l-2 10H5L3 10Zm4 0 4-6m2 0 4 6m-8 3v4m6-4v4"/></svg>かごに入れる</button>
-     <a class="basket-button" href="./bookstore.html?v=ahiru-bookshop&amp;shelf=2#checkout-counter">レジへ <span class="basket-count" data-cart-count>0冊</span></a>
+     <a class="basket-button" href="./bookstore.html?v=serial&amp;shelf=2#checkout-counter">レジへ <span class="basket-count" data-cart-count>0冊</span></a>
     </div>
     <p id="cartStatus" role="status"></p>
    </section>
