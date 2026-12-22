@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 325" aria-hidden="true">
+ <defs><radialGradient id="page"><stop stop-color="#f7e9c4"/><stop offset="1" stop-color="#dfc590"/></radialGradient><pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" fill="none" stroke="#9d7c52" stroke-opacity=".17"/></pattern></defs>
+ <rect x="3" y="3" width="414" height="319" rx="3" fill="url(#page)" stroke="#755435"/><rect x="9" y="9" width="402" height="307" fill="url(#grid)" stroke="#9a7649" stroke-opacity=".64"/>
+ <path d="M18 142q67 20 119 0t96-46 86 3 81-19M19 243q65-20 127-10 48 8 84 35m-20-248q-14 76 12 132t-6 154" fill="none" stroke="#967346" stroke-opacity=".54" stroke-width="2"/>
+ <path d="M23 189q58-27 118-7t113-17 82-15 62-15m-375 60q58-26 118-7t115-17 80-15 62-14" fill="none" stroke="#52847c" stroke-opacity=".56" stroke-width="3"/>
+ <path d="M72 102q102 3 137 35 20 15 32 40 25 51 88 61" fill="none" stroke="#9b6446" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
+ <path d="M67 96h10v11H67zM326 231h12v12h-12zm-92-56 13-5m-9 12 11-5" stroke="#69503b" stroke-width="2" fill="#ead7a9"/>
+ <circle cx="71" cy="101" r="4" fill="#9b6446"/><circle cx="242" cy="177" r="4" fill="#9b6446"/><circle cx="330" cy="237" r="4" fill="#9b6446"/>
+ <path d="M368 39l6 20-6-5-6 5z" fill="#705539"/>
+ <g font-family="serif" fill="#654832" text-anchor="middle">
+  <text x="210" y="42" font-size="18" letter-spacing="4">灯守通り</text><text x="210" y="61" font-size="10" letter-spacing="3">架空の舞台</text>
+  <text x="79" y="89" font-size="12">古い街灯</text><text x="248" y="155" font-size="12">石橋</text><text x="329" y="258" font-size="12">書店の灯り</text>
+  <text x="368" y="34" font-size="9">N</text><text x="208" y="296" font-size="10" letter-spacing="2">FICTIONAL MAP</text>
+ </g>
+ <path d="M28 36v-8h8m356 8v-8h-8M28 289v8h8m356-8v8h-8" stroke="#8b613b" fill="none"/>
+</svg>

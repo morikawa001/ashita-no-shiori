@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=book-design"><link rel="stylesheet" href="bookstore.css?v=first-spread"><script defer src="book.js?v=book-design"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=member-demo"></script></head>
-<body><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div></header>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="book.css?v=book-design"><link rel="stylesheet" href="bookstore.css?v=first-spread"><link rel="stylesheet" href="bookshop-editions.css?v=local-editions"><script defer src="bookshop-editions.js?v=local-editions"></script><script defer src="book.js?v=local-editions"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=local-editions"></script></head>
+<body><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=local-editions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
 <section class="cover" id="cover" aria-labelledby="coverTitle" hidden>
@@ -12,11 +12,12 @@
     <p class="cover-series">街角の探偵手帳</p>
     <h1 id="coverTitle" lang="en">Tomorrow’s Bookmark</h1>
     <p class="cover-subtitle">足あとと、小さな物語</p>
+    <p class="cover-author" id="coverAuthor" dir="auto" hidden></p>
     <div class="cover-engraving" aria-hidden="true"><svg viewBox="0 0 300 111" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="cover-hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="currentColor" stroke-width=".6" opacity=".65"/></pattern></defs><path d="M30 91c77 11 162 12 243-4M46 101c61 4 122 5 204-3M54 86h189M170 82l18 8m-30-8 8 10m-21-10-5 8" stroke="currentColor" opacity=".55"/><path d="M82 86V42l34-25 35 25v44m-77-42 42-33 43 33M88 47h55m-32 39V61h18v25M91 57h12v14H91zm43-2h10v16h-10z" stroke="currentColor" stroke-width="1.5"/><path d="M83 42l33-25 35 25zm7 9h53v32H90z" fill="url(#cover-hatch)" opacity=".30"/><path d="M150 86V55l26-19 31 19v31m-61-29 30-25 36 25m-46 4h21v13h-21zM66 85V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5m143 50V48m-7 0h14l-4-12h-6zm-4 38h21m-13-55h6m-3 0v5" stroke="currentColor" stroke-width="1.2"/><path d="M242 17a14 14 0 1 0 14 16 13 13 0 0 1-14-16zM220 23h8m-4-4v8M265 52h6m-3-3v6M228 63h4m-2-2v4" stroke="currentColor"/><path d="M47 84c6-5 14-4 19 0m150 0c8-5 16-4 24 0M122 91l-17 6m27-5-8 8m57-6 22 5" stroke="currentColor" opacity=".65"/></svg></div>
     <button id="openBook" type="button" aria-controls="book" title="表紙をダブルクリック、または2回タップでも開けます">栞の頁を開く</button>
   </div>
 </section>
-<a class="bookshop-door" id="bookshopDoor" href="./bookstore.html?v=member-demo">
+<a class="bookshop-door" id="bookshopDoor" href="./bookstore.html?v=local-editions">
   <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
     <path d="M5 40h38M8 40V20h32v20M5 20l4-9h30l4 9H5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
     <path d="M11 20v-1l3-8m4 9 2-9m4 9v-9m6 9-2-9m8 9-3-9M20 40V26h9v14M12 26h5v8h-5zm20 0h5v8h-5zM26 34h1m-6-26h6m-3-3v3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
@@ -103,7 +104,7 @@
     <input id="dbInput" type="file" accept=".csv,.json,text/csv,application/json" hidden>
     <p id="dbStatus" role="status"></p>
   </section>
-  <div class="foot"><button type="button" id="bookDesignOpen" class="book-design-launch" aria-haspopup="dialog">表紙と物語の設定</button><span>i</span></div>
+  <div class="foot"><div class="edition-intro-actions"><button type="button" id="bookDesignOpen" class="book-design-launch" aria-haspopup="dialog">表紙と物語の設定</button><button type="button" id="editionOpen" class="book-design-launch" aria-haspopup="dialog" hidden>出版する（デモ）</button></div><span>i</span></div>
 </section>
 <section class="leaf right intro-leaf" data-intro aria-labelledby="goalTitle" hidden>
   <span class="ribbon" aria-hidden="true"></span>
@@ -140,6 +141,45 @@
 <p class="spread-turn-tip">左ページを2回タップで前へ、右ページを2回タップで次へ</p>
 <p class="phone-turn-tip">画面の左半分は前へ、右半分は次へ。2回タップ</p>
 <p class="caption" id="dataCaption">架空の生活メモをもとにした書き下ろしの七話です。アプリ内でAIが生成するものではありません。</p></main>
+<dialog id="editionDialog" class="edition-dialog" aria-labelledby="editionDialogTitle">
+ <header><h2 id="editionDialogTitle">自分の本を出版（デモ）</h2><button class="edition-button" type="button" id="editionClose">閉じる</button></header>
+ <form id="editionForm">
+  <p>脚色した物語の冒頭を選び、このタブの古書店に並べる体験です。他の人には共有されません。</p>
+  <label for="editionTitle">作品名（42文字まで）</label>
+  <input id="editionTitle" type="text" maxlength="420" required autocomplete="off" dir="auto" placeholder="例：ランプの下の約束">
+  <label for="editionAuthor">著者名（ペンネーム・任意）</label>
+  <input id="editionAuthor" type="text" maxlength="320" autocomplete="off" dir="auto" placeholder="空欄なら匿名" aria-describedby="editionPrivacy">
+  <label for="editionEpisode">取り込む元の話</label>
+  <div class="edition-source-row">
+   <select id="editionEpisode" aria-describedby="editionSource"></select>
+   <button class="edition-button" type="button" id="editionCopy">冒頭を下書きに取り込む</button>
+  </div>
+  <p id="editionSource" class="edition-small"></p>
+  <label for="editionExcerpt">棚に並べる物語の冒頭（360文字・2段落まで）</label>
+  <textarea id="editionExcerpt" maxlength="1500" rows="4" required autocomplete="off" dir="auto" aria-describedby="editionPrivacy"></textarea>
+  <p class="edition-small" id="editionPrivacy">氏名・所属・連絡先・実際の行き先や健康情報は伏せてください。元の写真・地図・生活記録は一緒に保存されません。本文に書き残した情報までは自動で伏せられません。</p>
+  <p id="editionError" role="status"></p>
+  <div class="edition-actions"><button class="edition-button edition-button--primary" type="submit">棚に並ぶ内容を確認</button></div>
+ </form>
+ <section id="editionReview" hidden aria-labelledby="editionReviewHeading">
+  <h3 id="editionReviewHeading" tabindex="-1">書店に並ぶ内容を確認</h3>
+  <div class="edition-review-title-strip">
+   <div class="edition-mini-cover" id="editionReviewCover" aria-hidden="true"><span>✧</span></div>
+   <div><p id="editionReviewTitle" dir="auto"></p><p class="edition-small" id="editionReviewAuthor" dir="auto"></p></div>
+  </div>
+  <div class="edition-proof"><div><img class="edition-atlas-img" src="edition-map.svg" alt="架空の灯守通り。古い街灯、石橋、古書店を描いた模式図。実際の位置情報ではありません。"></div><div id="editionReviewExcerpt" dir="auto"></div></div>
+  <p id="editionUpdate" hidden>同じ作品名があるため、棚の1冊を差し替えます。</p>
+  <label class="edition-check"><input id="editionApproved" type="checkbox"><span>著者名を記した場合は本名ではなくペンネームを使い、作品名・本文にも個人を特定できる情報や生活記録を含めていないことを確認しました。</span></label>
+  <p class="edition-small">このタブだけの模擬出版です。ウェブへの投稿や他の人への共有は行いません。</p>
+  <p id="editionReviewError" role="status"></p>
+  <div class="edition-actions"><button class="edition-button" type="button" id="editionRevise">編集に戻る</button><button class="edition-button edition-button--primary" type="button" id="editionConfirm" disabled>確認して棚に並べる</button></div>
+ </section>
+ <section id="editionDone" hidden aria-labelledby="editionDoneHeading">
+  <h3 id="editionDoneHeading" tabindex="-1">古書店の棚に並べました</h3>
+  <p>試し読みと取り下げは、「自分の出版棚」から行えます。他の人からは見えません。</p>
+  <div class="edition-actions"><a class="edition-button edition-button--primary" href="./bookstore.html?v=local-editions#local-editions">自分の出版棚へ</a></div>
+ </section>
+</dialog>
 <dialog id="bookDesignDialog" class="save-location book-design-dialog" aria-labelledby="bookDesignTitle">
   <div class="save-location-head"><h2 id="bookDesignTitle">表紙と物語の設定</h2><button type="button" id="bookDesignClose">閉じる</button></div>
   <form id="bookDesignForm">
@@ -148,13 +188,16 @@
         <label for="bookDesignName">本のタイトル</label>
         <input type="text" id="bookDesignName" autocomplete="off" maxlength="420" placeholder="Tomorrow’s Bookmark" aria-describedby="bookDesignNameHelp" dir="auto">
         <p id="bookDesignNameHelp">空欄なら元のタイトル。上限42文字。</p>
+        <label for="bookDesignAuthor">著者名（任意）</label>
+        <input type="text" id="bookDesignAuthor" autocomplete="off" maxlength="320" placeholder="ペンネーム" aria-describedby="bookDesignAuthorHelp" dir="auto">
+        <p id="bookDesignAuthorHelp">ペンネームをおすすめします。上限32文字。空欄なら表紙には表示しません。</p>
         <div class="book-design-colors">
           <label for="bookDesignCover">表紙の色<input type="color" id="bookDesignCover" value="#3c4940"></label>
           <label for="bookDesignSpine">背表紙の色<input type="color" id="bookDesignSpine" value="#4a3022"></label>
         </div>
       </div>
       <figure class="book-design-preview">
-        <div id="bookDesignSwatch" class="book-design-swatch" aria-hidden="true"><span class="book-design-mini-spine"></span><span class="book-design-mini-title" id="bookDesignPreviewName" dir="auto">Tomorrow’s Bookmark</span></div>
+        <div id="bookDesignSwatch" class="book-design-swatch" aria-hidden="true"><span class="book-design-mini-spine"></span><span class="book-design-mini-title" id="bookDesignPreviewName" dir="auto">Tomorrow’s Bookmark</span><span class="book-design-mini-author" id="bookDesignPreviewAuthor" dir="auto" hidden></span></div>
         <figcaption>表紙のプレビュー</figcaption>
       </figure>
     </div>

@@ -11,12 +11,13 @@
   <script defer src="bookshop-shelf.js?v=long-shelf"></script>
   <link rel="stylesheet" href="bookshop-basket.css?v=shop-checkout">
   <script defer src="bookshop-basket.js?v=shop-checkout"></script>
-  <link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=member-demo"></script>
+  <link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=local-editions"></script>
+<link rel="stylesheet" href="bookshop-editions.css?v=local-editions"><script defer src="bookshop-editions.js?v=local-editions"></script>
 </head>
 <body class="shop-room shop-room--expanded">
   <header class="shop-mast">
-    <a class="shop-way-out" href="./?v=member-demo" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
-    <a class="member-chip" data-member-link href="./membership.html?from=store"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a>
+    <a class="shop-way-out" href="./?v=local-editions" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
+    <a class="member-chip" data-member-link href="./membership.html?from=store&amp;v=local-editions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a>
   </header>
   <main class="shop-main">
     <header class="shop-title">
@@ -32,6 +33,7 @@
       <p class="shop-welcome">本棚を横にたどって、灯りの当たる一冊を見つけてください。</p>
       <div class="basket-quick" data-cart-ui hidden>
         <a class="basket-button" data-cart-jump href="#checkout-counter"><svg class="basket-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 10h18l-2 10H5L3 10Zm4 0 4-6m2 0 4 6m-8 3v4m6-4v4"/></svg><span>かご <span class="basket-count" data-cart-count>0冊</span>・レジへ</span></a>
+        <a class="edition-button" href="#local-editions">自分の出版棚 <span id="localEditionCount">0冊</span></a>
         <p>購入体験のデモです。実際の請求はありません。</p>
       </div>
     </header>
@@ -60,7 +62,7 @@
             <div class="bookcase-sign"><span aria-hidden="true">❦</span><h3 id="bay-title-1">入口の棚</h3><span aria-hidden="true">❦</span></div>
             <ul class="shelf" aria-label="入口の棚・第1段">
               <li class="volume volume--display" style="--leather:#454136;--height:77%"><span class="spine" title="水音の手帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">水音の手帳</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
-              <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=member-demo" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
+              <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=local-editions" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
               <li class="volume volume--display" style="--leather:#553b31;--height:83%"><span class="spine" title="石畳と旅鞄（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">石畳と旅鞄</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#41463b;--height:84%"><span class="spine" title="引き出しの底（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">引き出しの底</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#3f424d;--height:70%"><span class="spine" title="眠らない街角（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">眠らない街角</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
@@ -93,7 +95,7 @@
               <li class="volume volume--display" style="--leather:#495047;--height:96%"><span class="spine" title="坂道の約束（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">坂道の約束</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#4b3631;--height:75%"><span class="spine" title="空き瓶の手紙（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">空き瓶の手紙</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#49453a;--height:91%"><span class="spine" title="月曜の窓辺（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">月曜の窓辺</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
-              <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=member-demo" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+              <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=local-editions" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
               <li class="volume volume--display" style="--leather:#41463b;--height:72%"><span class="spine" title="鉛色の旅券（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">鉛色の旅券</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
             </ul>
             <ul class="shelf" aria-label="通路の棚・第2段">
@@ -130,7 +132,7 @@
             <ul class="shelf" aria-label="窓辺の棚・第2段">
               <li class="volume volume--display" style="--leather:#444452;--height:94%"><span class="spine" title="宛先のない封筒（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">宛先のない封筒</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#554135;--height:81%"><span class="spine" title="窓に映る星（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">窓に映る星</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
-              <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=member-demo" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+              <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=local-editions" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
               <li class="volume volume--display" style="--leather:#4b3631;--height:93%"><span class="spine" title="日曜の独白（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">日曜の独白</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#49453a;--height:79%"><span class="spine" title="星明かりの卓（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">星明かりの卓</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
             </ul>
@@ -221,7 +223,7 @@
               <button class="basket-button basket-button--primary" type="button" id="checkoutOpen" disabled>お会計に進む</button>
               <a class="basket-link" href="#shelves" id="cartReturnToShelf">本棚へ戻る</a>
             </div>
-            <div class="counter-membership"><a class="member-chip" data-member-link href="./membership.html?from=counter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div>
+            <div class="counter-membership"><a class="member-chip" data-member-link href="./membership.html?from=counter&amp;v=local-editions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div>
           </div>
         </figcaption>
       </figure>
@@ -248,6 +250,12 @@
         <div class="basket-actions"><button class="basket-button" type="button" id="checkoutDone">店内に戻る</button></div>
       </div>
     </dialog>
+    <section class="local-editions" id="local-editions" aria-labelledby="localEditionTitle">
+      <h2 id="localEditionTitle">自分の出版棚</h2>
+      <p class="edition-small">このタブで出版を確認した作品だけが並びます。他の人には公開されません。</p>
+      <p class="edition-empty" id="localEditionEmpty">まだ本はありません。自分の栞の「はじめに」から、脚色した物語の冒頭を並べられます。</p>
+      <ul class="edition-volumes" id="localEditionList" aria-label="このタブだけの出版見本" hidden></ul>
+    </section>
     <p class="shop-note">展示はフィクションの見本です。個人の記録は並びません。</p>
   </main>
 </body>

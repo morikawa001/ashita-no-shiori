@@ -2,8 +2,8 @@
 (() => {
  const storageKey="ashita-no-shiori.bookshop-member.v1";
  const flag="demo";
- const store="./bookstore.html?v=member-demo";
- const cover="./?v=member-demo";
+ const store="./bookstore.html?v=local-editions";
+ const cover="./?v=local-editions";
  const origin=new URLSearchParams(window.location.search).get("from");
  function route(from){
   if(from==="counter")return store+"#checkout-counter";
