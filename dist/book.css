@@ -25,12 +25,12 @@
 }
 .cover-spine{
  position:absolute;left:0;top:0;bottom:0;width:25px;pointer-events:none;border-radius:6px 0 0 6px;
- background:linear-gradient(90deg,#141e18,#67705d67 26%,#343e31 46%,#0f1a13b0 88%,#a28c5950);
+ background:linear-gradient(90deg,#22150e,#805e4867 26%,#4a3022 46%,#1d110ab0 88%,#a28c5950);
  box-shadow:2px 0 7px #0c160e80;
 }
 .cover-spine::before,.cover-spine::after{
  content:"";position:absolute;inset-inline:0;height:5px;border-block:1px solid #b1a27859;
- background:#1a261b71;box-shadow:0 2px 3px #12191088;
+ background:#2b1b1371;box-shadow:0 2px 3px #12191088;
 }
 .cover-spine::before{top:13%}
 .cover-spine::after{bottom:13%}
