@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
- const bell=new Audio("./doorbell.wav?v=cow2");
- bell.preload="auto";
+ const creak=new Audio("./doorbell.wav?v=wood1");
+ creak.preload="auto";
  let entering=false;
  window.addEventListener("pageshow",()=>{entering=false});
  document.querySelectorAll('a[href^="./bookstore.html"]').forEach(link=>{
@@ -13,7 +13,7 @@
    // Play during the user gesture. A missing or blocked sound must never block the door.
    const finish=()=>{
     clearTimeout(timeout);
-    bell.onended=bell.onerror=null;
+    creak.onended=creak.onerror=null;
     window.removeEventListener("pagehide",cancel);
     if(!entering)return;
     entering=false;
@@ -21,15 +21,15 @@
    };
    function cancel(){
     entering=false;
-    bell.pause();
+    creak.pause();
     finish();
    }
-   const timeout=setTimeout(finish,1800);
+   const timeout=setTimeout(finish,2200);
    window.addEventListener("pagehide",cancel);
-   bell.onended=bell.onerror=finish;
+   creak.onended=creak.onerror=finish;
    try{
-    bell.currentTime=0;
-    bell.play().catch(finish);
+    creak.currentTime=0;
+    creak.play().catch(finish);
    }catch{finish()}
   });
  });
