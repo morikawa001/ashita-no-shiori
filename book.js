@@ -599,7 +599,7 @@ el("closeBook").addEventListener("click",closeBook);
 el("prev").addEventListener("click",()=>stepBy(-1));
 el("next").addEventListener("click",()=>stepBy(1));
 document.addEventListener("keydown",e=>{
- if(closed||(el("saveLocation").open||el("openLocation").open)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(closed||(el("saveLocation").open||el("openLocation").open||el("bookDesignDialog").open)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.repeat||e.target.closest("input,textarea,select,[contenteditable]"))return;
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();stepBy(e.key==="ArrowRight"?1:-1);}
 });
 const isPageControl=target=>target.closest("button,a,input,select,textarea,label,summary,[contenteditable]");
@@ -719,7 +719,7 @@ function bindGoals(){
      const budgets={...readGoals().budgets};
      if(budget.value==="")delete budgets[month.value];
      else budgets[month.value]=budget.value;
-     const settings={weight:weight.value,steps:steps.value,budgets};
+     const settings={...readGoalsSafe(),weight:weight.value,steps:steps.value,budgets};
      if(activeDb){
        activeDb.settings=settings;
        dbDirty=true;
@@ -733,6 +733,89 @@ function bindGoals(){
  });
 }
 function readGoalsSafe(){try{return readGoals();}catch{return {};}}
+// Optional personalization stored in the existing settings object, never in a story.
+const originalCoverTitle="Tomorrow’s Bookmark";
+const baseCoverColor="#3c4940", baseSpineColor="#4a3022";
+const bookMoodControls={mystery:"Mystery",romCom:"RomCom",lyrical:"Lyrical",historical:"Historical"};
+const titleGraphemes=typeof Intl.Segmenter==="function"?new Intl.Segmenter(undefined,{granularity:"grapheme"}):null;
+function bookTitle(value){
+ if(typeof value!=="string")return "";
+ const clean=value.slice(0,420).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu," ").replace(/\s+/gu," ").trim();
+ return (titleGraphemes?Array.from(titleGraphemes.segment(clean),s=>s.segment):Array.from(clean)).slice(0,42).join("").trimEnd();
+}
+function normalizeBookDesign(value){
+ const v=value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+ const color=(v,fallback)=>typeof v==="string"&&/^#[\da-f]{6}$/i.test(v)?v.toLowerCase():fallback;
+ const genre=v.moods&&typeof v.moods==="object"?v.moods:{};
+ const moods=Object.fromEntries(Object.keys(bookMoodControls).map(key=>{
+   const raw=genre[key], n=typeof raw==="number"||typeof raw==="string"&&raw.trim()!==""?Number(raw):NaN;
+   return [key,Number.isFinite(n)?Math.min(100,Math.max(0,Math.round(n))):50];
+ }));
+ return {title:bookTitle(v.title),cover:color(v.cover,baseCoverColor),spine:color(v.spine,baseSpineColor),moods};
+}
+function applyBookDesign(value){
+ const d=normalizeBookDesign(value), title=el("coverTitle");
+ title.textContent=d.title||originalCoverTitle;
+ if(d.title)title.removeAttribute("lang");else title.setAttribute("lang","en");
+ title.setAttribute("dir","auto");
+ cover.toggleAttribute("data-personal-title",Boolean(d.title));
+ cover.toggleAttribute("data-cover-custom",d.cover!==baseCoverColor);
+ cover.toggleAttribute("data-spine-custom",d.spine!==baseSpineColor);
+ cover.style.setProperty("--personal-cover",d.cover);
+ cover.style.setProperty("--personal-spine",d.spine);
+}
+function bindBookDesign(){
+ const modal=el("bookDesignDialog"),form=el("bookDesignForm"), swatch=el("bookDesignSwatch");
+ const name=el("bookDesignName"), board=el("bookDesignCover"), spine=el("bookDesignSpine"), status=el("bookDesignStatus");
+ const controls=Object.entries(bookMoodControls).map(([key,suffix])=>[key,el("bookDesign"+suffix),el("bookDesign"+suffix+"Value")]);
+ const read=()=>normalizeBookDesign({title:name.value,cover:board.value,spine:spine.value,moods:Object.fromEntries(controls.map(([key,node])=>[key,node.value]))});
+ const preview=()=>{
+   const d=read();
+   el("bookDesignPreviewName").textContent=d.title||originalCoverTitle;
+   swatch.style.setProperty("--personal-cover",d.cover);
+   swatch.style.setProperty("--personal-spine",d.spine);
+   controls.forEach(([key,node,out])=>{out.value=String(d.moods[key]);});
+ };
+ const populate=d=>{
+   name.value=d.title;board.value=d.cover;spine.value=d.spine;
+   controls.forEach(([key,node])=>{node.value=String(d.moods[key]);});
+   preview();
+ };
+ el("bookDesignOpen").addEventListener("click",()=>{
+   if(busy||dbBusy)return;
+   populate(normalizeBookDesign(readGoalsSafe().bookDesign));
+   el("bookDesignScope").textContent=activeDb?"CSVに残すには、反映したあとデータファイルの「保存場所を指定」または「上書き保存」をお使いください。Driveへの自動保存はしません。":"このブラウザー内に保存します。CSVに含めるには、あとで「保存場所を指定」をお使いください。";
+   status.textContent="";
+   modal.showModal();
+ });
+ el("bookDesignClose").addEventListener("click",()=>modal.close());
+ el("bookDesignReset").addEventListener("click",()=>{
+   populate(normalizeBookDesign());
+   status.textContent="初期値を表示しました。「設定を保存」で確定します。";
+ });
+ form.addEventListener("input",()=>{status.textContent="";preview();});
+ form.addEventListener("submit",e=>{
+   e.preventDefault();
+   const d=read(), settings={...readGoalsSafe()};
+   if(!d.title&&d.cover===baseCoverColor&&d.spine===baseSpineColor&&Object.values(d.moods).every(v=>v===50))delete settings.bookDesign;
+   else settings.bookDesign=d;
+   try{
+     if(activeDb){
+       activeDb.settings=settings;
+       dbDirty=true;
+       status.textContent="設定を反映しました。CSVに残すにはデータファイルを保存してください。";
+       updateDbButtons();
+     }else{
+       localStorage.setItem(settingsKey,JSON.stringify(settings));
+       status.textContent="このブラウザーに設定を保存しました。";
+     }
+     applyBookDesign(d);
+     populate(d);
+   }catch{
+     status.textContent="設定を保存できませんでした。";
+   }
+ });
+}
 const dbFormat="ashita-no-shiori";
 const fileTypes=[{description:"あしたの栞 CSV",accept:{"text/csv":[".csv"]}}];
 const openTypes=[...fileTypes,{description:"旧形式のJSON",accept:{"application/json":[".json"]}}];
@@ -846,6 +929,7 @@ function activateDb(data,name,handle,stamp){
  el("dataOrigin").textContent="データファイルの記録";
  el("dataCaption").textContent="開いたファイルの内容は、公開サイトに送信されません。";
  refreshingGoals();
+ applyBookDesign(data.settings.bookDesign);
  buildContents();
  render();
  updateDbButtons();
@@ -1145,6 +1229,8 @@ function bindDb(){
 buildContents();
 bindGoals();
 bindDb();
+bindBookDesign();
+applyBookDesign(readGoalsSafe().bookDesign);
 el("showMap").addEventListener("click",()=>setRecordView(true));
 el("showWeight").addEventListener("click",()=>setRecordView(false));
 render();
