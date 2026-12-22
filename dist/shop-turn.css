@@ -1,0 +1,42 @@
+.preview-book{position:relative}
+.preview-book .turn-front,.preview-book .hold-leaf{display:flex!important;margin:0;box-sizing:border-box}
+@media(max-width:740px){.preview-book{overflow:clip}}.hold-leaf,.turn-leaf{position:absolute;pointer-events:none;user-select:none}
+.hold-leaf{z-index:3;animation:hold-page var(--turn-duration) linear both}
+@keyframes hold-page{0%,40%{opacity:1}58%,100%{opacity:0}}
+.turn-leaf{
+ --arc:-1;--curl-origin:right center;--curl-hot:to left;
+ z-index:5;transform-style:preserve-3d;transform-origin:left center;
+ animation:turn-sheet var(--turn-duration) var(--turn-ease) both;
+}
+.turn-leaf.backward{--arc:1;--curl-origin:left center;--curl-hot:to right;transform-origin:right center}
+.turn-front,.turn-back,.turn-curl{position:absolute;inset:0;min-width:0;border-radius:inherit}
+.turn-front,.turn-back{backface-visibility:hidden}
+.turn-front{transform:translateZ(.15px)}
+.turn-back{
+ transform:rotateY(180deg);border-radius:4px 9px 9px 4px;
+ background:radial-gradient(ellipse at 78% 21%,#9d72463b,transparent 41%),
+ repeating-linear-gradient(93deg,transparent 0 22px,#9271460d 23px,transparent 24px),
+ linear-gradient(90deg,#c4a06c,#f0ddb3 17%,#eee0bd 70%,#c6a475);
+ box-shadow:inset 0 0 29px #80512f4f,0 5px 12px #37260e60;
+}
+.turn-curl{
+ inset-inline:auto 0;width:18%;border-radius:43% 2px 2px 43%;transform:translateZ(.3px);
+ transform-origin:var(--curl-origin);backface-visibility:hidden;
+ background:linear-gradient(var(--curl-hot),#69482b5c,#fcf0cdaa 36%,#9d693f37 61%,transparent);
+ animation:curl-edge var(--turn-duration) var(--turn-ease) both;
+}
+.turn-leaf.backward .turn-curl{inset-inline:0 auto;border-radius:2px 43% 43% 2px}
+@keyframes turn-sheet{
+ 0%{transform:perspective(1600px) rotateY(0deg);opacity:1}
+ 19%{transform:perspective(1600px) rotateY(calc(var(--arc)*14deg)) skewY(calc(var(--arc)*.35deg))}
+ 50%{transform:perspective(1600px) rotateY(calc(var(--arc)*94deg)) skewY(calc(var(--arc)*.9deg))}
+ 78%{transform:perspective(1600px) rotateY(calc(var(--arc)*154deg)) skewY(calc(var(--arc)*.5deg));opacity:1}
+ 100%{transform:perspective(1600px) rotateY(calc(var(--arc)*178deg));opacity:0}
+}
+@keyframes curl-edge{
+ 0%,12%{transform:translateZ(.3px) scaleX(.13);opacity:0}
+ 42%{transform:translateZ(9px) scaleX(1.1);opacity:.82}
+ 65%{transform:translateZ(4px) scaleX(.63);opacity:.47}
+ 100%{transform:translateZ(.3px) scaleX(.18);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.hold-leaf,.turn-leaf,.turn-curl{animation:none}}
