@@ -9,10 +9,12 @@
   <link rel="stylesheet" href="bookstore.css?v=first-spread">
   <link rel="stylesheet" href="bookshop-room.css?v=long-shelf">
   <script defer src="bookshop-shelf.js?v=long-shelf"></script>
+  <link rel="stylesheet" href="bookshop-basket.css?v=shop-checkout">
+  <script defer src="bookshop-basket.js?v=shop-checkout"></script>
 </head>
 <body class="shop-room shop-room--expanded">
   <header class="shop-mast">
-    <a class="shop-way-out" href="./?v=long-shelf" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
+    <a class="shop-way-out" href="./?v=shop-checkout" aria-label="あしたの栞の表紙に戻る"><span aria-hidden="true">‹</span> 表紙に戻る</a>
     <span class="shop-signature" lang="en">Tomorrow’s Bookmark</span>
   </header>
   <main class="shop-main">
@@ -27,6 +29,10 @@
       <p class="shop-overline" lang="en">THE LAMPLIT BOOKSHOP</p>
       <h1>路地裏の古書店</h1>
       <p class="shop-welcome">本棚を横にたどって、灯りの当たる一冊を見つけてください。</p>
+      <div class="basket-quick" data-cart-ui hidden>
+        <a class="basket-button" data-cart-jump href="#checkout-counter"><svg class="basket-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 10h18l-2 10H5L3 10Zm4 0 4-6m2 0 4 6m-8 3v4m6-4v4"/></svg><span>かご <span class="basket-count" data-cart-count>0冊</span>・レジへ</span></a>
+        <p>購入体験のデモです。実際の請求はありません。</p>
+      </div>
     </header>
 
     <section class="shop-interior" aria-label="古書店の店内">
@@ -53,7 +59,7 @@
             <div class="bookcase-sign"><span aria-hidden="true">❦</span><h3 id="bay-title-1">入口の棚</h3><span aria-hidden="true">❦</span></div>
             <ul class="shelf" aria-label="入口の棚・第1段">
               <li class="volume volume--display" style="--leather:#454136;--height:77%"><span class="spine" title="水音の手帳（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">水音の手帳</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
-              <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=long-shelf" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
+              <li class="volume volume--readable" style="--leather:#36503e;--height:96%"><a class="spine" href="./preview-blue-thread.html?v=shop-checkout" aria-label="青い糸と、白紙の手紙を開く"><span class="spine-medal" aria-hidden="true">✦</span><span class="spine-title">青い糸と、白紙の手紙</span><span class="spine-number" aria-hidden="true">VII</span></a></li>
               <li class="volume volume--display" style="--leather:#553b31;--height:83%"><span class="spine" title="石畳と旅鞄（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">石畳と旅鞄</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#41463b;--height:84%"><span class="spine" title="引き出しの底（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">引き出しの底</span><span class="spine-number" aria-hidden="true">I</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#3f424d;--height:70%"><span class="spine" title="眠らない街角（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">眠らない街角</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
@@ -86,7 +92,7 @@
               <li class="volume volume--display" style="--leather:#495047;--height:96%"><span class="spine" title="坂道の約束（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">坂道の約束</span><span class="spine-number" aria-hidden="true">V</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#4b3631;--height:75%"><span class="spine" title="空き瓶の手紙（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">空き瓶の手紙</span><span class="spine-number" aria-hidden="true">VI</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#49453a;--height:91%"><span class="spine" title="月曜の窓辺（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">月曜の窓辺</span><span class="spine-number" aria-hidden="true">VII</span><span class="sr-only">（展示用）</span></span></li>
-              <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=long-shelf" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+              <li class="volume volume--readable" style="--leather:#6e4938;--height:91%"><a class="spine" href="./preview-white-cat.html?v=shop-checkout" aria-label="白猫と雨の郵便受けを開く"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">白猫と雨の郵便受け</span><span class="spine-number" aria-hidden="true">I</span></a></li>
               <li class="volume volume--display" style="--leather:#41463b;--height:72%"><span class="spine" title="鉛色の旅券（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">鉛色の旅券</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
             </ul>
             <ul class="shelf" aria-label="通路の棚・第2段">
@@ -123,7 +129,7 @@
             <ul class="shelf" aria-label="窓辺の棚・第2段">
               <li class="volume volume--display" style="--leather:#444452;--height:94%"><span class="spine" title="宛先のない封筒（展示用）"><span class="spine-medal" aria-hidden="true">❦</span><span class="spine-title">宛先のない封筒</span><span class="spine-number" aria-hidden="true">IX</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#554135;--height:81%"><span class="spine" title="窓に映る星（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">窓に映る星</span><span class="spine-number" aria-hidden="true">X</span><span class="sr-only">（展示用）</span></span></li>
-              <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=long-shelf" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
+              <li class="volume volume--readable" style="--leather:#594233;--height:96%"><a class="spine" href="./preview-clockmaker.html?v=shop-checkout" aria-label="時計屋の十三分を開く"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">時計屋の十三分</span><span class="spine-number" aria-hidden="true">I</span></a></li>
               <li class="volume volume--display" style="--leather:#4b3631;--height:93%"><span class="spine" title="日曜の独白（展示用）"><span class="spine-medal" aria-hidden="true">❧</span><span class="spine-title">日曜の独白</span><span class="spine-number" aria-hidden="true">II</span><span class="sr-only">（展示用）</span></span></li>
               <li class="volume volume--display" style="--leather:#49453a;--height:79%"><span class="spine" title="星明かりの卓（展示用）"><span class="spine-medal" aria-hidden="true">✧</span><span class="spine-title">星明かりの卓</span><span class="spine-number" aria-hidden="true">III</span><span class="sr-only">（展示用）</span></span></li>
             </ul>
@@ -144,7 +150,7 @@
           </section>
         </div>
       </section>
-      <figure class="shop-counter" aria-labelledby="counterCaption">
+      <figure class="shop-counter" id="checkout-counter" aria-label="薄明かりのレジカウンター">
         <svg class="counter-art" viewBox="0 0 420 520" fill="none" aria-hidden="true" focusable="false">
           <defs>
             <radialGradient id="counter-halo"><stop stop-color="#d89449" stop-opacity=".65"/><stop offset=".43" stop-color="#b57b44" stop-opacity=".27"/><stop offset="1" stop-color="#6c4830" stop-opacity="0"/></radialGradient>
@@ -204,10 +210,42 @@
             <path class="steam-wisp" d="M230 232c-4-8 7-13 4-21" stroke-width="1.05"/>
           </g>
         </svg>
-        <figcaption id="counterCaption" class="sr-only">薄明かりのレジカウンター。閉じた帳面とペンのそばで、コーヒーに湯気が立っています。</figcaption>
+        <figcaption>
+          <span class="sr-only">薄明かりのレジカウンター。閉じた帳面とペンのそばで、コーヒーに湯気が立っています。</span>
+          <div class="counter-checkout" data-cart-ui hidden>
+            <h2 id="counterTitle" tabindex="-1">レジカウンター</h2>
+            <p id="counterStatus" role="status"></p>
+            <p class="basket-small">見本の合計 <strong id="counterTotal">0円</strong> <span aria-hidden="true">·</span> 実際の請求なし</p>
+            <div class="checkout-counter-actions">
+              <button class="basket-button basket-button--primary" type="button" id="checkoutOpen" disabled>お会計に進む</button>
+              <a class="basket-link" href="#shelves" id="cartReturnToShelf">本棚へ戻る</a>
+            </div>
+          </div>
+        </figcaption>
       </figure>
     </section>
 
+    <dialog class="basket-ledger" id="checkoutLedger" aria-labelledby="ledgerTitle" aria-describedby="ledgerNotice">
+      <p class="basket-kicker" lang="en">THE LAMPLIT BOOKSHOP</p>
+      <h2 id="ledgerTitle" tabindex="-1">お会計</h2>
+      <p class="basket-ledger-notice" id="ledgerNotice">会計のデモです。実際の請求はありません。</p>
+      <div id="ledgerDraft">
+        <ul class="basket-list" id="cartItems" aria-label="かごに入っている本"></ul>
+        <p id="ledgerEmpty" hidden>かごは空です。</p>
+        <p class="basket-tally"><span>合計（見本）</span><span id="ledgerTotal">0円</span></p>
+        <p id="ledgerMessage" role="status"></p>
+        <div class="basket-actions">
+          <button class="basket-button" type="button" id="checkoutCancel">会計をやめる</button>
+          <button class="basket-button basket-button--primary" type="button" id="checkoutConfirm" disabled>模擬会計を完了する</button>
+        </div>
+      </div>
+      <div id="ledgerReceipt" hidden>
+        <p class="basket-ledger-notice">路地裏の古書店へお越しいただき、ありがとうございました。今回の会計明細（見本）です。</p>
+        <ul class="basket-list" id="receiptItems" aria-label="模擬会計の明細"></ul>
+        <p class="basket-tally"><span>合計（見本）</span><span id="receiptTotal">0円</span></p>
+        <div class="basket-actions"><button class="basket-button" type="button" id="checkoutDone">店内に戻る</button></div>
+      </div>
+    </dialog>
     <p class="shop-note">展示はフィクションの見本です。個人の記録は並びません。</p>
   </main>
 </body>

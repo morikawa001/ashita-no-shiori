@@ -7,10 +7,12 @@
  <meta name="description" content="路地裏の古書店で、物語の最初の見開きを無料で試し読み。">
  <title>白猫と雨の郵便受け｜路地裏の古書店・試し読み</title>
  <link rel="stylesheet" href="bookstore.css?v=first-spread">
+  <link rel="stylesheet" href="bookshop-basket.css?v=shop-checkout">
+  <script defer src="bookshop-basket.js?v=shop-checkout"></script>
 </head>
 <body class="shop-room preview-room">
  <header class="shop-mast">
-  <a class="shop-way-out" href="./bookstore.html?v=long-shelf#shelf-bay-2"><span aria-hidden="true">‹</span> 本棚に戻る</a>
+  <a class="shop-way-out" href="./bookstore.html?v=shop-checkout#shelf-bay-2"><span aria-hidden="true">‹</span> 本棚に戻る</a>
   <span class="shop-signature">路地裏の古書店</span>
  </header>
  <main class="preview-main">
@@ -70,9 +72,18 @@
   <div class="preview-actions">
    <details class="preview-continuation">
     <summary>続きを読む</summary>
-    <p>試し読みはここまでです。続きの閲覧・購入機能は、この試作にはありません。</p>
+    <p>試し読みはここまでです。模擬会計は体験できますが、続きの閲覧や実際の購入はできません。</p>
    </details>
   </div>
+   <section class="preview-basket" data-cart-ui hidden aria-label="この本のかごと見本価格">
+    <p>見本価格 <strong id="previewPrice"></strong></p>
+    <p class="basket-small">購入体験のデモです。実際の請求はありません。</p>
+    <div class="basket-actions">
+     <button class="basket-button basket-button--primary" type="button" id="cartAdd" data-product="white-cat" disabled><svg class="basket-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 10h18l-2 10H5L3 10Zm4 0 4-6m2 0 4 6m-8 3v4m6-4v4"/></svg>かごに入れる</button>
+     <a class="basket-button" href="./bookstore.html?v=shop-checkout&amp;shelf=2#checkout-counter">レジへ <span class="basket-count" data-cart-count>0冊</span></a>
+    </div>
+    <p id="cartStatus" role="status"></p>
+   </section>
  </main>
 </body>
 </html>
