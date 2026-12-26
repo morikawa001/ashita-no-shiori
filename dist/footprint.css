@@ -1,0 +1,6 @@
+.footprint-form,.footprint-form label{display:grid;gap:.35rem}
+.footprint-form{gap:.65rem;margin-top:.5rem}
+.footprint-form :is(input,textarea){width:100%;min-width:0;min-height:40px;box-sizing:border-box;font:inherit;padding:.3em .5em;border:1px solid #8a694b;border-radius:4px;background:#f6eacb;color:var(--ink)}
+.footprint-form textarea{resize:vertical}
+.footprint-form button{justify-self:start}
+.footprint-note,.footprint-form [role="status"]{font-size:.85rem}

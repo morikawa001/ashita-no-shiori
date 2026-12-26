@@ -29,7 +29,7 @@ test('original v1 export and authored sample',()=>{
  const original=old.slice(old.indexOf('const csvHeader'),old.indexOf('function readCsvRows'));
  const oldEncode=runInNewContext(original+'\nencodeBookCsv');
  assert.equal(encode(fake),oldEncode(fake));
- const sample=s=>s.slice(s.indexOf('const sampleSeason='),s.indexOf('let activeDb=')).replaceAll('\r','');
+ const sample=s=>s.slice(s.indexOf('const sampleSeason='),s.indexOf('const EPIGRAPH=')).replaceAll('\r','');
  assert.equal(sample(old),sample(readFileSync('dist/book.js','utf8')));
 });
 

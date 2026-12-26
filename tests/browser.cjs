@@ -55,8 +55,52 @@ const base='https://fixture.test/';
    assert.equal(await p.evaluate(()=>EditionStore.load().length),1);
    await click('editionClose');
   }
+  const goToFootprint=async()=>{
+   await click('next');
+   if(width<740)await click('next');
+   await p.waitForSelector('#footprintTitle');
+  };
+  await goToFootprint();
+  const daily=p.locator('.footprint-form').nth(0),episode=p.locator('.footprint-form').nth(1);
+  const values={steps:'0',weightKg:'61.25',breakfast:'おにぎり',lunch:'そば',dinner:'煮物'};
+  const day=daily.locator('input[type=date]');
+  const today=await day.inputValue();
+  for(const [name,value] of Object.entries(values))await daily.locator('[name='+name+']').fill(value);
+  await daily.locator('button').click();
+  await day.fill('2020-01-02');
+  assert.equal(await daily.locator('[name=breakfast]').inputValue(),'');
+  await daily.locator('[name=breakfast]').fill('以前の朝食');
+  await daily.locator('button').click();
+  await day.fill(today);
+  for(const [name,value] of Object.entries(values))assert.equal(await daily.locator('[name='+name+']').inputValue(),value);
+  if(width<740)await click('next');
+  await p.waitForSelector('#footprintEpisodeTitle');
+  await episode.locator('textarea').fill('散歩で鳥を見た');
+  await episode.locator('button').click();
+  assert.equal((await size())[0],width);
   await click('next');
-  if(width<740){await click('next');await click('next')}
+  await p.waitForSelector('#contentsTitle');
+  await click('prev');
+  await p.waitForSelector('#footprintEpisodeTitle');
+  await p.reload();
+  await click('openBook');
+  await click('next');
+  await goToFootprint();
+  assert.equal(await daily.locator('[name=breakfast]').inputValue(),'おにぎり');
+  await daily.locator('[name=breakfast]').fill('卵焼き');
+  await daily.locator('button').click();
+  if(width<740)await click('next');
+  assert.equal(await episode.locator('textarea').inputValue(),'散歩で鳥を見た');
+  await click('next');
+  if(width<740)await click('next');
+  if(process.env.TEST_FOOTPRINT_ONLY){
+   await p.goto(base+'index.html?episode=8');
+   await p.waitForSelector('#story');
+   assert.equal(await p.textContent('#story'),'雨音の結び目');
+   assert.deepEqual(errors,[]);
+   await p.close();
+   continue;
+  }
   const lengths=[474,414,426,516,423,492,432];
   for(let i=6;i>=0;i--){
    await p.locator('#contentsList button').nth(i).click();
