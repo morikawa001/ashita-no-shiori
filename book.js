@@ -239,7 +239,7 @@ let pages=sampleSeason.episodes.map(({date,source,walk,closed,...page})=>page);
 // CSV's legacy chapter and roman fields remain independent of these labels.
 const storyChapterLabel="第一章";
 const episodeLabel=i=>"第"+(i+1)+"話";
-const EPIGRAPH=-3, INTRO=-2, CONTENTS=-1;
+const EPIGRAPH=-4, INTRO=-3, FOOTPRINT=-2, CONTENTS=-1;
 let index=EPIGRAPH, mobileSide=0;
 let activeDb=null;
 // The initial seven authored stories are preserved; the additional AI sample is independent.
@@ -340,20 +340,21 @@ function setRecordView(selected){
  drawMoney();
 }
 function render(){
- const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atContents=index===CONTENTS;
+ const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atFootprint=index===FOOTPRINT, atContents=index===CONTENTS;
  book.classList.toggle("at-epigraph",atEpigraph);
  epigraphLeaves.forEach(leaf=>{leaf.hidden=!atEpigraph;});
- [introLeaves,contentsLeaves,storyLeaves].forEach(pair=>pair.forEach((leaf,i)=>leaf.classList.toggle("phone-away",i!==mobileSide)));
+ [introLeaves,footprintLeaves,contentsLeaves,storyLeaves].forEach(pair=>pair.forEach((leaf,i)=>leaf.classList.toggle("phone-away",i!==mobileSide)));
  storyLeaves.forEach(leaf=>{leaf.hidden=index<0;});
  introLeaves.forEach(leaf=>{leaf.hidden=!atIntro;});
+ footprintLeaves.forEach(leaf=>{leaf.hidden=!atFootprint;});
  contentsLeaves.forEach(leaf=>{leaf.hidden=!atContents;});
  el("toContents").hidden=index<0;
  el("toIntro").hidden=atEpigraph||atIntro;
  el("prev").disabled=atEpigraph;
  el("next").disabled=index===pages.length-1;
- el("next").textContent=atIntro?"目次へ　›":atContents?(pages.length?episodeLabel(0)+"を読む　›":"読める話はありません"):"次の頁　›";
- el("prev").textContent=atIntro?"‹　扉":atContents?"‹　はじめに":index===0?"‹　目次":"‹　前の頁";
- el("count").textContent=atEpigraph?"":atIntro?"はじめに":atContents?"目次":(index+1)+" / "+pages.length;
+ el("next").textContent=atIntro?"今日の足あとへ　›":atFootprint?"目次へ　›":atContents?(pages.length?episodeLabel(0)+"を読む　›":"読める話はありません"):"次の頁　›";
+ el("prev").textContent=atIntro?"‹　扉":atFootprint?"‹　はじめに":atContents?"‹　今日の足あと":index===0?"‹　目次":"‹　前の頁";
+ el("count").textContent=atEpigraph?"":atIntro?"はじめに":atFootprint?"今日の足あと":atContents?"目次":(index+1)+" / "+pages.length;
  if(compactBook.matches){
    const current=phoneOrdinal(index,mobileSide), total=phoneTotal();
    el("prev").disabled=current===0;
@@ -392,10 +393,11 @@ const stage=el("stage"), cover=el("cover"), book=el("book"), nav=el("pageNav"), 
 const storyLeaves=[...book.querySelectorAll("[data-story]")], contentsLeaves=[...book.querySelectorAll("[data-contents]")];
 const introLeaves=[...book.querySelectorAll("[data-intro]")];
 const epigraphLeaves=[...book.querySelectorAll("[data-epigraph]")];
-const currentLeaves=()=>index===EPIGRAPH?epigraphLeaves:index===INTRO?introLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
+const footprintLeaves=[...book.querySelectorAll("[data-footprint]")];
+const currentLeaves=()=>index===EPIGRAPH?epigraphLeaves:index===INTRO?introLeaves:index===FOOTPRINT?footprintLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
 const pageHeading=()=>el(index===EPIGRAPH?"epigraphText":compactBook.matches&&mobileSide===1
- ? (index===INTRO?"goalTitle":index===CONTENTS?"contentsListTitle":"story")
- : (index===INTRO?"introTitle":index===CONTENTS?"contentsTitle":"record"));
+ ? (index===INTRO?"goalTitle":index===FOOTPRINT?"footprintEpisodeTitle":index===CONTENTS?"contentsListTitle":"story")
+ : (index===INTRO?"introTitle":index===FOOTPRINT?"footprintTitle":index===CONTENTS?"contentsTitle":"record"));
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let closed=false, busy=false;
 function showCover(show){
@@ -680,7 +682,7 @@ function makeSizeReference(){
  index=2;
  render();
  const sample=decorativeCopy(book);
- sample.querySelectorAll("[data-contents],[data-intro],[data-epigraph]").forEach(leaf=>leaf.remove());
+ sample.querySelectorAll("[data-contents],[data-intro],[data-footprint],[data-epigraph]").forEach(leaf=>leaf.remove());
  sample.querySelector(".route-panel").remove();
  sample.querySelector(".sample-source").remove();
  sample.querySelector(".record-tools").remove();

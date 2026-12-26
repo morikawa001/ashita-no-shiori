@@ -301,7 +301,7 @@
 /* Narrow screens read one physical leaf at a time. */
 @media(max-width:740px){
  .book{grid-template-columns:minmax(0,1fr)}
- #book>[data-story].phone-away,#book>[data-intro].phone-away,#book>[data-contents].phone-away{display:none!important}
+ #book>[data-story].phone-away,#book>[data-intro].phone-away,#book>[data-footprint].phone-away,#book>[data-contents].phone-away{display:none!important}
  .book .leaf{padding:20px clamp(15px,5.5vw,31px) 17px;font-size:.98rem}
  .book .left,.book .right{border-radius:5px}
  .running,.foot,.route-note,.toc-folio{font-size:.82rem}
