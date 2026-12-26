@@ -79,7 +79,7 @@ const base='https://fixture.test/';
   assert.equal(await p.locator('[data-intro] #aiStoryTitle').count(),0);
   assert.ok(await p.locator('[data-footprint] a[href="story-demo.html"]').isVisible());
   await episode.locator('textarea').fill('散歩で鳥を見た');
-  await episode.locator('button').click();
+  await episode.locator('button[type=submit]').click();
   assert.equal((await size())[0],width);
   await click('next');
   await p.waitForSelector('#contentsTitle');
