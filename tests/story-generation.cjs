@@ -1,0 +1,4 @@
+const test=require('node:test'),a=require('node:assert/strict'),{validate,promptFor,mockDraft,checkDraft}=require('../server/story-server.cjs');const sample={event:'rest',moods:{mystery:50,romCom:50,lyrical:50,historical:50},mode:'mock'};
+test('only fictional preset and numeric moods are accepted',()=>{a.deepEqual(validate(sample),sample);for(const x of [{...sample,note:'private'},{...sample,event:'private'},{...sample,moods:{...sample.moods,lyrical:101}}])a.throws(()=>validate(x));});
+test('story prompt preserves clues and rest',()=>{const p=promptFor(sample);a.match(p,/四つの結び目/);a.match(p,/家でお茶/);a.match(p,/休息/);});
+test('mock draft and length',()=>{const d=mockDraft(sample);a.ok(d.paragraphs.length>=2);a.throws(()=>checkDraft({title:'x',paragraphs:['x','y'],continuity:'z'}));});
