@@ -248,6 +248,9 @@ const episodeEight=EpisodeEight.make(episodeEightDraft??EpisodeEight.sample,Bool
 sampleSeason.episodes.push(episodeEight);
 records.push([episodeEight.date,66.0]); // explicitly fictional demo measurement only
 pages.push(episodeEight);
+try{
+ pages.push(...StorySeries.read().map(entry=>({...entry,text:entry.paragraphs,localStory:true})));
+}catch(error){console.warn("追加した話を読み込めませんでした。");}
 const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
 const local=iso=>iso.slice(0,4)+"年"+Number(iso.slice(5,7))+"月"+Number(iso.slice(8))+"日";
@@ -328,7 +331,7 @@ function drawRoute(page){
  el("routeNote").textContent=mapStatus+" ｜ "+distance.note;
 }
 function drawMoney(){
- if(index>=0&&!el("moneyPanel").hidden)
+ if(index>=0&&!pages[index]?.localStory&&!el("moneyPanel").hidden)
   pocket.show(records[index+6][0],activeDb,records,readGoalsSafe());
 }
 function setRecordView(selected){
@@ -349,6 +352,7 @@ function render(){
  footprintLeaves.forEach(leaf=>{leaf.hidden=!atFootprint;});
  contentsLeaves.forEach(leaf=>{leaf.hidden=!atContents;});
  el("toContents").hidden=index<0;
+ el("toFootprint").hidden=index<CONTENTS;
  el("toIntro").hidden=atEpigraph||atIntro;
  el("prev").disabled=atEpigraph;
  el("next").disabled=index===pages.length-1;
@@ -365,10 +369,22 @@ function render(){
  }
  illustrations.show(index<0?null:pages[index]);
  if(index<0)return;
- const page=pages[index], data=records.slice(index,index+7), [date,weight]=data[6];
+ const page=pages[index];
+ const isLocalStory=page.localStory===true;
+ storyLeaves[0].classList.toggle("local-story-leaf",isLocalStory);
+ el("localStoryRecord").hidden=!isLocalStory;
+ if(isLocalStory){
+  el("localStoryDate").dateTime=page.date;
+  el("localStoryDate").textContent=local(page.date);
+  el("localStoryContinuity").textContent=page.continuity;
+ }else{
+ const dateRecord=records[index+6];
+ const [date,weight]=dateRecord;
  el("date").dateTime=date;el("date").textContent=local(date);
  el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=Math.min(100,page.steps/100)+"%";
- el("weight").textContent=weight.toFixed(1);el("eyebrow").textContent=storyChapterLabel+"　"+episodeLabel(index);el("story").textContent=page.title;
+ el("weight").textContent=weight.toFixed(1);
+ }
+ el("eyebrow").textContent=storyChapterLabel+"　"+episodeLabel(index);el("story").textContent=page.title;
  const prose=document.createDocumentFragment();
  for(const line of page.text){
    const p=document.createElement("p");p.textContent=line;prose.append(p);
@@ -377,8 +393,10 @@ function render(){
  const sampleSource=!activeDb?sampleSeason.episodes[index]?.source:"";
  el("sampleSource").hidden=!sampleSource;
  el("sampleSourceText").textContent=sampleSource||"";
- el("storyOrigin").textContent=activeDb?"短編小説・フィクション":(page.aiDemo?page.aiDemoLabel:"連載見本・フィクション");
+ el("storyOrigin").textContent=isLocalStory?"このブラウザーに追加した話":activeDb?"短編小説・フィクション":(page.aiDemo?page.aiDemoLabel:"連載見本・フィクション");
  el("folioL").textContent=String(2+index*2).padStart(2,"0");el("folioR").textContent=String(3+index*2).padStart(2,"0");
+ if(isLocalStory)return;
+ const data=records.slice(index,index+7), [date,weight]=data[6];
  const personal=page.personalEntry===true;
  const series=personal&&Array.isArray(page.weightSeries)?page.weightSeries.filter(r=>Array.isArray(r)&&typeof r[0]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(r[1])&&r[1]>0).slice(-7):[];
  const plotData=personal?(series.length?series:[[date,weight]]):data;
@@ -397,7 +415,7 @@ const footprintLeaves=[...book.querySelectorAll("[data-footprint]")];
 const currentLeaves=()=>index===EPIGRAPH?epigraphLeaves:index===INTRO?introLeaves:index===FOOTPRINT?footprintLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
 const pageHeading=()=>el(index===EPIGRAPH?"epigraphText":compactBook.matches&&mobileSide===1
  ? (index===INTRO?"goalTitle":index===FOOTPRINT?"footprintEpisodeTitle":index===CONTENTS?"contentsListTitle":"story")
- : (index===INTRO?"introTitle":index===FOOTPRINT?"footprintTitle":index===CONTENTS?"contentsTitle":"record"));
+ : (index===INTRO?"introTitle":index===FOOTPRINT?"footprintTitle":index===CONTENTS?"contentsTitle":(pages[index]?.localStory?"localStoryHeading":"record")));
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let closed=false, busy=false;
 function showCover(show){
@@ -570,7 +588,7 @@ function flipTo(target,{phoneSide=1}={}){
  step();
 }
 function buildContents(){
- el("tocSubtitle").textContent=storyChapterLabel+"　"+(activeDb?"足あとと、小さな物語":sampleSeason.title+"（全"+sampleSeason.episodes.length+"話）");
+ el("tocSubtitle").textContent=storyChapterLabel+"　"+(activeDb?"足あとと、小さな物語":sampleSeason.title+"（全"+pages.length+"話）");
  el("tocOrigin").textContent=activeDb?"短編小説・フィクション":"書き下ろし・架空の連載見本";
  el("tocNote").textContent=pages.length?(activeDb?"読みたい話を選ぶと、その頁へ移ります。":"初めて読むときは、"+episodeLabel(0)+"から順に。"):"このファイルには、まだ日記がありません。";
  el("contentsList").replaceChildren(...pages.map((page,i)=>{
@@ -578,7 +596,7 @@ function buildContents(){
    button.type="button";
    const entry=document.createElement("span"), episode=document.createElement("small"), title=document.createElement("strong");
    entry.className="toc-entry";
-   episode.textContent=episodeLabel(i);
+   episode.textContent=episodeLabel(i)+(page.localStory?"　"+local(page.date):"");
    title.textContent=page.title;
    entry.append(episode,title);
    const folio=document.createElement("span");
@@ -591,6 +609,7 @@ function buildContents(){
  }));
 }
 el("toIntro").addEventListener("click",()=>flipTo(INTRO,{phoneSide:0}));
+el("toFootprint").addEventListener("click",()=>{location.href="index.html?page=footprint&v=return2";});
 el("toContents").addEventListener("click",()=>flipTo(CONTENTS));
 function bindCoverKnock(){
  const isControl=target=>target.closest("button,a,input,select,textarea");
@@ -707,7 +726,7 @@ const pocket=createPocketMoney({el,locked:()=>locked(),markDirty(){dbDirty=true;
 const reference=makeSizeReference();
 // Keep the original third episode as the binding reference. Only the demo uses the longer text.
 if(typeof expandedStory!=="undefined"){
- pages=pages.map((page,i)=>({...page,text:expandedStory[sampleSeason.episodes[i].date]??page.text}));
+ pages=pages.map((page,i)=>({...page,text:expandedStory[sampleSeason.episodes[i]?.date]??page.text}));
 }
 const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
 function syncCoverHeight(){
@@ -857,7 +876,7 @@ function bindDb(){
    });
  });
  const modal=el("saveLocation");
- const draft=()=>activeDb??{format:dbFormat,version:1,settings:readGoalsSafe(),records,pages};
+ const draft=()=>activeDb??{format:dbFormat,version:1,settings:readGoalsSafe(),records,pages:pages.filter(page=>!page.localStory)};
  const csvName=()=>dbName?dbName.replace(/\.(csv|json)$/i,"")+".csv":"ashita-no-shiori.csv";
  el("dbSaveAs").addEventListener("click",()=>{
    if(dbBusy||busy)return;
@@ -896,7 +915,7 @@ bindBookDesign();
 window.BookshopEditions?.bindEditor(()=>{
  if(busy||dbBusy)return null;
  const design=normalizeBookDesign(readGoalsSafe().bookDesign);
- const editions=pages;
+ const editions=pages.filter(page=>!page.localStory);
  return {title:design.title,author:design.author,cover:design.cover,spine:design.spine,count:editions.length,demo:!activeDb,
   readEpisode:i=>Number.isInteger(i)&&i>=0&&i<editions.length?editions[i].text.slice(0,2):[]};
 });
@@ -907,6 +926,8 @@ showCover(true);
 const openingPage=new URLSearchParams(location.search);
 if(openingPage.get("episode")==="8"){
  index=7;mobileSide=1;render();showCover(false);
+}else if(/^(?:9|[1-9]\d+)$/.test(openingPage.get("episode")??"")&&pages[Number(openingPage.get("episode"))-1]?.localStory){
+ index=Number(openingPage.get("episode"))-1;mobileSide=1;render();showCover(false);
 }else if(openingPage.get("page")==="footprint"){
  index=FOOTPRINT;mobileSide=1;render();showCover(false);
  pageHeading().focus({preventScroll:true});

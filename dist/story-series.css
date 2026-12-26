@@ -1,0 +1,3 @@
+.local-story-leaf > :not(.local-story-record){display:none!important}
+.local-story-record h1{margin-bottom:.5rem}
+.local-story-record details{margin-top:1rem}
