@@ -9,7 +9,7 @@
 <script defer src="illustration.js"></script>
 <script defer src="expanded-story.js"></script>
 <script defer src="pocket-money.js"></script>
-<script defer src="book.js?v=pocket"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script><link rel="stylesheet" href="participation.css"><script defer src="participation.js"></script></head>
+<script defer src="book.js?v=pocket"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script></head>
 <body><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -148,6 +148,12 @@
       <button type="button" data-participation="wish" aria-pressed="false" aria-describedby="participationNote">「誰かの物語に参加する」を希望する</button>
       <button type="button" data-participation="allow" aria-pressed="false" aria-describedby="participationNote">「誰かが物語に参加する」を許可する</button>
     </div>
+    <form id="participationNameForm">
+      <label for="participationName">物語に参加するときのペンネーム（任意）</label>
+      <input id="participationName" type="text" aria-describedby="participationNameNote">
+      <p id="participationNameNote">空欄で保存すると削除できます。</p>
+      <button type="submit" class="goal-save">ペンネームを保存</button>
+    </form>
     <p id="participationStatus" role="status"></p>
   </section>
   <div class="foot"><div class="edition-intro-actions"><button type="button" id="bookDesignOpen" class="book-design-launch" aria-haspopup="dialog">表紙と物語の設定</button><button type="button" id="editionOpen" class="book-design-launch" aria-haspopup="dialog" hidden>出版する（デモ）</button></div><span>i</span></div>

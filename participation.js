@@ -18,3 +18,25 @@ for(const button of document.querySelectorAll("[data-participation]")){
   }
  });
 }
+
+const penNameForm=document.getElementById("participationNameForm");
+const penNameInput=document.getElementById("participationName");
+const penNameStatus=document.getElementById("participationStatus");
+const penNameKey="ashita-no-shiori.participation.v1.penName";
+try {
+ penNameInput.value=localStorage.getItem(penNameKey)??"";
+} catch {
+ penNameStatus.textContent="保存したペンネームを読み込めませんでした。";
+}
+penNameForm.addEventListener("submit",event=>{
+ event.preventDefault();
+ const name=penNameInput.value.trim();
+ try {
+  if(name)localStorage.setItem(penNameKey,name);
+  else localStorage.removeItem(penNameKey);
+  penNameInput.value=name;
+  penNameStatus.textContent=name?"ペンネームを保存しました。":"ペンネームを削除しました。";
+ } catch {
+  penNameStatus.textContent="ペンネームを保存できませんでした。";
+ }
+});
