@@ -2,3 +2,6 @@
 [data-participation]::after{content:" · OFF"}
 [data-participation][aria-pressed="true"]{background:#344537;color:#fff3d6}
 [data-participation][aria-pressed="true"]::after{content:" · ON"}
+#participationNameForm{display:grid;gap:.35rem;margin-top:.65rem}
+#participationNameForm .goal-save{justify-self:start}
+#participationName{min-width:0;width:100%;box-sizing:border-box;padding:.45em .55em;border:1px solid #8d7655;border-radius:.25em;background:#fff7e3;color:inherit;font:inherit}
