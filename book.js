@@ -242,6 +242,12 @@ const episodeLabel=i=>"第"+(i+1)+"話";
 const EPIGRAPH=-3, INTRO=-2, CONTENTS=-1;
 let index=EPIGRAPH, mobileSide=0;
 let activeDb=null;
+// The initial seven authored stories are preserved; the additional AI sample is independent.
+const episodeEightDraft=EpisodeEight.readDraft();
+const episodeEight=EpisodeEight.make(episodeEightDraft??EpisodeEight.sample,Boolean(episodeEightDraft));
+sampleSeason.episodes.push(episodeEight);
+records.push([episodeEight.date,66.0]); // explicitly fictional demo measurement only
+pages.push(episodeEight);
 const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
 const local=iso=>iso.slice(0,4)+"年"+Number(iso.slice(5,7))+"月"+Number(iso.slice(8))+"日";
@@ -370,7 +376,7 @@ function render(){
  const sampleSource=!activeDb?sampleSeason.episodes[index]?.source:"";
  el("sampleSource").hidden=!sampleSource;
  el("sampleSourceText").textContent=sampleSource||"";
- el("storyOrigin").textContent=activeDb?"短編小説・フィクション":"連載見本・フィクション";
+ el("storyOrigin").textContent=activeDb?"短編小説・フィクション":(page.aiDemo?page.aiDemoLabel:"連載見本・フィクション");
  el("folioL").textContent=String(2+index*2).padStart(2,"0");el("folioR").textContent=String(3+index*2).padStart(2,"0");
  const personal=page.personalEntry===true;
  const series=personal&&Array.isArray(page.weightSeries)?page.weightSeries.filter(r=>Array.isArray(r)&&typeof r[0]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(r[1])&&r[1]>0).slice(-7):[];
@@ -896,6 +902,7 @@ applyBookDesign(readGoalsSafe().bookDesign);
 for(const button of book.querySelectorAll(".record-tools button"))button.addEventListener("click",()=>setRecordView(button));
 render();
 showCover(true);
+if(new URLSearchParams(location.search).get("episode")==="8"){index=7;mobileSide=1;render();showCover(false);}
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
 [reference,refLeft,refRight].forEach(node=>sizeWatch.observe(node));
