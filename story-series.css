@@ -1,3 +1,10 @@
 .local-story-leaf > :not(.local-story-record){display:none!important}
 .local-story-record h1{margin-bottom:.5rem}
 .local-story-record details{margin-top:1rem}
+.local-story-footprint{
+ display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:.55rem 1rem;
+ margin:1rem 0;padding-block:1rem;border-block:1px solid var(--rule);
+}
+.local-story-footprint dt{font-weight:600}
+.local-story-footprint dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#localStoryFootprintStatus{font-size:.85rem}

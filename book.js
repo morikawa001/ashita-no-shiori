@@ -342,6 +342,35 @@ function setRecordView(selected){
  }
  drawMoney();
 }
+function renderLocalFootprint(date){
+ const text=el("localStoryFootprintStatus");
+ text.hidden=true;
+ text.textContent="";
+ function read(section){
+  try {return FootprintStore.read(date,section)}
+  catch {
+   text.textContent="保存した足あとの一部を読み込めませんでした。";
+   text.hidden=false;
+   return {};
+  }
+ }
+ const daily=date?read("daily"):{};
+ const episode=date?read("episode").episode:undefined;
+ const values={...daily,episode};
+ for(const field of el("localStoryRecord").querySelectorAll("[data-footprint-field]")){
+  const name=field.dataset.footprintField;
+  const value=values[name];
+  let label=date?"未記録":"";
+  if(name==="steps"){
+   if(Number.isSafeInteger(value)&&value>=0)label=value.toLocaleString("ja-JP")+"歩";
+  }else if(name==="weightKg"){
+   if(Number.isFinite(value)&&value>0)label=value.toLocaleString("ja-JP",{maximumSignificantDigits:15})+" kg";
+  }else if(typeof value==="string"&&value.trim()){
+   label=value;
+  }
+  field.textContent=label;
+ }
+}
 function render(){
  const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atFootprint=index===FOOTPRINT, atContents=index===CONTENTS;
  book.classList.toggle("at-epigraph",atEpigraph);
@@ -367,12 +396,14 @@ function render(){
    el("next").textContent="次の頁　›";
    if(!atEpigraph)el("count").textContent += mobileSide===0?"・左頁":"・右頁";
  }
- illustrations.show(index<0?null:pages[index]);
- if(index<0)return;
- const page=pages[index];
- const isLocalStory=page.localStory===true;
+ const page=index<0?null:pages[index];
+ illustrations.show(page);
+ const isLocalStory=page?.localStory===true;
+ renderLocalFootprint(isLocalStory?page.date:null);
+ if(!page)return;
  storyLeaves[0].classList.toggle("local-story-leaf",isLocalStory);
  el("localStoryRecord").hidden=!isLocalStory;
+ storyLeaves[0].setAttribute("aria-labelledby",isLocalStory?"localStoryHeading":"record");
  if(isLocalStory){
   el("localStoryDate").dateTime=page.date;
   el("localStoryDate").textContent=local(page.date);
