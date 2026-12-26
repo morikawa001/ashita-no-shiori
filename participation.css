@@ -1,0 +1,4 @@
+[data-participation]{white-space:normal}
+[data-participation]::after{content:" · OFF"}
+[data-participation][aria-pressed="true"]{background:#344537;color:#fff3d6}
+[data-participation][aria-pressed="true"]::after{content:" · ON"}
