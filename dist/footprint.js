@@ -1,7 +1,6 @@
 "use strict";
 {
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
- const prefix="ashita-no-shiori.footprint.v1.";
  const draftKey="ashita-no-shiori.footprint.return.v1";
  const generationLink=document.getElementById("generateFromFootprint");
  const snapshots=[];
@@ -17,13 +16,12 @@
   const fields=[...form.querySelectorAll("[name]")];
   const status=form.querySelector("[role=status]");
   const section=fields[0].name==="episode"?"episode":"daily";
-  const key=()=>prefix+date.value+"."+section;
   function load(){
    fields.forEach(field=>{field.value=""});
    status.textContent="";
    if(!date.value)return;
    try {
-    const record=JSON.parse(localStorage.getItem(key())??"{}");
+    const record=FootprintStore.read(date.value,section);
     for(const field of fields) field.value=record[field.name]??"";
    } catch {
     status.textContent="記録を読み込めませんでした。";
@@ -38,8 +36,7 @@
     field.name,field.type==="number"?field.valueAsNumber:field.value.trim()
    ]));
    try {
-    if(Object.keys(record).length) localStorage.setItem(key(),JSON.stringify(record));
-    else localStorage.removeItem(key());
+    FootprintStore.write(date.value,section,record);
     status.textContent="このブラウザーに反映しました。";
    } catch {
     status.textContent="記録を保存できませんでした。";
