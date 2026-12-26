@@ -36,6 +36,15 @@ const {mockDraft}=require("../server/story-server.cjs");
    const field=name=>page.locator('#localStoryRecord [data-footprint-field="'+name+'"]');
    const submit=form=>form.locator('button[type=submit]').click();
    if(width<740)await click("prev");
+   await dailyDate.fill("2027-01-03");
+   await daily.locator('[name=weightKg]').fill("63.5");
+   await submit(daily);
+   await dailyDate.fill("2027-01-20");
+   await daily.locator('[name=weightKg]').fill("72.5");
+   await submit(daily);
+   await page.evaluate(day=>localStorage.setItem("ashita-no-shiori.goals.v1",JSON.stringify({
+    pocketYen:{[day]:2177},budgets:{"2027-01":5000}
+   })),dayOne);
    await dailyDate.fill(dayOne);
    await daily.locator('[name=steps]').fill("0");
    await daily.locator('[name=weightKg]').fill("61.25");
@@ -79,10 +88,36 @@ const {mockDraft}=require("../server/story-server.cjs");
     assert.match(await page.locator("#eyebrow").textContent(),new RegExp("第"+n+"話"));
     assert.ok(await page.locator("#localStoryContinuity").textContent());
     if(width<740)await click("prev");
-    assert.equal(await page.locator("#localStoryHeading").isVisible(),true);
-    assert.equal(await page.locator("#localStoryDate").getAttribute("datetime"),day);
-    assert.equal(await field("steps").textContent(),n===9?"0歩":"4,123歩");
-    assert.equal(await field("weightKg").textContent(),n===9?"61.25 kg":"未記録");
+    assert.equal(await page.locator("#record").isVisible(),true);
+    assert.equal(await page.locator("#date").getAttribute("datetime"),day);
+    assert.equal(await page.locator("#steps").textContent(),n===9?"0":"4,123");
+    assert.equal(await page.locator("#stepsUnit").isVisible(),true);
+    assert.equal(await page.locator("#weight").textContent(),n===9?"61.25":"未記録");
+    assert.equal(await page.locator("#weightUnit").isVisible(),n===9);
+    await click("showMap");
+    assert.equal(await page.locator("#routeMap").isVisible(),true);
+    assert.match(await page.locator("#routeNote").textContent(),/三島風の架空地図.*移動経路と距離は未記録/);
+    assert.equal(await page.locator("#routePlot").locator("*").count(),0);
+    await click("showWeight");
+    assert.equal(await page.locator("#chart").isVisible(),true);
+    assert.deepEqual(await page.locator("#readings li").allTextContents(),[
+     "1/3： 63.5 kg",n===9?"1/5： 61.25 kg":"1/5： 62.1 kg"
+    ]);
+    await click("showMoney");
+    const bars=page.locator("#moneyBars li");
+    const amount=page.locator("#moneyAmount");
+    const saveMoney=()=>page.locator("#moneyForm button").click();
+    assert.equal(await amount.inputValue(),n===9?"2177":"");
+    assert.equal(await bars.last().getAttribute("aria-label"),n===9?"1/5 2,177円":"1/12 未記録");
+    await amount.fill(n===9?"0":"1349");
+    await saveMoney();
+    assert.equal(await bars.last().getAttribute("aria-label"),n===9?"1/5 0円":"1/12 1,349円");
+    assert.match(await page.locator("#moneyTotal").textContent(),n===9?/記録額 0円.*予算残額 5,000円/:/記録額 1,349円/);
+    if(n===10){
+     await amount.fill("");
+     await saveMoney();
+     assert.equal(await bars.last().getAttribute("aria-label"),"1/12 未記録");
+    }
     assert.equal(await field("breakfast").textContent(),n===9?"架空の朝食":"未記録");
     assert.equal(await field("lunch").textContent(),n===9?"未記録":"別の日の昼食");
     assert.equal(await field("dinner").textContent(),n===9?"架空の夕食":"未記録");
@@ -102,8 +137,14 @@ const {mockDraft}=require("../server/story-server.cjs");
      if(width<740)await click("prev");
      await field("episode").waitFor();
      assert.equal(await field("episode").textContent(),"修正した架空の個人メモ");
-     assert.equal(await field("weightKg").textContent(),"62.1 kg");
-     assert.equal(await field("steps").textContent(),"0歩");
+     assert.equal(await page.locator("#weight").textContent(),"62.1");
+     assert.equal(await page.locator("#steps").textContent(),"0");
+     await click("showMoney");
+     assert.equal(await amount.inputValue(),"0");
+     await amount.fill("");
+     await saveMoney();
+     assert.equal(await bars.last().getAttribute("aria-label"),"1/5 未記録");
+     assert.equal(await amount.inputValue(),"");
     }
     await page.reload();
     await page.locator("#story").waitFor();
@@ -140,6 +181,7 @@ const {mockDraft}=require("../server/story-server.cjs");
    const csv=require("node:fs").readFileSync(await (await download).path(),"utf8");
    assert.doesNotMatch(csv,/個人メモ|架空の朝食|別の日の昼食|2027-01-05|2027-01-12/);
    assert.equal(await page.evaluate(data=>BookCsv.decodeBookCsv(data).pages.length,csv),8);
+   assert.ok(await page.evaluate(data=>!Object.hasOwn(BookCsv.decodeBookCsv(data).settings,"pocketYen"),csv));
    await page.goto(base+"index.html?episode=9");
    await click("toIntro");
    await click("editionOpen");
@@ -147,8 +189,40 @@ const {mockDraft}=require("../server/story-server.cjs");
    assert.doesNotMatch(await page.locator("#editionEpisode").textContent(),/第9話|第10話|個人メモ/);
    await page.goto(base+"bookstore.html");
    assert.doesNotMatch(await page.locator("body").textContent(),/個人メモ|架空の朝食|別の日の昼食/);
+   await page.goto(base+"index.html?episode=9");
+   await page.evaluate(()=>{
+    for(const day of ["2027-01-03","2027-01-05"]){
+     const record=FootprintStore.read(day,"daily");
+     delete record.weightKg;
+     FootprintStore.write(day,"daily",record);
+    }
+   });
+   await page.goto(base+"index.html?episode=9");
+   if(width<740)await click("prev");
+   await click("showWeight");
+   assert.equal(await page.locator("#weight").textContent(),"未記録");
+   assert.equal(await page.locator("#weightEmpty").isVisible(),true);
+   assert.equal(await page.locator("#chart").isVisible(),false);
+   await click("toIntro");
+   const fixture={format:"ashita-no-shiori",version:1,settings:{budgets:{"2000-01":"1000"}},
+    records:Array.from({length:7},(_,i)=>["2000-01-0"+(i+1),60]),
+    pages:[{steps:1,chapter:"一",roman:"I",title:"架空のCSV",text:["架空の本文"]}]};
+   const fixtureCsv=await page.evaluate(data=>BookCsv.encodeBookCsv(data),fixture);
+   await page.locator("#dbInput").setInputFiles({name:"fixture.csv",mimeType:"text/csv",buffer:Buffer.from(fixtureCsv)});
+   await page.waitForFunction(()=>document.querySelector("#dbName").textContent.includes("fixture.csv"));
+   await click("showMoney");
+   await page.locator("#moneyAmount").fill("450");
+   await page.locator("#moneyForm button").click();
+   assert.match(await page.locator("#moneyTotal").textContent(),/予算残額 550円/);
+   await click("toIntro");
+   await click("dbSaveAs");
+   const csvDownload=page.waitForEvent("download");
+   await click("downloadBookCopy");
+   const editedCsv=require("node:fs").readFileSync(await (await csvDownload).path(),"utf8");
+   assert.equal(await page.evaluate(data=>BookCsv.decodeBookCsv(data).settings.pocketYen["2000-01-07"],editedCsv),450);
+   assert.doesNotMatch(editedCsv,/2027-01-05|2027-01-12|架空の個人メモ/);
    assert.deepEqual(errors,[]);
-   console.log(width,"mock 9/10, 503 fallback, reload, contents and duplicate check OK");
+   console.log(width,"dated footprint, private weight history and expenses, map and mock story flow OK");
    await page.close();
   }
  }finally{await browser.close()}

@@ -7,10 +7,39 @@ function createPocketMoney({el,locked,markDirty}){
  const amount=el("moneyAmount"),status=el("moneyStatus");
  let current=null;
  function show(date,db,records,settings){
-  current={date,db,records,settings};
   const entries=db?settings.pocketYen:Object.fromEntries(records.map(([d],i)=>[d,demo[i]]));
   const editable=entries===undefined||!!entries&&typeof entries==="object"&&!Array.isArray(entries);
-  const value=d=>editable&&valid(entries?.[d])?entries[d]:null;
+  const save=db&&editable?n=>{
+   const next={...db.settings.pocketYen};
+   if(n===null)delete next[date];
+   else next[date]=n;
+   db.settings.pocketYen=next;
+   markDirty();
+  }:null;
+  const hint=!db?"架空の見本です。日記ファイルを開くと支出を入力できます。":
+   !editable?"支出データの形式を確認してください。":"「—」は未記録です。空欄で反映するとこの日の金額を消せます。";
+  render({date,settings,read:d=>editable?entries?.[d]:null,save,hint,
+   refresh:()=>show(date,db,records,db.settings),saved:"反映しました。「はじめに」でCSVを保存してください。"});
+ }
+ function showLocal(date,settings){
+  const existing=settings.pocketYen;
+  function read(d){
+   try {
+    const record=FootprintStore.read(d,"money");
+    return Object.hasOwn(record,"spendingYen")?record.spendingYen:existing?.[d];
+   } catch {return null}
+  }
+  function save(n){
+   FootprintStore.write(date,"money",n===null&&!valid(existing?.[date])?{}:{spendingYen:n});
+  }
+  render({date,settings,read,save,
+   hint:"このブラウザーに保存します。「—」は未記録です。空欄で反映するとこの日の金額を消せます。",
+   refresh:()=>showLocal(date,settings),saved:"このブラウザーに反映しました。"});
+ }
+ function render(context){
+  current=context;
+  const {date,settings,read,save,hint}=context;
+  const value=d=>{const n=read(d);return valid(n)?n:null};
   const end=Date.parse(date);
   const day=offset=>new Date(end+offset*86400000).toISOString().slice(0,10);
   const week=Array.from({length:7},(_,i)=>day(i-6));
@@ -36,25 +65,25 @@ function createPocketMoney({el,locked,markDirty}){
   const hasBudget=budget!==""&&budget!=null&&Number.isSafeInteger(Number(budget))&&Number(budget)>=0;
   el("moneyTotal").textContent=count?"月初からの記録額 "+yen(sum)+"（"+count+"日分）"+
    (hasBudget?(left<0?"　予算超過 "+yen(-left):"　予算残額 "+yen(left)):""):"この月の支出はまだ記録されていません。";
-  el("moneyForm").hidden=!db||!editable;
-  el("moneyHint").textContent=!db?"架空の見本です。日記ファイルを開くと支出を入力できます。":
-   !editable?"支出データの形式を確認してください。":"「—」は未記録です。空欄で反映するとこの日の金額を消せます。";
+  el("moneyForm").hidden=!save;
+  el("moneyHint").textContent=hint;
   el("moneyLabel").textContent=format(date)+"の支出（円）";
-  amount.value=db?value(date)??"":"";
+  amount.value=save?value(date)??"":"";
   status.textContent="";
  }
  el("moneyForm").addEventListener("submit",event=>{
   event.preventDefault();
-  if(!current?.db||locked()||el("moneyForm").hidden)return;
-  const {date,db,records}=current;
-  const next={...db.settings.pocketYen};
-  if(amount.value==="")delete next[date];
-  else if(valid(Number(amount.value)))next[date]=Number(amount.value);
-  else return;
-  db.settings.pocketYen=next;
-  markDirty();
-  show(date,db,records,db.settings);
-  status.textContent="反映しました。「はじめに」でCSVを保存してください。";
+  if(!current?.save||locked()||el("moneyForm").hidden)return;
+  const {save,refresh,saved}=current;
+  const n=amount.value===""?null:Number(amount.value);
+  if(n!==null&&!valid(n))return;
+  try {
+   save(n);
+   refresh();
+   status.textContent=saved;
+  } catch {
+   status.textContent="支出を保存できませんでした。";
+  }
  });
- return {show,reset(){current=null;amount.value="";el("moneyBars").replaceChildren();el("moneyTotal").textContent=status.textContent=""}};
+ return {show,showLocal,reset(){current=null;amount.value="";el("moneyBars").replaceChildren();el("moneyTotal").textContent=status.textContent=""}};
 }
