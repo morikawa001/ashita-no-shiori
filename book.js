@@ -904,7 +904,13 @@ applyBookDesign(readGoalsSafe().bookDesign);
 for(const button of book.querySelectorAll(".record-tools button"))button.addEventListener("click",()=>setRecordView(button));
 render();
 showCover(true);
-if(new URLSearchParams(location.search).get("episode")==="8"){index=7;mobileSide=1;render();showCover(false);}
+const openingPage=new URLSearchParams(location.search);
+if(openingPage.get("episode")==="8"){
+ index=7;mobileSide=1;render();showCover(false);
+}else if(openingPage.get("page")==="footprint"){
+ index=FOOTPRINT;mobileSide=1;render();showCover(false);
+ pageHeading().focus({preventScroll:true});
+}
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
 [reference,refLeft,refRight].forEach(node=>sizeWatch.observe(node));
