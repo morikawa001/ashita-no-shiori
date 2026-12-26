@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="illustration.css?v=plate2">
 <script defer src="illustration.js"></script>
 <script defer src="expanded-story.js"></script>
-<script defer src="pocket-money.js"></script>
-<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js"></script><script defer src="book.js?v=series-footprint1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=series-footprint1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=footprint1"></head>
+<script defer src="pocket-money.js?v=local-ledger1"></script>
+<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js?v=local-ledger1"></script><script defer src="book.js?v=local-ledger1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=series-footprint1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=local-ledger1"></head>
 <body><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -41,21 +41,6 @@
   <h1 id="epigraphText" tabindex="-1"><span>何気ない一日が、物語になる。</span><span>主人公は、あなた・・・</span></h1>
 </section>
 <section class="leaf left" data-story aria-labelledby="record"><div class="running"><span>一日の記録</span><time id="date" datetime="2026-12-16">2026年12月16日</time></div>
-<div id="localStoryRecord" class="local-story-record" hidden>
-  <h1 id="localStoryHeading" tabindex="-1">今日の足あと</h1>
-  <p><time id="localStoryDate"></time></p>
-  <dl class="local-story-footprint">
-    <dt>歩数</dt><dd data-footprint-field="steps"></dd>
-    <dt>体重</dt><dd data-footprint-field="weightKg"></dd>
-    <dt>朝に食べたもの</dt><dd data-footprint-field="breakfast"></dd>
-    <dt>昼に食べたもの</dt><dd data-footprint-field="lunch"></dd>
-    <dt>夕に食べたもの</dt><dd data-footprint-field="dinner"></dd>
-    <dt>心に残ったこと</dt><dd data-footprint-field="episode"></dd>
-  </dl>
-  <p id="localStoryFootprintStatus" role="status" hidden></p>
-  <details><summary>次回への伏線</summary><p id="localStoryContinuity"></p></details>
-
-</div>
 <div class="record-heading"><h1 id="record" tabindex="-1">今日の足あと</h1>
 <button id="cameraOpen" class="twin-camera" type="button" aria-label="写真から挿絵を作る" aria-haspopup="dialog" title="写真から挿絵を作る">
 <svg width="36" height="44" viewBox="0 0 48 58" aria-hidden="true" fill="#37352b" stroke="#493627" stroke-width="1.4">
@@ -70,7 +55,7 @@
  <g fill="#dbbd80"><circle cx="12" cy="21" r="2.5"/><circle cx="36" cy="21" r="2.5"/><circle cx="12" cy="45" r="2.5"/></g>
 </svg></button></div>
 <p class="deck">何気ない一日も、書き留めれば物語のはじまり。</p>
-<div class="ledger"><section><h2>歩数</h2><p><strong id="steps">6,940</strong><small> 歩</small></p><div class="bar" aria-hidden="true"><span id="bar"></span></div></section><section><h2 id="weightLabel">朝の体重</h2><p><strong id="weight">65.6</strong><small> kg</small></p><span class="unitnote" id="weightTiming">朝食前の測定</span></section></div>
+<div class="ledger"><section><h2>歩数</h2><p><strong id="steps">6,940</strong><small id="stepsUnit"> 歩</small></p><div class="bar" aria-hidden="true"><span id="bar"></span></div></section><section><h2 id="weightLabel">朝の体重</h2><p><strong id="weight">65.6</strong><small id="weightUnit"> kg</small></p><span class="unitnote" id="weightTiming">朝食前の測定</span></section></div>
 <div class="record-tools" role="group" aria-label="記録の表示切り替え">
   <button id="showMap" type="button" aria-controls="mapPanel" aria-pressed="true">移動の地図</button>
   <button id="showWeight" type="button" aria-controls="weightPanel" aria-pressed="false">体重の推移</button>
@@ -114,7 +99,7 @@
   </svg>
   <p class="route-note"><strong id="routeScene" hidden></strong><span id="routeNote" style="display:block"></span></p>
 </section>
-<section class="trend" id="weightPanel" hidden><div class="chart-head"><h2>体重の推移</h2><span id="weightPeriod">最近7日間</span></div><svg id="chart" viewBox="0 0 420 155" role="img" aria-labelledby="chartTitle chartDesc"><title id="chartTitle">体重の折れ線グラフ</title><desc id="chartDesc"></desc><g id="plot"></g></svg><details><summary>数値で見る</summary><ul class="readings" id="readings"></ul></details></section>
+<section class="trend" id="weightPanel" hidden><div class="chart-head"><h2>体重の推移</h2><span id="weightPeriod">最近7日間</span></div><p id="weightEmpty" hidden>保存した体重はまだありません。</p><svg id="chart" viewBox="0 0 420 155" role="img" aria-labelledby="chartTitle chartDesc"><title id="chartTitle">体重の折れ線グラフ</title><desc id="chartDesc"></desc><g id="plot"></g></svg><details id="weightReadings"><summary>数値で見る</summary><ul class="readings" id="readings"></ul></details></section>
 <section id="moneyPanel" hidden aria-labelledby="moneyTitle">
  <div class="chart-head"><h2 id="moneyTitle">日ごとの支出</h2><span>直近7日間・円</span></div>
  <ol class="money-bars" id="moneyBars" aria-label="日別のお小遣い支出"></ol>
@@ -127,6 +112,16 @@
  </form>
  <p role="status" id="moneyStatus"></p>
 </section>
+<div id="localStoryRecord" class="local-story-record" hidden>
+  <dl class="local-story-footprint">
+    <dt>朝に食べたもの</dt><dd data-footprint-field="breakfast"></dd>
+    <dt>昼に食べたもの</dt><dd data-footprint-field="lunch"></dd>
+    <dt>夕に食べたもの</dt><dd data-footprint-field="dinner"></dd>
+    <dt>心に残ったこと</dt><dd data-footprint-field="episode"></dd>
+  </dl>
+  <p id="localStoryFootprintStatus" role="status" hidden></p>
+  <details><summary>次回への伏線</summary><p id="localStoryContinuity"></p></details>
+</div>
 <aside class="sample-source" id="sampleSource" aria-labelledby="sampleSourceTitle" hidden>
   <h2 id="sampleSourceTitle">この話の原作メモ（架空）</h2><p id="sampleSourceText"></p>
 </aside>

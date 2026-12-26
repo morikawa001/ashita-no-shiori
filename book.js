@@ -255,10 +255,21 @@ const el=id=>document.getElementById(id), ns="http://www.w3.org/2000/svg";
 const label=iso=>Number(iso.slice(5,7))+"/"+Number(iso.slice(8));
 const local=iso=>iso.slice(0,4)+"年"+Number(iso.slice(5,7))+"月"+Number(iso.slice(8))+"日";
 function svg(tag,attrs,txt){const s=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>s.setAttribute(k,v));if(txt!==undefined)s.textContent=txt;return s;}
-function draw(data,heading="朝食前の体重"){
+function draw(data,heading="朝食前の体重",{fit=Boolean(activeDb),detail=false}={}){
  const values=data.map(([,v])=>v);
- const base=activeDb?Math.floor(Math.min(...values)-.25):65.4;
- const top=activeDb?Math.max(base+1,Math.ceil(Math.max(...values)+.25)):66.6;
+ const hasData=data.length>0;
+ el("chart").toggleAttribute("hidden",!hasData);
+ el("weightReadings").hidden=!hasData;
+ el("weightEmpty").hidden=hasData;
+ if(!hasData){
+  el("plot").replaceChildren();
+  el("readings").replaceChildren();
+  el("chartDesc").textContent="体重は未記録です。";
+  return;
+ }
+ const kg=value=>detail?value.toLocaleString("ja-JP",{maximumSignificantDigits:15}):value.toFixed(1);
+ const base=fit?Math.floor(Math.min(...values)-.25):65.4;
+ const top=fit?Math.max(base+1,Math.ceil(Math.max(...values)+.25)):66.6;
  const y=v=>116-(v-base)/(top-base)*95, x=i=>48+(i+7-data.length)*(348/6), g=el("plot");
  const shape=data.map(([date,v],i)=>[x(i),y(v)]);
  g.replaceChildren();
@@ -269,11 +280,11 @@ function draw(data,heading="朝食前の体重"){
  const list=el("readings"); list.replaceChildren();
  data.forEach(([date,v],i)=>{
    const [cx,cy]=shape[i],dot=svg("circle",{cx,cy,r:i===data.length-1?5:3.5,fill:i===data.length-1?"#8b4238":"#385442"});
-   dot.append(svg("title",{},label(date)+" "+v.toFixed(1)+" kg"));g.append(dot);
+   dot.append(svg("title",{},label(date)+" "+kg(v)+" kg"));g.append(dot);
    if(i%2===0||i===data.length-1)g.append(svg("text",{x:cx,y:140,"text-anchor":"middle",fill:"#65503c","font-size":14},label(date)));
-   const item=document.createElement("li");item.textContent=label(date)+"： "+v.toFixed(1)+" kg";list.append(item);
+   const item=document.createElement("li");item.textContent=label(date)+"： "+kg(v)+" kg";list.append(item);
  });
- el("chartDesc").textContent=heading+"。"+data.map(([date,v])=>label(date)+" "+v.toFixed(1)+" kg").join("、")+"。";
+ el("chartDesc").textContent=heading+"。"+data.map(([date,v])=>label(date)+" "+kg(v)+" kg").join("、")+"。";
 }
 // Positions are in this illustration's SVG, never real-world coordinates.
 const storyPlaces={
@@ -304,6 +315,15 @@ function mapPin(place,number){
 function drawRoute(page){
  // Only the authored sample has a known route; a private page supplies no locations.
  const episode=activeDb?null:sampleSeason.episodes[index];
+ if(page.localStory){
+  el("routePlot").replaceChildren();
+  el("routeScene").hidden=true;
+  el("routeScene").textContent="";
+  el("routeDistance").textContent="移動経路は未記録";
+  el("routeDesc").textContent="三島風の架空地図。移動経路と距離は未記録です。";
+  el("routeNote").textContent="三島風の架空地図。移動経路と距離は未記録です。";
+  return;
+ }
  const walk=episode?.walk??[];
  const stops=walk.filter(place=>typeof place==="string").map(key=>storyPlaces[key]);
  const coords=walk.map(place=>typeof place==="string"?storyPlaces[place].xy:place);
@@ -331,8 +351,10 @@ function drawRoute(page){
  el("routeNote").textContent=mapStatus+" ｜ "+distance.note;
 }
 function drawMoney(){
- if(index>=0&&!pages[index]?.localStory&&!el("moneyPanel").hidden)
-  pocket.show(records[index+6][0],activeDb,records,readGoalsSafe());
+ if(index<0||el("moneyPanel").hidden)return;
+ const page=pages[index],settings=readGoalsSafe();
+ if(page.localStory)pocket.showLocal(page.date,settings);
+ else pocket.show(records[index+6][0],activeDb,records,settings);
 }
 function setRecordView(selected){
  for(const button of document.querySelectorAll("#book .record-tools button[aria-controls]")){
@@ -361,15 +383,23 @@ function renderLocalFootprint(date){
   const name=field.dataset.footprintField;
   const value=values[name];
   let label=date?"未記録":"";
-  if(name==="steps"){
-   if(Number.isSafeInteger(value)&&value>=0)label=value.toLocaleString("ja-JP")+"歩";
-  }else if(name==="weightKg"){
-   if(Number.isFinite(value)&&value>0)label=value.toLocaleString("ja-JP",{maximumSignificantDigits:15})+" kg";
-  }else if(typeof value==="string"&&value.trim()){
-   label=value;
-  }
+  if(typeof value==="string"&&value.trim())label=value;
   field.textContent=label;
  }
+ return daily;
+}
+function renderRecord(date,steps,weight){
+ const hasSteps=Number.isSafeInteger(steps)&&steps>=0;
+ const hasWeight=Number.isFinite(weight)&&weight>0;
+ el("date").dateTime=date;
+ el("date").textContent=local(date);
+ el("steps").textContent=hasSteps?steps.toLocaleString("ja-JP"):"未記録";
+ el("stepsUnit").hidden=!hasSteps;
+ el("bar").style.width=hasSteps?Math.min(100,steps/100)+"%":"0%";
+ el("weight").textContent=hasWeight
+  ? (pages[index]?.localStory?weight.toLocaleString("ja-JP",{maximumSignificantDigits:15}):weight.toFixed(1))
+  : "未記録";
+ el("weightUnit").hidden=!hasWeight;
 }
 function render(){
  const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atFootprint=index===FOOTPRINT, atContents=index===CONTENTS;
@@ -399,21 +429,21 @@ function render(){
  const page=index<0?null:pages[index];
  illustrations.show(page);
  const isLocalStory=page?.localStory===true;
- renderLocalFootprint(isLocalStory?page.date:null);
- if(!page)return;
- storyLeaves[0].classList.toggle("local-story-leaf",isLocalStory);
+ const daily=renderLocalFootprint(isLocalStory?page.date:null);
+ el("dataCaption").textContent=isLocalStory?"足あとの記録はこのブラウザーに保存されています。":
+  activeDb?"開いたファイルの内容は、公開サイトに送信されません。":
+  "架空の生活メモを原作にした連載見本。第1〜7話は書き下ろし、第8話はGemini生成見本です。";
+ if(!page){pocket.reset();return;}
+ el("cameraOpen").hidden=isLocalStory;
  el("localStoryRecord").hidden=!isLocalStory;
- storyLeaves[0].setAttribute("aria-labelledby",isLocalStory?"localStoryHeading":"record");
+ el("dataOrigin").textContent=isLocalStory?"このブラウザーに保存した記録":
+  activeDb?"データファイルの記録":"架空のサンプルデータ";
  if(isLocalStory){
-  el("localStoryDate").dateTime=page.date;
-  el("localStoryDate").textContent=local(page.date);
+  renderRecord(page.date,daily.steps,daily.weightKg);
   el("localStoryContinuity").textContent=page.continuity;
  }else{
- const dateRecord=records[index+6];
- const [date,weight]=dateRecord;
- el("date").dateTime=date;el("date").textContent=local(date);
- el("steps").textContent=page.steps.toLocaleString("ja-JP");el("bar").style.width=Math.min(100,page.steps/100)+"%";
- el("weight").textContent=weight.toFixed(1);
+  const [date,weight]=records[index+6];
+  renderRecord(date,page.steps,weight);
  }
  el("eyebrow").textContent=storyChapterLabel+"　"+episodeLabel(index);el("story").textContent=page.title;
  const prose=document.createDocumentFragment();
@@ -426,7 +456,17 @@ function render(){
  el("sampleSourceText").textContent=sampleSource||"";
  el("storyOrigin").textContent=isLocalStory?"このブラウザーに追加した話":activeDb?"短編小説・フィクション":(page.aiDemo?page.aiDemoLabel:"連載見本・フィクション");
  el("folioL").textContent=String(2+index*2).padStart(2,"0");el("folioR").textContent=String(3+index*2).padStart(2,"0");
- if(isLocalStory)return;
+ if(isLocalStory){
+  let history=[];
+  try {history=FootprintStore.weightHistory(page.date)} catch { /* The current record reports storage errors. */ }
+  el("weightLabel").textContent="体重";
+  el("weightTiming").textContent="保存した体重";
+  el("weightPeriod").textContent="保存した直近"+history.length+"件";
+  draw(history,"保存した体重",{fit:true,detail:true});
+  drawRoute(page);
+  drawMoney();
+  return;
+ }
  const data=records.slice(index,index+7), [date,weight]=data[6];
  const personal=page.personalEntry===true;
  const series=personal&&Array.isArray(page.weightSeries)?page.weightSeries.filter(r=>Array.isArray(r)&&typeof r[0]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(r[1])&&r[1]>0).slice(-7):[];
@@ -446,7 +486,7 @@ const footprintLeaves=[...book.querySelectorAll("[data-footprint]")];
 const currentLeaves=()=>index===EPIGRAPH?epigraphLeaves:index===INTRO?introLeaves:index===FOOTPRINT?footprintLeaves:index===CONTENTS?contentsLeaves:storyLeaves;
 const pageHeading=()=>el(index===EPIGRAPH?"epigraphText":compactBook.matches&&mobileSide===1
  ? (index===INTRO?"goalTitle":index===FOOTPRINT?"footprintEpisodeTitle":index===CONTENTS?"contentsListTitle":"story")
- : (index===INTRO?"introTitle":index===FOOTPRINT?"footprintTitle":index===CONTENTS?"contentsTitle":(pages[index]?.localStory?"localStoryHeading":"record")));
+ : (index===INTRO?"introTitle":index===FOOTPRINT?"footprintTitle":index===CONTENTS?"contentsTitle":"record"));
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 let closed=false, busy=false;
 function showCover(show){
@@ -791,8 +831,6 @@ function activateDb(data,name,handle,stamp){
  pocket.reset();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
  records=data.records;pages=data.pages;index=INTRO;mobileSide=0;
- el("dataOrigin").textContent="データファイルの記録";
- el("dataCaption").textContent="開いたファイルの内容は、公開サイトに送信されません。";
  refreshingGoals();
  applyBookDesign(data.settings.bookDesign);
  buildContents();
@@ -907,7 +945,12 @@ function bindDb(){
    });
  });
  const modal=el("saveLocation");
- const draft=()=>activeDb??{format:dbFormat,version:1,settings:readGoalsSafe(),records,pages:pages.filter(page=>!page.localStory)};
+ const draft=()=>{
+  if(activeDb)return activeDb;
+  const settings={...readGoalsSafe()};
+  delete settings.pocketYen;
+  return {format:dbFormat,version:1,settings,records,pages:pages.filter(page=>!page.localStory)};
+ };
  const csvName=()=>dbName?dbName.replace(/\.(csv|json)$/i,"")+".csv":"ashita-no-shiori.csv";
  el("dbSaveAs").addEventListener("click",()=>{
    if(dbBusy||busy)return;
