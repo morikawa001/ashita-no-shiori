@@ -87,19 +87,14 @@
   }
   if(counter){
    const open=get("checkoutOpen");
-   const authState=window.bookshopAuthState;
-   const authReady=Boolean(authState?.ready);
-   const signedIn=Boolean(authState?.user);
-   const canOpen=typeof dialog?.showModal==="function";
-   open.disabled=!available||!basket.length||!authReady||!canOpen;
-   open.textContent=authReady&&!signedIn?"ログインして会計へ":"お会計に進む";
-   counterStatus=!available?storageMessage:!basket.length?emptyText:!authReady?"ログイン状態を確認しています。":!canOpen?"このブラウザーでは会計画面を開けません。":!signedIn?"会計へ進むにはログインが必要です。ボタンからログインしてください。":basket.length+"冊の本をお預かりしています。";
+   open.disabled=!available||!basket.length||typeof dialog?.showModal!=="function";
+   counterStatus=!available?storageMessage:basket.length?(open.disabled?"このブラウザーでは会計画面を開けません。":basket.length+"冊の本をお預かりしています。"):emptyText;
    get("counterTotal").textContent=price(subtotal(basket));
   }
   if(dialog){
    itemRows(items,basket,true);
    get("ledgerEmpty").hidden=basket.length>0;
-   buy.disabled=!available||basket.length===0||!window.bookshopAuthState?.ready||!window.bookshopAuthState?.user;
+   buy.disabled=!available||basket.length===0;
    get("ledgerTotal").textContent=price(subtotal(basket));
   }
  }
@@ -107,7 +102,6 @@
  refresh();
  for(const region of document.querySelectorAll("[data-cart-ui]"))region.hidden=false;
  window.addEventListener("pageshow",refresh);
- window.addEventListener("bookshop-auth-state",render);
  if(preview){
   const id=preview.dataset.product;
   if(!Object.hasOwn(catalog,id))return;
