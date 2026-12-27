@@ -529,6 +529,7 @@ async function openBook(){
  if(motion.matches){
    showCover(false);
    pageHeading().focus({preventScroll:true});
+   window.scrollTo(0,0);
    return;
  }
  const lift=decorativeCopy(cover);
@@ -544,6 +545,7 @@ async function openBook(){
    book.inert=false;
    busy=false;
    pageHeading().focus({preventScroll:true});
+   window.scrollTo(0,0);
  };
  cleanAfter(lift,"lift-cover",1080,()=>{
    book.classList.remove("book-awaiting");
