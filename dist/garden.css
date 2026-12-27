@@ -1,0 +1,60 @@
+/* Shared stationery for the journal, shop and reading samples. */
+:root{
+ --ink:#402f32;
+ --muted:#705354;
+ --rule:#ac746045;
+ --gold:#f6d89e;
+ --green:#365d51;
+ --rose:#f4b6af;
+ --paper-wash:radial-gradient(ellipse at 0 0,#f6c6af88,transparent 46%),
+  linear-gradient(132deg,#f6debd,#fff4dc 48%,#f4dfc5);
+ --light-reading:radial-gradient(ellipse at 50% 10%,#3f6459,#203e39 58%,#152b29);
+ --light-shop:radial-gradient(ellipse at 50% 0,#526451,#28483e 42%,#162e2b);
+}
+.cover:not([data-cover-custom]){
+ background:radial-gradient(ellipse at 47% 32%,#517c69,#30584f 62%,#213e38);
+}
+.cover .cover-content{border-radius:16px;border-color:#f1d599}
+.cover .cover-content::before{border-radius:12px}
+.cover .cover-corner,.brand span:first-child,.shop-title .shop-overline{color:var(--rose)}
+.cover .cover-ribbon,.book .ribbon{
+ background:linear-gradient(90deg,#a14b54,#eb9991 48%,#a94c54);
+}
+.cover .cover-engraving{color:#ffe0a1;opacity:1}
+.cover .cover-subtitle,.cover .cover-series{color:#ffe5be}
+.cover #openBook{
+ background:#f4c1b3;color:#4a3031;border-radius:2em;
+ padding:.68em 1.6em;font-weight:600;text-shadow:none;
+ box-shadow:0 3px 0 #723e4080,inset 0 0 0 3px #ffe4ce66;
+}
+.cover #openBook:is(:hover,:focus-visible){background:#ffe2c9;color:#412a2c}
+.spread .leaf,.book .leaf,.preview-book .preview-leaf{background-image:var(--paper-wash)}
+.book .running,.book .foot{border-color:#ac746077;border-style:dashed;border-width:0 0 1px}
+.book .foot{border-width:1px 0 0}
+.book .toc-mark,.book .flourish,.book .kicker,.preview-leaf--story h2{color:#924d55}
+.book .contents-list button:hover{background:#edb5a345}
+.book .contents-list button,.book .db-actions button,.book .goal-save,
+.member-card,.member-form-button,.bookshop-door{border-radius:12px}
+.mast .member-chip,.shop-mast .member-chip,.binding-nav button,#pageNav button{
+ border-radius:2em;border-color:#e8c89888;color:#ffe6c6;
+}
+.bookshop-door svg,.member-chip svg{color:var(--rose)}
+.shop-title h1,.member-card h1{color:#ffe3be}
+@media(max-width:740px){
+ .preview-book .preview-story p{font-size:clamp(.9rem,3.9vw,1rem);line-height:1.7}
+ .shop-title h1{font-size:clamp(1.4rem,6.8vw,2rem)}
+}
+
+.spread button,.spread select{border-radius:12px}
+.preview-book{
+ block-size:clamp(610px,100svh - 130px,920px);
+ grid-template-rows:minmax(0,1fr);
+}
+.preview-book .preview-leaf{
+ min-block-size:0;overflow:auto;justify-content:safe center;
+ scrollbar-width:thin;scrollbar-color:#b27969 transparent;
+}
+.preview-leaf>*{flex-shrink:0}
+@media(max-width:740px){
+ .preview-book{min-block-size:0;block-size:clamp(365px,100svh - 168px,850px)}
+}

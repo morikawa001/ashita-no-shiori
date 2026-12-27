@@ -12,18 +12,35 @@ const base='https://fixture.test/';
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   await p.route('**/*',r=>{
    const url=new URL(r.request().url());
+   if(url.pathname==='/firebase-auth-client.js')return r.fulfill({contentType:'text/javascript',body:'export const auth={}'});
+   if(url.hostname==='www.gstatic.com' && url.pathname.endsWith('/firebase-auth.js')){
+    return r.fulfill({contentType:'text/javascript',body:`
+     export function onAuthStateChanged(auth,notify){
+      auth.notify=notify;
+      notify(location.pathname.endsWith('membership.html')?null:{email:'reader@example.test'});
+     }
+     export function signInWithEmailAndPassword(auth,email){auth.notify({email})}
+     export function createUserWithEmailAndPassword(){}
+     export function sendPasswordResetEmail(){}
+     export function signOut(){}
+    `});
+   }
    if(url.origin!==base.slice(0,-1)||!/^\/[\w.-]+$/.test(url.pathname)){errors.push(url.origin);return r.abort()}
    return r.fulfill({path:'dist'+url.pathname});
   });
   const click=id=>p.locator('#'+id).click();
-  const size=()=>p.evaluate(()=>[document.documentElement.scrollWidth,...['cover','book'].map(id=>document.getElementById(id)?.offsetHeight)]);
+  const size=()=>p.evaluate(()=>{
+   const root=document.documentElement;
+   const overflow=Math.max(0,root.scrollWidth-root.clientWidth);
+   return [overflow,...['cover','book'].map(id=>document.getElementById(id)?.offsetHeight)];
+  });
   await p.goto(base+'index.html');
   const cover=await size();
   await click('openBook');
   const spread=await size();
   console.log(width,cover,spread);
   assert.ok(Math.abs(cover[1]-spread[2])<=2);
-  assert.equal(spread[0],width);
+  assert.equal(spread[0],0);
   await click('next');
   await p.evaluate(()=>localStorage.setItem('ashita-no-shiori:drive-config',JSON.stringify({client:'fixture.apps.googleusercontent.com',app:'123',key:'x'.repeat(30)})));
   await p.reload();
@@ -99,7 +116,7 @@ const base='https://fixture.test/';
   assert.equal(await p.getAttribute('#footprintInkPlate','href'),null);
   await episodeDay.fill(episodeToday);
   assert.equal(await p.getAttribute('#footprintInkPlate','href'),savedInk);
-  assert.equal((await size())[0],width);
+  assert.equal((await size())[0],0);
   await click('next');
   await p.waitForSelector('#contentsTitle');
   await click('prev');
@@ -167,10 +184,14 @@ const base='https://fixture.test/';
    await p.locator('#contentsList button').nth(i).click();
    await p.waitForSelector('#story');
    assert.equal((await p.textContent('#prose')).length,lengths[i]);
-   assert.equal((await size())[0],width);
+   assert.equal((await size())[0],0);
+   assert.equal((await size())[2],cover[1]);
    assert.ok(await p.locator('#prose').evaluate(node=>{
     const leaf=node.closest('.leaf');
-    return leaf.scrollHeight<=leaf.clientHeight+1 && node.lastElementChild.getBoundingClientRect().bottom<=leaf.getBoundingClientRect().bottom;
+    leaf.scrollTop=leaf.scrollHeight;
+    const end=node.lastElementChild.getBoundingClientRect(), bounds=leaf.getBoundingClientRect();
+    return end.bottom<=bounds.bottom+1 && end.bottom>bounds.top &&
+      parseFloat(getComputedStyle(node).fontSize)>=14;
    }));
    if(i)await click('toContents');
   }
@@ -209,10 +230,10 @@ const base='https://fixture.test/';
    const ctx=c.getContext('2d');
    ctx.drawImage(img,0,0);
    const [r,g,b]=ctx.getImageData(90,90,1,1).data;
-   return [img.naturalWidth,r>g&&g>b,img.getBoundingClientRect().top>=document.querySelector('#prose').getBoundingClientRect().bottom];
+   return [img.naturalWidth,r>g&&g>b,img.getBoundingClientRect().bottom<=document.querySelector('#prose').getBoundingClientRect().top];
   });
   assert.deepEqual(result,[880,true,true]);
-  assert.equal((await size())[0],width);
+  assert.equal((await size())[0],0);
   await click('next');
   assert.equal(await p.getAttribute('#inkPlate img','src'),null);
   await click('prev');
@@ -252,7 +273,7 @@ const base='https://fixture.test/';
   const saved=readFileSync(await (await csvFile).path(),'utf8');
   assert.equal(await p.evaluate(s=>BookCsv.decodeBookCsv(s).settings.pocketYen['2000-01-07'],saved),450);
   await p.goto(base+'bookstore.html');
-  assert.equal((await size())[0],width);
+  assert.equal((await size())[0],0);
   await p.click('#localEditionList a');
   await p.click('details summary');await click('editionRemove');
   assert.equal(await p.evaluate(()=>EditionStore.load().length),0);
@@ -270,7 +291,10 @@ const base='https://fixture.test/';
   await click('cartReturnToShelf');
   assert.ok(p.url().endsWith('#shelf-bay-1'));
   await p.goto(base+'membership.html');
+  await p.fill('#memberEmail','reader@example.test');
+  await p.fill('#memberPassword','fixture-only');
   await click('memberLogin');
+  await click('memberEnter');
   await p.waitForURL('**/bookstore.html*');
   await p.click('.shop-way-out');
   await p.waitForSelector('#openBook');

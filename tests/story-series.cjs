@@ -66,6 +66,7 @@ const {mockDraft}=require("../server/story-server.cjs");
    assert.equal(await page.locator('#mode option[value="gemini"]').isDisabled(),true);
    assert.match(await page.locator("#connection").textContent(),/工事中/);
    await page.getByRole("link",{name:"今日の足あとを再編集する"}).click();
+   await page.waitForLoadState("load");
    assert.equal(await page.locator('textarea[name=episode]').inputValue(),"架空の個人メモ");
    await go();
    for(const [day,n] of [["2027-01-05",9],["2027-01-12",10]]){
@@ -117,7 +118,7 @@ const {mockDraft}=require("../server/story-server.cjs");
     assert.equal(await field("dinner").textContent(),n===9?"架空の夕食":"未記録");
     assert.equal(await field("episode").textContent(),n===9?privateText:"未記録");
     assert.equal(await field("episode").locator("img").count(),0);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
     if(n===9){
      await click("toFootprint");
      await episodeDate.fill(dayOne);
@@ -154,7 +155,7 @@ const {mockDraft}=require("../server/story-server.cjs");
     await click("toContents");
     assert.equal(await page.locator("#contentsList button").count(),7);
     await click("contentsNext");
-    assert.equal(await page.locator("#contentsList button").count(),n-7);
+    assert.equal(await page.locator("#contentsList button").count(),n-7+1); // Plus the handwritten episode saved above.
     await page.locator("#contentsList button").nth(n-8).click();
     await page.locator("#story").waitFor();
     await click("toFootprint");

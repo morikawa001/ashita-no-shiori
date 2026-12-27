@@ -409,6 +409,16 @@ function updateFootprintEpisodeNumber(){
  output.textContent=!date?"":labels.length?labels.join("・"):
   activeDb?"この日付の物語はありません。":"CSVを開くか、エピソードを保存すると話数を表示します。";
 }
+// The binding is stable, so changing type cannot resize the observed leaf.
+function fitStory(){
+ const prose=el("prose"), leaf=prose.closest(".leaf");
+ if(!leaf.clientHeight)return;
+ delete prose.dataset.fit;
+ for(const size of ["compact","small"]){
+  if(leaf.scrollHeight<=leaf.clientHeight+1)break;
+  prose.dataset.fit=size;
+ }
+}
 function render(){
  const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atFootprint=index===FOOTPRINT, atContents=index===CONTENTS;
  if(atFootprint)updateFootprintEpisodeNumber();
@@ -463,6 +473,7 @@ function render(){
    const p=document.createElement("p");p.textContent=line;prose.append(p);
  }
  el("prose").replaceChildren(prose);
+ requestAnimationFrame(fitStory);
  const sampleSource=!activeDb?sampleSeason.episodes[index]?.source:"";
  el("sampleSource").hidden=!sampleSource;
  el("sampleSourceText").textContent=sampleSource||"";
@@ -574,7 +585,6 @@ function closeBook(){
  index=EPIGRAPH; mobileSide=0;
  render();
  showCover(true);
- syncCoverHeight();
  el("openBook").focus({preventScroll:true});
  window.scrollTo(0,0);
 }
@@ -631,6 +641,7 @@ function turn(n, {side=mobileSide,quick=false,duration=1120,done=()=>{}}={}){
  index=n;
  mobileSide=side;
  render();
+ for(const leaf of book.children)leaf.scrollTop=0;
  if(focus===el("prev") && focus.disabled)el("next").focus({preventScroll:true});
  if(focus===el("next") && focus.disabled)el("prev").focus({preventScroll:true});
  if(built){
@@ -826,37 +837,12 @@ book.addEventListener("wheel",e=>{
  if(Math.abs(total)>90){stepByGesture(total>0?1:-1);turned=true;}
 },{passive:false});
 const compactBook=window.matchMedia("(max-width:740px)");
-function makeSizeReference(){
- // Before the contents was added, the cover opened on episode three.
- // Give that spread its original styling and measure it independently.
- index=2;
- render();
- const sample=decorativeCopy(book);
- sample.hidden=false;
- sample.querySelectorAll("[data-contents],[data-intro],[data-footprint],[data-epigraph]").forEach(leaf=>leaf.remove());
- sample.querySelector(".route-panel").remove();
- sample.querySelector(".sample-source").remove();
- sample.querySelector(".record-tools").remove();
- sample.querySelector(".trend").hidden=false;
- sample.querySelector(".trend svg").classList.add("probe-chart");
- sample.querySelectorAll(".phone-away").forEach(leaf=>leaf.classList.remove("phone-away"));
- const well=document.createElement("div");
- well.className="book-size-well";
- well.setAttribute("aria-hidden","true");
- well.inert=true;
- well.append(sample);
- stage.append(well);
- index=EPIGRAPH; mobileSide=0;
- return sample;
-}
 const illustrations=createIllustrations({el,reveal(plate){
  if(compactBook.matches){mobileSide=1;render()}
  plate.focus({preventScroll:true});
  plate.scrollIntoView({block:"center",behavior:motion.matches?"instant":"smooth"});
 }});
 const pocket=createPocketMoney({el,locked:()=>locked(),markDirty(){dbDirty=true;updateDbButtons()}});
-const reference=makeSizeReference();
-// Keep the original third episode as the binding reference. Only the demo uses the longer text.
 if(typeof expandedStory!=="undefined"){
  pages=pages.map((page,i)=>({...page,text:expandedStory[sampleSeason.episodes[i]?.date]??page.text}));
 }
@@ -871,16 +857,6 @@ function visibleBookPages(){
  return [...saved,...generated,...notes].sort((a,b)=>a.date.localeCompare(b.date));
 }
 pages=visibleBookPages();
-const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
-function syncCoverHeight(){
- const outer=reference.getBoundingClientRect();
- if(!outer.height)return;
- const left=refLeft.getBoundingClientRect(),right=refRight.getBoundingClientRect();
- const height=compactBook.matches?outer.height-Math.min(left.height,right.height):outer.height;
- if(stage.style.getPropertyValue("--bound-height")===height+"px")return;
- stage.style.setProperty("--bound-height",height+"px");
- cover.style.setProperty("--cover-page-height",height+"px");
-}
 let fileHandle=null, fileStamp=null, dbDirty=false, dbBusy=false;
 const fileTypes=[{description:"あしたの栞 CSV",accept:{"text/csv":[".csv"]}}];
 const openTypes=[...fileTypes,{description:"旧形式のJSON",accept:{"application/json":[".json"]}}];
@@ -1231,9 +1207,7 @@ if(openingPage.get("episode")==="8"){
 }else if(openingHome){
  pendingHomeRestore=preloadHomeFile();
 }
-syncCoverHeight();
-const sizeWatch=new ResizeObserver(syncCoverHeight);
-[reference,refLeft,refRight].forEach(node=>sizeWatch.observe(node));
-compactBook.addEventListener("change",()=>{render();syncCoverHeight();});
+new ResizeObserver(fitStory).observe(el("prose").closest(".leaf"));
+compactBook.addEventListener("change",render);
 
 })();

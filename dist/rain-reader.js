@@ -43,6 +43,7 @@
   if(sample)document.querySelector(".preview-actions").hidden=!next.disabled;
   else document.querySelector(".rain-end").hidden=!next.disabled;
   find("previewStory").checked=true;
+  find("storyLeaf").scrollTop=0;
   try{sessionStorage.setItem(key,String(i*daysPerPage))}catch{}
   if(focus){
    heading.focus({preventScroll:true});
