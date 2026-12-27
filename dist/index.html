@@ -43,7 +43,17 @@
 <section class="leaf left" data-story aria-labelledby="record"><div class="running"><span>一日の記録</span><time id="date" datetime="2026-12-16">2026年12月16日</time></div>
 <div class="record-heading"><h1 id="record" tabindex="-1">今日の足あと</h1>
 <button id="cameraOpen" class="twin-camera" type="button" aria-label="写真から挿絵を作る" aria-haspopup="dialog" title="写真から挿絵を作る">
-<svg width="36" height="44" viewBox="0 0 48 58" aria-hidden="true"><use href="#twinLensCameraIcon"></use></svg></button></div>
+<svg width="36" height="44" viewBox="0 0 48 58" aria-hidden="true" fill="#37352b" stroke="#493627" stroke-width="1.4">
+ <path d="M12 11 10 3h28l-2 8" fill="#8a724a"/><path d="M14 6h20" stroke="#ead3a2"/>
+ <rect x="2" y="17" width="44" height="10" rx="2" fill="#987646"/>
+ <rect x="5" y="10" width="38" height="45" rx="4"/>
+ <rect x="8" y="13" width="32" height="39" rx="2" stroke="#c6ab73" fill="none"/>
+ <path d="M15 11h18v6H15z" fill="#ecd9ae"/><path d="M19 14h10"/>
+ <g stroke="#ddc390"><circle cx="24" cy="26" r="8"/><circle cx="24" cy="43" r="8.6"/>
+ <circle cx="24" cy="26" r="5.3" fill="#192724"/><circle cx="24" cy="43" r="6" fill="#192724"/>
+ <path d="M21 26q0-3 3-3m-3 20q0-3 3-3" fill="none" stroke-linecap="round"/></g>
+ <g fill="#dbbd80"><circle cx="12" cy="21" r="2.5"/><circle cx="36" cy="21" r="2.5"/><circle cx="12" cy="45" r="2.5"/></g>
+</svg></button></div>
 <p class="deck">何気ない一日も、書き留めれば物語のはじまり。</p>
 <div class="ledger"><section><h2>歩数</h2><p><strong id="steps">6,940</strong><small id="stepsUnit"> 歩</small></p><div class="bar" aria-hidden="true"><span id="bar"></span></div></section><section><h2 id="weightLabel">朝の体重</h2><p><strong id="weight">65.6</strong><small id="weightUnit"> kg</small></p><span class="unitnote" id="weightTiming">朝食前の測定</span></section></div>
 <div class="record-tools" role="group" aria-label="記録の表示切り替え">
@@ -191,7 +201,17 @@
   <div class="record-heading">
     <h2 id="footprintEpisodeTitle" tabindex="-1">今日のエピソード</h2>
     <button id="footprintCameraOpen" class="twin-camera" type="button" aria-label="エピソードに写真の挿絵を添える" aria-haspopup="dialog" title="写真から挿絵を作る">
-      <svg width="36" height="44" viewBox="0 0 48 58" aria-hidden="true"><use href="#twinLensCameraIcon"></use></svg>
+      <svg width="36" height="44" viewBox="0 0 48 58" aria-hidden="true" fill="#37352b" stroke="#493627" stroke-width="1.4">
+       <path d="M12 11 10 3h28l-2 8" fill="#8a724a"/><path d="M14 6h20" stroke="#ead3a2"/>
+       <rect x="2" y="17" width="44" height="10" rx="2" fill="#987646"/>
+       <rect x="5" y="10" width="38" height="45" rx="4"/>
+       <rect x="8" y="13" width="32" height="39" rx="2" stroke="#c6ab73" fill="none"/>
+       <path d="M15 11h18v6H15z" fill="#ecd9ae"/><path d="M19 14h10"/>
+       <g stroke="#ddc390"><circle cx="24" cy="26" r="8"/><circle cx="24" cy="43" r="8.6"/>
+       <circle cx="24" cy="26" r="5.3" fill="#192724"/><circle cx="24" cy="43" r="6" fill="#192724"/>
+       <path d="M21 26q0-3 3-3m-3 20q0-3 3-3" fill="none" stroke-linecap="round"/></g>
+       <g fill="#dbbd80"><circle cx="12" cy="21" r="2.5"/><circle cx="36" cy="21" r="2.5"/><circle cx="12" cy="45" r="2.5"/></g>
+      </svg>
     </button>
   </div>
   <form class="footprint-form" id="footprintEpisodeForm" method="dialog">
@@ -378,21 +398,6 @@
     <button id="openDrop" type="button" class="csv-drop">CSVをここにドロップ、または押して選ぶ</button>
   </section>
 </dialog>
-<svg width="0" height="0" aria-hidden="true" style="position:absolute">
- <symbol id="twinLensCameraIcon" viewBox="0 0 48 58">
-  <g fill="#37352b" stroke="#493627" stroke-width="1.4">
-   <path d="M12 11 10 3h28l-2 8" fill="#8a724a"/><path d="M14 6h20" stroke="#ead3a2"/>
-   <rect x="2" y="17" width="44" height="10" rx="2" fill="#987646"/>
-   <rect x="5" y="10" width="38" height="45" rx="4"/>
-   <rect x="8" y="13" width="32" height="39" rx="2" stroke="#c6ab73" fill="none"/>
-   <path d="M15 11h18v6H15z" fill="#ecd9ae"/><path d="M19 14h10"/>
-   <g stroke="#ddc390"><circle cx="24" cy="26" r="8"/><circle cx="24" cy="43" r="8.6"/>
-   <circle cx="24" cy="26" r="5.3" fill="#192724"/><circle cx="24" cy="43" r="6" fill="#192724"/>
-   <path d="M21 26q0-3 3-3m-3 20q0-3 3-3" fill="none" stroke-linecap="round"/></g>
-   <g fill="#dbbd80"><circle cx="12" cy="21" r="2.5"/><circle cx="36" cy="21" r="2.5"/><circle cx="12" cy="45" r="2.5"/></g>
-  </g>
- </symbol>
-</svg>
 <dialog id="cameraDialog" aria-labelledby="cameraTitle" aria-describedby="cameraNote">
  <h2 id="cameraTitle">一枚の写真を、挿絵に</h2>
  <p id="cameraNote">写真を端末内でセピアの版画風に仕上げ、この話の右頁に添えます。写真も挿絵も送信せず、CSVや出版作品には含めません。</p>
