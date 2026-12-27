@@ -877,7 +877,11 @@ async function recentFileHandle(mode, action){
 }
 const rememberOpenedFile=handle=>recentFileHandle("readwrite",store=>
  handle?store.put(handle,"last-opened"):store.delete("last-opened"));
-const lastOpenedFile=()=>recentFileHandle("readonly",store=>store.get("last-opened"));
+const rememberSavedFile=handle=>recentFileHandle("readwrite",store=>store.put(handle,"last-saved"));
+async function defaultFileHandle(){
+ const saved=await recentFileHandle("readonly",store=>store.get("last-saved"));
+ return saved??await recentFileHandle("readonly",store=>store.get("last-opened"));
+}
 let pendingHomeRestore=null, homeFileHandle=null;
 async function restoreLastOpenedFile(){
  if(!pendingHomeRestore)return;
@@ -933,7 +937,9 @@ async function writeDb(handle,data){
  const writable=await handle.createWritable();
  try{await writable.write(encodeBookCsv(data));await writable.close();}
  catch(error){try{await writable.abort();}catch{}throw error;}
- return fingerprint(await handle.getFile());
+ const stamp=fingerprint(await handle.getFile());
+ await rememberSavedFile(handle);
+ return stamp;
 }
 async function writeNewFile(data,suggestedName){
  if(typeof window.showSaveFilePicker==="function"){
@@ -975,7 +981,7 @@ function bindDb(){
    opener.showModal();
    const initialFocus=document.activeElement;
    prepare();
-   const handle=await lastOpenedFile();
+   const handle=await defaultFileHandle();
    if(!handle||!opener.open||session!==openSession)return;
    recentHandle=handle;
    recentButton.textContent=handle.name;
@@ -1096,7 +1102,7 @@ if(openingPage.get("episode")==="8"){
  index=FOOTPRINT;mobileSide=1;render();showCover(false);
  pageHeading().focus({preventScroll:true});
 }else if(!openingPage.has("page")&&!openingPage.has("episode")){
- pendingHomeRestore=lastOpenedFile().then(handle=>homeFileHandle=handle);
+ pendingHomeRestore=defaultFileHandle().then(handle=>homeFileHandle=handle);
 }
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
