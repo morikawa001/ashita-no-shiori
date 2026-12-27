@@ -152,8 +152,10 @@ const {mockDraft}=require("../server/story-server.cjs");
      assert.match(await page.locator("#eyebrow").textContent(),/第10話/);
     }
     await click("toContents");
-    assert.equal(await page.locator("#contentsList button").count(),n);
-    await page.locator("#contentsList button").nth(n-1).click();
+    assert.equal(await page.locator("#contentsList button").count(),7);
+    await click("contentsNext");
+    assert.equal(await page.locator("#contentsList button").count(),n-7);
+    await page.locator("#contentsList button").nth(n-8).click();
     await page.locator("#story").waitFor();
     await click("toFootprint");
     await go();

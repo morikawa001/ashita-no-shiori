@@ -676,11 +676,22 @@ function flipTo(target,{phoneSide=1}={}){
  };
  step();
 }
+const contentsPageSize=7;
+let contentsPage=0;
 function buildContents(){
  el("tocSubtitle").textContent=storyChapterLabel+"　"+(activeDb?"足あとと、小さな物語":sampleSeason.title+"（全"+pages.length+"話）");
  el("tocOrigin").textContent=activeDb?"短編小説・フィクション":"書き下ろし・架空の連載見本";
  el("tocNote").textContent=pages.length?(activeDb?"読みたい話を選ぶと、その頁へ移ります。":"初めて読むときは、"+episodeLabel(0)+"から順に。"):"このファイルには、まだ日記がありません。";
- el("contentsList").replaceChildren(...pages.map((page,i)=>{
+ const count=Math.max(1,Math.ceil(pages.length/contentsPageSize));
+ contentsPage=Math.min(contentsPage,count-1);
+ const start=contentsPage*contentsPageSize;
+ el("contentsPagination").hidden=count===1;
+ el("contentsPage").textContent=(contentsPage+1)+" / "+count;
+ el("contentsPrev").disabled=contentsPage===0;
+ el("contentsNext").disabled=contentsPage===count-1;
+ el("contentsList").start=start+1;
+ el("contentsList").replaceChildren(...pages.slice(start,start+contentsPageSize).map((page,offset)=>{
+   const i=start+offset;
    const li=document.createElement("li"), button=document.createElement("button");
    button.type="button";
    const entry=document.createElement("span"), episode=document.createElement("small"), title=document.createElement("strong");
@@ -698,6 +709,15 @@ function buildContents(){
    return li;
  }));
 }
+function turnContents(direction){
+ contentsPage+=direction;
+ buildContents();
+ if(document.activeElement.disabled){
+   el(direction>0?"contentsPrev":"contentsNext").focus({preventScroll:true});
+ }
+}
+el("contentsPrev").addEventListener("click",()=>turnContents(-1));
+el("contentsNext").addEventListener("click",()=>turnContents(1));
 el("toIntro").addEventListener("click",()=>flipTo(INTRO,{phoneSide:0}));
 el("footprintEpisodeForm").addEventListener("footprint-date-change",updateFootprintEpisodeNumber);
 el("footprintEpisodeForm").addEventListener("footprint-episode-saved",()=>{
@@ -881,6 +901,7 @@ function activateDb(data,name,handle,stamp,openingIndex=INTRO){
  pocket.reset();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
  dbAutoLoaded=openingIndex===EPIGRAPH;
+ contentsPage=0;
  delete el("dbSave").dataset.saveState;
  data.pages.forEach((page,i)=>{page.date=BookCsv.episodeDate(page,i,data.records);});
  records=data.records;pages=visibleBookPages();index=openingIndex;mobileSide=0;
