@@ -1207,6 +1207,7 @@ if(openingPage.get("episode")==="8"){
 }else if(openingHome){
  pendingHomeRestore=preloadHomeFile();
 }
+bindReadingHands(book,stepByGesture,direction=>!el(direction<0?"prev":"next").disabled);
 new ResizeObserver(fitStory).observe(el("prose").closest(".leaf"));
 compactBook.addEventListener("change",render);
 

@@ -73,6 +73,14 @@ book.addEventListener("wheel",e=>{
  if(Math.abs(total)>90){stepBy(total>0?1:-1);turned=true;}
 },{passive:false});
 const compactBook=window.matchMedia("(max-width:740px)");
+bindReadingHands(book,stepBy,direction=>{
+ if(compactBook.matches){
+  if(map.checked)return direction>0;
+  if(direction<0)return true;
+ }
+ const button=document.getElementById(direction<0?"previousPage":"nextPage");
+ return Boolean(button&&!button.disabled);
+});
 
 }
 

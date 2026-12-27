@@ -58,3 +58,25 @@
 @media(max-width:740px){
  .preview-book{min-block-size:0;block-size:clamp(365px,100svh - 168px,850px)}
 }
+
+/* Reserve a strip below the text so the hands never cover a line or a field. */
+#book,.preview-book{padding-bottom:34px}
+.reading-hand{
+ position:absolute;bottom:-5px;z-index:3;
+ display:grid;place-items:center;width:44px;height:44px;
+ padding:0;border:0;background:transparent;cursor:pointer;
+ color:white;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:50%;
+}
+.reading-hand[hidden]{display:none}
+.reading-hand svg{
+ box-sizing:border-box;width:28px;height:28px;padding:5px;
+ border-radius:50%;background:#31564ff2;pointer-events:none;
+ box-shadow:0 1px 4px #38262252,inset 0 0 0 1px #ffe8bc80;
+}
+.hand-left{left:0}
+.hand-left svg{transform:scaleX(-1)}
+.hand-right{right:0}
+.hand-down{transform:translateX(-50%)}
+.hand-down svg{background:#92545a;transform:rotate(90deg)}
+.reading-hand:is(:hover,:focus-visible) svg{background:#233d38}
+.reading-hand:active svg{scale:.9}
