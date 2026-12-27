@@ -59,6 +59,7 @@ button.member-pass{text-decoration:underline}
 .member-entry-controls{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:.4rem .55rem}
 .member-entry-controls[hidden]{display:none}
 #memberGuest{display:block}
+#memberGuest[hidden]{display:none}
 .member-auth-form{display:grid;grid-template-columns:1fr;gap:.48rem;width:min(100%,22rem);margin:0 auto;text-align:left}
 .member-auth-form label{font-size:.86rem;color:#f4e4c0;margin-top:.25rem}
 .member-auth-form input{box-sizing:border-box;width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid #b99a66;border-radius:4px;background:#f6f0e2;color:#211d17;font:inherit}
