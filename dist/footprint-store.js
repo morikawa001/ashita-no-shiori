@@ -22,10 +22,10 @@ const FootprintStore=(()=>{
    const date=key.slice(prefix.length).match(/^(\d{4}-\d{2}-\d{2})\.episode$/)?.[1];
    if(!date||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return [];
    try{
-    const {title,episode}=read(date,"episode");
+    const {title,episode,illustration}=read(date,"episode");
     if(typeof episode!=="string"||!episode.trim())return [];
     return [{date,title:typeof title==="string"&&title.trim()?title.trim():titleFromText(episode),
-     text:episode.trim().split(/\r?\n/u).filter(line=>line.trim()),localStory:true,footprintStory:true}];
+     text:episode.trim().split(/\r?\n/u).filter(line=>line.trim()),illustration,localStory:true,footprintStory:true}];
    }catch{return [];}
   }).sort((a,b)=>a.date.localeCompare(b.date));
  }

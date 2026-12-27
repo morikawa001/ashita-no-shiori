@@ -18,6 +18,9 @@
   const saveButton=form.querySelector('button[type="submit"]');
   const episode=form.elements.episode;
   const section=episode?"episode":"daily";
+  function showEpisodePhoto(){
+   if(episode)showInkPlate(document.getElementById("footprintInkPlate"),episodeInk(form.elements.illustration.value));
+  }
   if(episode){
    document.getElementById("footprintTitleFromText").addEventListener("click",()=>{
     const text=episode.value.trim();
@@ -37,13 +40,15 @@
    fields.forEach(field=>{field.value=""});
    clearSaveFeedback();
    if(episode)form.dispatchEvent(new Event("footprint-date-change",{bubbles:true}));
-   if(!date.value)return;
-   try {
-    const record=FootprintStore.read(date.value,section);
-    for(const field of fields) field.value=record[field.name]??"";
-   } catch {
-    status.textContent="記録を読み込めませんでした。";
+   if(date.value){
+    try {
+     const record=FootprintStore.read(date.value,section);
+     for(const field of fields) field.value=record[field.name]??"";
+    } catch {
+     status.textContent="記録を読み込めませんでした。";
+    }
    }
+   showEpisodePhoto();
   }
   date.value=today;
   date.addEventListener("change",load);
@@ -74,6 +79,7 @@
   load();
   if(previous){
    for(const field of fields)field.value=previous.values?.[field.name]??field.value;
+   showEpisodePhoto();
   }
  }
  generationLink.addEventListener("click",event=>{
