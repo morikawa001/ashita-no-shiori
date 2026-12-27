@@ -28,7 +28,7 @@
  box-shadow:0 3px 0 #723e4080,inset 0 0 0 3px #ffe4ce66;
 }
 .cover #openBook:is(:hover,:focus-visible){background:#ffe2c9;color:#412a2c}
-.spread .leaf,.book .leaf,.preview-book .preview-leaf{background-image:var(--paper-wash)}
+.spread .leaf,.preview-book .preview-leaf{background-image:var(--paper-wash)}
 .book .running,.book .foot{border-color:#ac746077;border-style:dashed;border-width:0 0 1px}
 .book .foot{border-width:1px 0 0}
 .book .toc-mark,.book .flourish,.book .kicker,.preview-leaf--story h2{color:#924d55}
