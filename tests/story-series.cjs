@@ -198,12 +198,34 @@ const {mockDraft}=require("../server/story-server.cjs");
    assert.equal(await page.locator("#weightEmpty").isVisible(),true);
    assert.equal(await page.locator("#chart").isVisible(),false);
    await click("toIntro");
-   const fixture={format:"ashita-no-shiori",version:1,settings:{budgets:{"2000-01":"1000"}},
+   const fixture={format:"ashita-no-shiori",version:1,settings:{budgets:{"2000-01":"1000"},bookDesign:{title:"架空の表紙"}},
     records:Array.from({length:7},(_,i)=>["2000-01-0"+(i+1),60]),
     pages:[{steps:1,chapter:"一",roman:"I",title:"架空のCSV",text:["架空の本文"]}]};
    const fixtureCsv=await page.evaluate(data=>BookCsv.encodeBookCsv(data),fixture);
    await page.locator("#dbInput").setInputFiles({name:"fixture.csv",mimeType:"text/csv",buffer:Buffer.from(fixtureCsv)});
    await page.waitForFunction(()=>document.querySelector("#dbName").textContent.includes("fixture.csv"));
+   const bookUrl=page.url();
+   await click("toFootprint");
+   await page.locator("#footprintEpisodeTitle").waitFor();
+   const savedEpisode="CSVを開いたまま保存したエピソード";
+   await episodeDate.fill("2027-02-01");
+   await note.fill(savedEpisode);
+   await submit(episode);
+   assert.equal(page.url(),bookUrl);
+   assert.equal(await note.inputValue(),savedEpisode);
+   assert.equal(await page.evaluate(()=>FootprintStore.read("2027-02-01","episode").episode),savedEpisode);
+   await note.fill("");
+   await submit(episode);
+   assert.equal(await page.evaluate(()=>FootprintStore.read("2027-02-01","episode").episode),savedEpisode);
+   assert.equal(await page.locator("#coverTitle").textContent(),"架空の表紙");
+   assert.match(await page.locator("#dbName").textContent(),/fixture\.csv/);
+   await click("next");
+   if(width<740)await click("next");
+   await page.locator("#contentsList").getByRole("button",{name:/架空のCSV/}).click();
+   await page.locator("#story").waitFor();
+   assert.equal(await page.locator("#story").textContent(),"架空のCSV");
+   assert.equal(await page.locator("#prose").textContent(),"架空の本文");
+   if(width<740)await click("prev");
    await click("showMoney");
    await page.locator("#moneyAmount").fill("450");
    await page.locator("#moneyForm button").click();

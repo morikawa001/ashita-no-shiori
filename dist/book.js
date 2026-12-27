@@ -684,7 +684,7 @@ function buildContents(){
  }));
 }
 el("toIntro").addEventListener("click",()=>flipTo(INTRO,{phoneSide:0}));
-el("toFootprint").addEventListener("click",()=>{location.href="index.html?page=footprint&v=return2";});
+el("toFootprint").addEventListener("click",()=>flipTo(FOOTPRINT));
 el("toContents").addEventListener("click",()=>flipTo(CONTENTS));
 function bindCoverKnock(){
  const isControl=target=>target.closest("button,a,input,select,textarea");
