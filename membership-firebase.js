@@ -28,9 +28,9 @@ if (origin === "cover") backLink.querySelector("span:last-child").textContent = 
 passwordToggle.addEventListener("click", () => {
   const showing = passwordInput.type === "password";
   passwordInput.type = showing ? "text" : "password";
-  passwordToggle.textContent = showing ? "隠す" : "表示";
   passwordToggle.setAttribute("aria-label", showing ? "パスワードを隠す" : "パスワードを表示");
   passwordToggle.setAttribute("aria-pressed", String(showing));
+  passwordToggle.dataset.visible = String(showing);
 });
 if (origin === "counter") {
   backLink.querySelector("span:last-child").textContent = "レジに戻る";
