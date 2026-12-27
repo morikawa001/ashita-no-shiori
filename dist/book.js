@@ -524,8 +524,9 @@ function cleanAfter(node,name,ms,done,remove=true){
  timer=setTimeout(finish,ms+120);
 }
 async function openBook(){
- if(!closed||busy||dbBusy)return;
+ if(!closed||busy)return;
  await restoreLastOpenedFile();
+ if(!closed||busy||dbBusy)return;
  if(motion.matches){
    showCover(false);
    pageHeading().focus({preventScroll:true});
@@ -820,6 +821,16 @@ const locked=()=>busy||dbBusy;
 const {bindGoals,bindBookDesign,applyBookDesign,normalizeBookDesign,readGoalsSafe,refreshingGoals}=createSettings({
  el,cover,currentDb:()=>activeDb,locked,markDirty(){dbDirty=true;updateDbButtons();}
 });
+const homeCoverKey="ashita-no-shiori.last-file-cover.v1";
+function readHomeCover(){
+ try{return JSON.parse(localStorage.getItem(homeCoverKey));}
+ catch{return null;}
+}
+function rememberHomeCover(bookDesign){
+ const {title,author,cover,spine}=normalizeBookDesign(bookDesign);
+ try{localStorage.setItem(homeCoverKey,JSON.stringify({title,author,cover,spine}));}
+ catch{/* The CSV is still saved when browser storage is unavailable. */}
+}
 const bindDrive=createDrive({el,locked,canLeaveDb,dbWork,openDb});
 function updateDbButtons(){
  el("dbOpen").disabled=el("dbNew").disabled=el("dbSaveAs").disabled=dbBusy;
@@ -884,17 +895,27 @@ async function defaultFileHandle(){
  const saved=await recentFileHandle("readonly",store=>store.get("last-saved"));
  return saved??await recentFileHandle("readonly",store=>store.get("last-opened"));
 }
-let pendingHomeRestore=null, homeFileHandle=null;
+let pendingHomeRestore=null, homeFileHandle=null, homeRestoreStarted=false;
+async function preloadHomeFile(){
+ const handle=homeFileHandle=await defaultFileHandle();
+ if(!handle||homeRestoreStarted)return;
+ const permission=await handle.queryPermission({mode:"read"}).catch(()=>"prompt");
+ if(permission!=="granted"||homeRestoreStarted)return;
+ homeRestoreStarted=true;
+ await restoreHomeFile(handle);
+}
 async function restoreLastOpenedFile(){
- if(!pendingHomeRestore)return;
- const restore=pendingHomeRestore;
- pendingHomeRestore=null;
+ if(!pendingHomeRestore||homeRestoreStarted)return pendingHomeRestore;
+ homeRestoreStarted=true;
+ // When possible, request permission directly within the cover click.
+ if(!homeFileHandle)await pendingHomeRestore;
+ if(homeFileHandle)await restoreHomeFile(homeFileHandle,{requestAccess:true});
+}
+async function restoreHomeFile(handle,{requestAccess=false}={}){
  await dbWork(async()=>{
-   // Use the cover gesture to request permission when the handle is already loaded.
-   const handle=homeFileHandle??await restore;
-   if(!handle)return;
    try{
-     await reopenFile(handle,{fromCover:true});
+     if(requestAccess)await reopenFile(handle,{fromCover:true});
+     else await openDb(await handle.getFile(),handle,{fromCover:true});
    }catch{
      index=INTRO;mobileSide=0;
      render();
@@ -919,6 +940,7 @@ async function openDb(file,handle=null,{fromCover=false}={}){
    try{parsed=JSON.parse(text);}catch{throw Error("旧形式のJSONを読み込めませんでした。");}
  }else parsed=decodeBookCsv(text);
  activateDb(validateDb(parsed),file.name||handle?.name,legacy?null:handle,fingerprint(file),fromCover?EPIGRAPH:INTRO);
+ if(fromCover)rememberHomeCover(activeDb.settings.bookDesign);
  dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":fromCover?"":pages.length?"CSVを読み込みました。いちばん新しい記録を表示します。":"CSVを読み込みました。このファイルにはまだ日記がありません。");
  if(!fromCover&&pages.length){
    index=pages.length-1;
@@ -941,6 +963,7 @@ async function writeDb(handle,data){
  catch(error){try{await writable.abort();}catch{}throw error;}
  const stamp=fingerprint(await handle.getFile());
  await rememberSavedFile(handle);
+ rememberHomeCover(data.settings.bookDesign);
  return stamp;
 }
 async function writeNewFile(data,suggestedName){
@@ -1091,11 +1114,12 @@ window.BookshopEditions?.bindEditor(()=>{
  return {title:design.title,author:design.author,cover:design.cover,spine:design.spine,count:editions.length,demo:!activeDb,
   readEpisode:i=>Number.isInteger(i)&&i>=0&&i<editions.length?editions[i].text.slice(0,2):[]};
 });
-applyBookDesign(readGoalsSafe().bookDesign);
+const openingPage=new URLSearchParams(location.search);
+const openingHome=!openingPage.has("page")&&!openingPage.has("episode");
+applyBookDesign((openingHome?readHomeCover():null)??readGoalsSafe().bookDesign);
 for(const button of book.querySelectorAll(".record-tools button"))button.addEventListener("click",()=>setRecordView(button));
 render();
 showCover(true);
-const openingPage=new URLSearchParams(location.search);
 if(openingPage.get("episode")==="8"){
  index=7;mobileSide=1;render();showCover(false);
 }else if(/^(?:9|[1-9]\d+)$/.test(openingPage.get("episode")??"")&&pages[Number(openingPage.get("episode"))-1]?.localStory){
@@ -1103,8 +1127,8 @@ if(openingPage.get("episode")==="8"){
 }else if(openingPage.get("page")==="footprint"){
  index=FOOTPRINT;mobileSide=1;render();showCover(false);
  pageHeading().focus({preventScroll:true});
-}else if(!openingPage.has("page")&&!openingPage.has("episode")){
- pendingHomeRestore=defaultFileHandle().then(handle=>homeFileHandle=handle);
+}else if(openingHome){
+ pendingHomeRestore=preloadHomeFile();
 }
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
