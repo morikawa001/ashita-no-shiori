@@ -41,6 +41,10 @@
    const record=Object.fromEntries(fields.filter(field=>field.value.trim()).map(field=>[
     field.name,field.type==="number"?field.valueAsNumber:field.value.trim()
    ]));
+   if(section==="episode"&&!record.episode){
+    status.textContent="エピソードを入力してから保存してください。";
+    return;
+   }
    try {
     FootprintStore.write(date.value,section,record);
     saveButton.dataset.saveState="accepted";
@@ -49,6 +53,7 @@
     status.textContent="記録を保存できませんでした。";
    }
   });
+  saveButton.disabled=false;
   snapshots.push(()=>[section,{date:date.value,values:Object.fromEntries(fields.map(field=>[field.name,field.value]))}]);
   const previous=draft?.[section];
   if(previous)date.value=previous.date;
