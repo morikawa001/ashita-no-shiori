@@ -1,0 +1,69 @@
+#cover[hidden]+.cover-links{display:none}
+.guide-door{
+ inset-inline:auto calc(50% + 252px);
+ font:inherit;line-height:1.35;cursor:pointer;
+}
+@media(max-width:920px){
+ .cover-links{display:flex;justify-content:center;gap:clamp(5px,2vw,16px);margin:6px auto}
+ .cover-links .bookshop-door{
+  position:static;transform:none;grid-template-columns:25px auto;gap:1px 6px;
+  padding:6px 9px;margin:0;min-height:52px;min-width:0;flex:0 1 188px;
+  text-align:left;justify-items:start;
+ }
+ .cover-links svg{width:25px;height:25px;grid-row:1/3}
+ .cover-links span{font-size:clamp(.74rem,3.4vw,.91rem);letter-spacing:.02em}
+ .cover-links small{font-size:.58rem;letter-spacing:.1em}
+}
+@media(max-width:360px){
+ .cover-links .bookshop-door{grid-template-columns:1fr;justify-items:center;padding-inline:3px}
+ .cover-links svg{display:none}
+ .cover-links span,.cover-links small{justify-self:center}
+}
+body:has(#guide[open]){overflow:hidden}
+#guide{
+ width:min(35rem,calc(100% - 20px));height:min(45rem,calc(100dvh - 28px));
+ max-width:none;max-height:none;overflow:hidden;padding:6px;
+ background:#27483f;border:1px solid #cbae73;border-radius:9px 18px 18px 9px;
+ color:#ffe5b9;font:1rem/1.8 var(--serif);box-shadow:0 20px 70px #080e0bbb;
+}
+#guide[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#guide::backdrop{background:#0a1916b8;backdrop-filter:blur(4px)}
+#guide header,#guide footer,.guide-index{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px}
+#guide h2{font-size:clamp(.93rem,4vw,1.17rem);margin:0;letter-spacing:.04em}
+#guide button,#guide select{cursor:pointer;min-height:44px;font:inherit;color:inherit;border:0;background:none}
+#guide button{font-size:.9rem;padding:0 8px;white-space:nowrap}
+#guide button:disabled{opacity:.42;cursor:default}
+#guide button:enabled:hover{color:white;text-decoration:underline}
+#guide .guide-index{background:#f6dfbf;color:#74464a;font-size:.85rem;border-bottom:1px dashed #996b5366;padding-inline:16px}
+#guide select{font-size:1rem;min-width:0;flex:1;color-scheme:light;color:var(--ink)}
+.guide-paper{
+ min-height:0;overflow:auto;overscroll-behavior:contain;color:var(--ink);color-scheme:light;
+ padding:clamp(16px,4vw,30px) clamp(18px,5vw,38px);
+ background:var(--paper-wash);box-shadow:inset 10px 0 20px -14px #522d23aa;
+ scrollbar-width:thin;scrollbar-color:#ae7367 transparent;overflow-wrap:anywhere;
+ font-size:clamp(.94rem,3.85vw,1.02rem);line-height:1.85;
+}
+.guide-paper h3{font-size:clamp(1.14rem,5vw,1.48rem);line-height:1.55;margin:0 0 .8em;letter-spacing:.04em}
+.guide-paper h3::before{content:"❦";color:#9a5055;margin-right:.45em}
+.guide-paper :is(p,ol,ul,dl,blockquote){margin:0 0 .95em}
+.guide-paper :is(ol,ul){padding-left:1.5em}
+.guide-paper li+li,.guide-paper dt:not(:first-child){margin-top:.7em}
+.guide-paper :is(b,dt),.guide-paper li::marker{color:#834048;font-weight:600}
+.guide-paper dd{margin:0}
+.guide-paper blockquote{border-left:3px solid #c4847b;padding:.5em .9em;background:#fffbef88}
+.guide-paper .guide-note{border-top:1px dashed #a87362aa;padding-top:.85em;margin-bottom:0;color:#35574b}
+#guide footer{padding-top:4px}
+#guide footer>button{border:1px solid #d8b88770;border-radius:24px;min-width:5.7em}
+#guideNumber{font-family:Georgia,serif;letter-spacing:.12em}
+@media(max-height:460px){
+ #guide{height:calc(100dvh - 8px);padding:2px}
+ #guide button,#guide select{min-height:36px}
+}
+
+.guide-progress{display:flex;align-items:center;justify-content:center}
+#guide .reading-hand{position:static;transform:none;padding:0}
+#guide button{-webkit-tap-highlight-color:transparent}
+@media(max-width:360px){
+ #guide footer{padding-inline:2px;gap:2px}
+ #guide footer>button{min-width:4.6em}
+}

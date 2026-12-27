@@ -9,8 +9,9 @@
 <script defer src="illustration.js?v=episode-photo1"></script>
 <script defer src="expanded-story.js"></script>
 <script defer src="pocket-money.js?v=local-ledger1"></script>
-<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js?v=episode-photo1"></script><script defer src="reading-hands.js?v=1"></script><script defer src="book.js?v=hands1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-firebase3"><script defer src="bookshop-member.js?v=member-firebase3"></script><script type="module" src="bookshop-auth.js?v=4"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=episode-photo1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=local-ledger1"><link rel="stylesheet" href="garden.css?v=paper2">
-</head>
+<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js?v=episode-photo1"></script><script defer src="reading-hands.js?v=guide1"></script><script defer src="book.js?v=hands1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-firebase3"><script defer src="bookshop-member.js?v=member-firebase3"></script><script type="module" src="bookshop-auth.js?v=4"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=episode-photo1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=local-ledger1"><link rel="stylesheet" href="garden.css?v=paper2">
+<link rel="stylesheet" href="guide.css?v=1">
+<script defer src="guide.js?v=1"></script></head>
 <body data-firebase-auth-app><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>ログイン中</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -35,6 +36,14 @@
     <button id="openBook" type="button" aria-controls="book" title="表紙をダブルクリック、または2回タップでも開けます">栞の頁を開く</button>
   </div>
 </section>
+<div class="cover-links">
+<button type="button" class="bookshop-door guide-door" aria-haspopup="dialog" aria-controls="guide">
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M24 15Q17 9 5 11v25q11-2 19 4 8-6 19-4V11q-12-2-19 4v25M10 18l9 2m-9 4 9 2m-9 4 9 2m10-1 9-2"/>
+    <path d="M33 3q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7Z" fill="currentColor"/>
+  </svg>
+  <span>使い方・説明書</span><small lang="en">READER’S GUIDE</small>
+</button>
 <a class="bookshop-door" id="bookshopDoor" href="./bookstore.html?v=quiet1">
   <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
     <path d="M5 40h38M8 40V20h32v20M5 20l4-9h30l4 9H5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
@@ -43,6 +52,7 @@
   </svg>
   <span>あひるの古書店へ</span><small lang="en">AHIRU BOOKSHOP</small>
 </a>
+</div>
 <div class="book" id="book" hidden>
 <div class="leaf left epigraph-endpaper" data-epigraph aria-hidden="true" hidden></div>
 <section class="leaf right epigraph-leaf" data-epigraph aria-labelledby="epigraphText" hidden>
@@ -263,7 +273,7 @@
 </div>
 </div>
 <nav aria-label="ページをめくる" class="nav" id="pageNav" hidden><button id="prev" type="button">‹　前の頁</button><span id="count" aria-live="polite"></span><button id="next" type="button">次の頁　›</button></nav>
-<div class="binding-nav" id="bindingNav" hidden><button id="toIntro" type="button" hidden>はじめに戻る</button><button id="toFootprint" type="button" hidden>今日の足あとに戻る</button><button id="toContents" type="button" hidden>目次に戻る</button><button id="closeBook" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-.22em;margin-inline-end:.35em"><path d="M5 18V5a2 2 0 0 1 2-2h12v18H8a3 3 0 0 1 0-6h11M9 3v12m3-8h4m-4 3h4"/></svg>表紙に戻る</button></div>
+<div class="binding-nav" id="bindingNav" hidden><button id="toIntro" type="button" hidden>はじめに戻る</button><button id="toFootprint" type="button" hidden>今日の足あとに戻る</button><button id="toContents" type="button" hidden>目次に戻る</button><button type="button" aria-controls="guide" aria-haspopup="dialog">説明書</button><button id="closeBook" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-.22em;margin-inline-end:.35em"><path d="M5 18V5a2 2 0 0 1 2-2h12v18H8a3 3 0 0 1 0-6h11M9 3v12m3-8h4m-4 3h4"/></svg>表紙に戻る</button></div>
 <p class="spread-turn-tip">白い手をタップして前後のページへ。下向きの手は、続きの目印です。</p>
 <p class="phone-turn-tip">白い手をタップして前後のページへ。下向きの手は、続きの目印です。</p>
 <p class="caption" id="dataCaption">架空の生活メモを原作にした連載見本。第1〜7話は書き下ろし、第8話はGemini生成見本です。</p></main>
@@ -417,5 +427,100 @@
  <button type="button" id="removePicture" hidden>この話の挿絵を外す</button>
  <p role="status" id="cameraStatus"></p>
  <button type="button" id="cameraClose">閉じる</button>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <header>
+    <h2 id="guideTitle">あしたの栞の使い方</h2>
+    <form method="dialog"><button aria-label="説明書を閉じる">閉じる ×</button></form>
+  </header>
+  <label class="guide-index">目次<select id="guideIndex"></select></label>
+  <div class="guide-paper" tabindex="0" role="region" aria-label="説明書の本文">
+    <section>
+      <h3>はじめての一行</h3>
+      <p>おかえりなさい。今日は、どんな一日でしたか。まずは心に残ったことを一つ、書いてみましょう。</p>
+      <blockquote>帰り道、パン屋さんの前で白い猫が日なたぼっこをしていた。</blockquote>
+      <ol>
+        <li>表紙の<b>「栞の頁を開く」</b>を押します。ログインもファイルの作成も不要です。</li>
+        <li>本の右下にある白い手を押して、<b>「今日のエピソード」</b>まで進みます。「はじめに」の設定は後からできます。下向きの白い手を押すと、紙の下の続きが読めます。</li>
+        <li>記録日を確かめ、<b>「心に残ったこと」</b>に一行書きます。タイトルは空欄でも大丈夫です。</li>
+        <li><b>「エピソードを保存」</b>を押し、「エピソードを保存しました」と表示されたら、一話の完成です。</li>
+      </ol>
+      <p class="guide-note">次は右下の手で「目次」へ。日付とタイトルを選ぶと、今書いた一話を読めます。</p>
+    </section>
+    <section hidden>
+      <h3>本のめくり方</h3>
+      <p>パソコンは見開き、スマホは一枚ずつ表示します。スマホでは、同じ日の記録と物語が順に出てきます。</p>
+      <dl>
+        <dt>左と右の白い手</dt><dd>右で次へ、左で前へ。手を一度押します。進める方向だけに手が出ます。</dd>
+        <dt>中央の下向きの指</dt><dd>その紙の下に続きがあります。指を押すか、紙の上を上になぞってください。最後まで読むと指は消えます。</dd>
+        <dt>本の下のボタン</dt><dd>「前の頁」「次の頁」などでも移動できます。見えないときは本の外側を上になぞります。</dd>
+      </dl>
+      <p class="guide-note">迷ったら「表紙に戻る」へ。書きかけのときは、先にその欄の保存ボタンを押しましょう。説明書は閉じると元のページに戻ります。</p>
+    </section>
+    <section hidden>
+      <h3>歩数・体重・食事を残す</h3>
+      <p>「はじめに」と目標のページを過ぎると、<b>「今日の足あと」</b>が開きます。スマホで「今日のエピソード」が見えていたら、左の手で一枚戻ります。</p>
+      <ol>
+        <li><b>記録日</b>を先に選びます。日付を変えると、その日の保存内容に切り替わります。</li>
+        <li>歩数は歩、体重はkgで入力します。朝・昼・夕の食事は「おにぎりとお茶」のように、覚えている範囲で。空欄も残せます。</li>
+        <li><b>「歩数・体重・食事を保存」</b>を押し、「このブラウザーに反映しました」と出たら保存完了です。</li>
+      </ol>
+      <p class="guide-note">足あととエピソードは別々に保存します。両方の日付をそろえると、一話を開いたときにその日の記録も読めます。</p>
+    </section>
+    <section hidden>
+      <h3>言葉と写真を添える</h3>
+      <p>「今日のエピソード」では、同じ日に書いたことを一つの話にまとめられます。</p>
+      <dl>
+        <dt>題をつける</dt><dd>「タイトル」に好きな題を入力します。迷ったら本文を書いてから「本文からタイトルを設定」を押すと、書き出しが題になります。</dd>
+        <dt>声で書く</dt><dd>対応する端末では「マイクで入力」を押し、案内に従ってマイクを許可します。話し終えたら「停止」を押し、文字を確認します。使えないときは直接入力できます。</dd>
+        <dt>写真を添える</dt><dd>見出しのカメラを押して「写真を選ぶ」か「カメラで撮る」を選びます。写真がセピア色の挿絵になります。</dd>
+      </dl>
+      <p class="guide-note">最後に「エピソードを保存」を押すと、本文と挿絵を一緒に残せます。同じ日付で保存すると、その日の内容が更新されます。</p>
+    </section>
+    <section hidden>
+      <h3>読み返す・書き直す</h3>
+      <ol>
+        <li>「今日のエピソード」から右の手で進み、目次の<b>「小さな事件簿」</b>を開きます。スマホでは目次の扉の次に一覧があります。</li>
+        <li>日付とタイトルを探して押します。見本の物語が先に並ぶことがあります。続きは一覧の下の<b>「次の7話」</b>で探せます。</li>
+        <li>別の話を読みたいときは、本の下の<b>「目次に戻る」</b>を押します。</li>
+      </ol>
+      <p>書き直すときは「今日の足あとに戻る」を押し、直したい欄の記録日を選びます。保存済みの文章を確認してから、追記や修正をしてもう一度保存します。</p>
+      <p class="guide-note">目次に並ぶのはエピソードです。歩数や食事だけを保存した日は「今日の足あと」で日付を選んで確認できます。</p>
+    </section>
+    <section hidden>
+      <h3>自分の本に仕立てる</h3>
+      <p>本の下にある「はじめに戻る」から設定を開けます。スマホでは右の手で目標のページに進みます。</p>
+      <dl>
+        <dt>表紙を変える</dt><dd>「はじめに」の下にある「表紙と物語の設定」で、本のタイトルや表紙の色を選び、「設定を保存」を押します。「表紙に戻る」で仕上がりを見られます。</dd>
+        <dt>目標を決める</dt><dd>「今日からの目印」で目標体重、歩数、その月の予算を入力し、「設定を保存」を押します。</dd>
+        <dt>一週間を振り返る</dt><dd>自分の話を開き、記録のページで「体重の推移」や「お小遣いの推移」を選びます。支出は表示された日付を確かめて円で入力し、「反映」を押します。</dd>
+      </dl>
+      <p class="guide-note">「移動の地図」にある見本の道のりは架空です。スマホのGPSや歩数は自動で取り込みません。</p>
+    </section>
+    <section hidden>
+      <h3>記録をなくさないために</h3>
+      <p><b>足あとや自分で書いたエピソードは、今使っている端末のブラウザーに保存されます。</b>次回も同じ端末、同じブラウザーで開きましょう。</p>
+      <ul>
+        <li>別の端末やブラウザーには自動で移りません。会員ログインをしても日記は同期されません。</li>
+        <li>サイトのデータを消したり、プライベートブラウズを終了したりすると、記録を失うことがあります。</li>
+        <li>大切な本文はメモなどにもコピーし、写真の原本は手元に残してください。</li>
+      </ul>
+      <p class="guide-note">「はじめに」の「データファイル」は、CSV形式の本を開いたり保存したりする機能です。「上書き保存」やCSVのダウンロードには、ブラウザーに保存した足あと・自作のエピソード・写真は含まれません。</p>
+    </section>
+    <section hidden>
+      <h3>古書店と物語の見本</h3>
+      <dl>
+        <dt>ほかの物語を読む</dt><dd>表紙の「あひるの古書店へ」を押します。会員ログインを求められたら、画面の案内に従ってください。本棚で気になる本を選ぶと、試し読みができます。</dd>
+        <dt>見本を開く</dt><dd>「今日のエピソード」の下の「物語の見本を開く」から、物語の例を読めます。今はAIによる新しい物語の生成はお休み中です。</dd>
+        <dt>出版を試す</dt><dd>「はじめに」の「出版する（デモ）」は、このタブの本棚に物語の冒頭を並べる体験です。ほかの人には公開されません。試すときは、実名や連絡先を含まない架空の文章を使いましょう。</dd>
+      </dl>
+      <p class="guide-note">自分の一日を書いて読み返すだけなら、会員登録や出版の操作は必要ありません。</p>
+    </section>
+  </div>
+  <footer>
+    <button type="button" id="guidePrev">‹ 前へ</button>
+    <div class="guide-progress"><span id="guideNumber" aria-live="polite"></span></div>
+    <button type="button" id="guideNext">次へ ›</button>
+  </footer>
 </dialog>
 </body></html>

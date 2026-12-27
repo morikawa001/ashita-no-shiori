@@ -1,31 +1,36 @@
 "use strict";
 
+function appendReadingHand(book, direction, label, activate) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "reading-hand hand-" + direction;
+  button.hidden = true;
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" stroke="currentColor" stroke-linejoin="round"
+      d="M4 9h2l4-6q1-1.4 2.2-.5 1 .7.5 2L11.5 8H21a1.65 1.65 0 0 1 0 3.3h-6.4 2.1a1.6 1.6 0 0 1 0 3.2h-1a1.6 1.6 0 0 1 0 3.2h-1a1.6 1.6 0 0 1 0 3.2H10q-2 0-4-2H4Z"/>
+    <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M1.6 9.5v9"/>
+  </svg>`;
+  button.addEventListener("click", activate);
+  book.append(button);
+  return button;
+}
+
+function appendScrollHand(container, leaf) {
+  return appendReadingHand(container, "down", "下の続きを見る", () => {
+    leaf.scrollBy({top: leaf.clientHeight * .75,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+  });
+}
+
 // Keep the controls outside the scrolling paper and the animated page copies.
 function bindReadingHands(book, turn, canTurn) {
   const leaves = [...book.querySelectorAll(":scope > .leaf, :scope > .preview-leaf")];
-  function hand(direction, label, activate) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "reading-hand hand-" + direction;
-    button.hidden = true;
-    button.title = label;
-    button.setAttribute("aria-label", label);
-    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" stroke="currentColor" stroke-linejoin="round"
-        d="M4 9h2l4-6q1-1.4 2.2-.5 1 .7.5 2L11.5 8H21a1.65 1.65 0 0 1 0 3.3h-6.4 2.1a1.6 1.6 0 0 1 0 3.2h-1a1.6 1.6 0 0 1 0 3.2h-1a1.6 1.6 0 0 1 0 3.2H10q-2 0-4-2H4Z"/>
-      <path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M1.6 9.5v9"/>
-    </svg>`;
-    button.addEventListener("click", activate);
-    book.append(button);
-    return button;
-  }
-  const back = hand("left", "前のページへ", () => turn(-1));
-  const forward = hand("right", "次のページへ", () => turn(1));
+  const back = appendReadingHand(book, "left", "前のページへ", () => turn(-1));
+  const forward = appendReadingHand(book, "right", "次のページへ", () => turn(1));
   const hints = leaves.map(leaf => {
-    const down = hand("down", "下の続きを見る", () => {
-      leaf.scrollBy({top: leaf.clientHeight * .75,
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
-    });
+    const down = appendScrollHand(book, leaf);
     leaf.addEventListener("scroll", schedule, {passive:true});
     return {leaf, down};
   });
