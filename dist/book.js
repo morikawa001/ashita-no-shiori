@@ -773,6 +773,7 @@ function makeSizeReference(){
  index=2;
  render();
  const sample=decorativeCopy(book);
+ sample.hidden=false;
  sample.querySelectorAll("[data-contents],[data-intro],[data-footprint],[data-epigraph]").forEach(leaf=>leaf.remove());
  sample.querySelector(".route-panel").remove();
  sample.querySelector(".sample-source").remove();
