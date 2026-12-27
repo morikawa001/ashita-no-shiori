@@ -1,6 +1,6 @@
 "use strict";
 // Paper shows through the light areas. Two engraved line directions build up shadows.
-async function engravePhoto(file){
+async function engravePhoto(file,format="image/png"){
  if(!/^image\/(jpeg|png|webp|avif|heic|heif)$/i.test(file.type)||!file.size||file.size>25*1024*1024)
   throw Error("25 MB以下の写真を選んでください。JPEGまたはPNGをおすすめします。");
  const canvas=document.createElement("canvas");
@@ -49,24 +49,36 @@ async function engravePhoto(file){
   }
  }
  ctx.putImageData(frame,0,0);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,format,.85));
  if(!blob)throw Error("挿絵を作れませんでした。小さな写真をお試しください。");
  return blob;
 }
 
+function showInkPlate(plate,url){
+ const image=plate.querySelector("img");
+ plate.hidden=!url;
+ if(url){image.src=url;plate.href=url}
+ else{image.removeAttribute("src");plate.removeAttribute("href")}
+}
+
+function episodeInk(value){
+ return typeof value==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:"";
+}
+
 function createIllustrations({el,reveal}){
  const plates=new Map();
- const dialog=el("cameraDialog"),plate=el("inkPlate"),image=plate.querySelector("img");
+ const dialog=el("cameraDialog"),plate=el("inkPlate");
  const remove=el("removePicture"),status=el("cameraStatus"),open=el("cameraOpen");
  const choices=[[el("takePicture"),el("cameraCapture")],[el("choosePicture"),el("cameraLibrary")]];
- let current=null,job=0;
+ const episodeDate=el("footprintEpisodeDate");
+ const episodePhoto=el("footprintEpisodePhoto");
+ const episodePlate=el("footprintInkPlate");
+ let current=null,target=null,job=0;
  function show(page){
   current=page;
-  const url=plates.get(page);
-  plate.hidden=!url;
-  remove.hidden=!url;
-  if(url){image.src=url;plate.href=url}
-  else{image.removeAttribute("src");plate.removeAttribute("href")}
+  const saved=page?.footprintStory?episodeInk(page.illustration):"";
+  plate.download=saved?"episode-illustration.jpg":"illustration.png";
+  showInkPlate(plate,saved||plates.get(page));
  }
  function discard(page){
   if(plates.has(page))URL.revokeObjectURL(plates.get(page));
@@ -76,27 +88,62 @@ function createIllustrations({el,reveal}){
   for(const [button] of choices)button.disabled=value;
   remove.disabled=value;
  }
- open.addEventListener("click",()=>{
-  if(!current)return;
-  status.textContent=plates.has(current)?"新しい写真を選ぶと、この話の挿絵が置き換わります。":"";
+ function openDialog(context,hasPhoto){
+  target=context;
+  remove.hidden=!hasPhoto;
+  status.textContent=hasPhoto?"新しい写真を選ぶと、挿絵が置き換わります。":"";
+  el("cameraNote").textContent=context.date
+   ?"写真を端末内でセピアの版画風に仕上げます。「エピソードを保存」で挿絵もこのブラウザーに保存します。"
+   :"写真を端末内でセピアの版画風に仕上げ、この話の右頁に添えます。写真も挿絵も送信せず、CSVや出版作品には含めません。";
   dialog.showModal();
+ }
+ function setEpisodePhoto(url){
+  episodePhoto.value=url;
+  episodePhoto.dispatchEvent(new Event("input",{bubbles:true}));
+  showInkPlate(episodePlate,url);
+ }
+ open.addEventListener("click",()=>{
+  if(current)openDialog({page:current},plates.has(current));
+ });
+ const episodeOpen=el("footprintCameraOpen");
+ episodeOpen.addEventListener("click",()=>{
+  if(episodeDate.reportValidity())openDialog({date:episodeDate.value},Boolean(episodeInk(episodePhoto.value)));
  });
  el("cameraClose").addEventListener("click",()=>dialog.close());
  dialog.addEventListener("close",()=>{job++;processing(false)});
  remove.addEventListener("click",()=>{
-  discard(current);show(current);dialog.close();
+  if(target.date){
+   if(target.date===episodeDate.value)setEpisodePhoto("");
+  }else{
+   discard(target.page);show(current);
+  }
+  dialog.close();
  });
  for(const [button,input] of choices){
   button.addEventListener("click",()=>input.click());
   input.addEventListener("change",async()=>{
    const file=input.files[0];
    input.value="";
-   if(!file||!dialog.open||!current)return;
-   const page=current,ticket=++job;
+   if(!file||!dialog.open||!target)return;
+   const {date,page}=target,ticket=++job;
    processing(true);
    status.textContent="挿絵を仕上げています…";
    try{
-    const ink=await engravePhoto(file);
+    const ink=await engravePhoto(file,date?"image/jpeg":"image/png");
+    if(date){
+     const url=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(reader.error);
+      reader.readAsDataURL(ink);
+     });
+     if(ticket!==job||!dialog.open||date!==episodeDate.value)return;
+     setEpisodePhoto(url);
+     dialog.close();
+     episodePlate.focus({preventScroll:true});
+     episodePlate.scrollIntoView({block:"nearest"});
+     return;
+    }
     if(ticket!==job||!dialog.open||page!==current)return;
     const url=URL.createObjectURL(ink);
     discard(page);

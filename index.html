@@ -6,10 +6,10 @@
 <script defer src="book-settings.js?v=settings-save1"></script>
 <script defer src="book-drive.js"></script>
 <link rel="stylesheet" href="illustration.css?v=plate2">
-<script defer src="illustration.js"></script>
+<script defer src="illustration.js?v=episode-photo1"></script>
 <script defer src="expanded-story.js"></script>
 <script defer src="pocket-money.js?v=local-ledger1"></script>
-<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js?v=episode-in-book1"></script><script defer src="book.js?v=contents-gestures1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-firebase3"><script defer src="bookshop-member.js?v=member-firebase3"></script><script type="module" src="bookshop-auth.js?v=4"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=episode-in-book1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=local-ledger1"></head>
+<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js?v=episode-photo1"></script><script defer src="book.js?v=contents-gestures1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-firebase3"><script defer src="bookshop-member.js?v=member-firebase3"></script><script type="module" src="bookshop-auth.js?v=4"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=episode-photo1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=local-ledger1"></head>
 <body data-firebase-auth-app><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>ログイン中</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -198,12 +198,22 @@
   </form>
 </section>
 <section class="leaf right" data-footprint aria-labelledby="footprintEpisodeTitle" hidden>
-  <h2 id="footprintEpisodeTitle" tabindex="-1">今日のエピソード</h2>
+  <div class="record-heading">
+    <h2 id="footprintEpisodeTitle" tabindex="-1">今日のエピソード</h2>
+    <button id="footprintCameraOpen" class="twin-camera" type="button" aria-label="エピソードに写真の挿絵を添える" aria-haspopup="dialog" title="写真から挿絵を作る">
+      <svg width="28" height="26" viewBox="0 0 28 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M3 7h5l2-3h8l2 3h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+        <circle cx="14" cy="15" r="5"/><path d="M22 11h2"/>
+      </svg>
+    </button>
+  </div>
   <form class="footprint-form" id="footprintEpisodeForm" method="dialog">
     <label>記録日 <input id="footprintEpisodeDate" type="date" required></label>
     <p id="footprintEpisodeNumber" aria-live="polite"></p>
     <label>タイトル <input name="title" type="text" maxlength="84"></label>
     <label>心に残ったこと <textarea name="episode" rows="7"></textarea></label>
+    <input id="footprintEpisodePhoto" type="hidden" name="illustration">
+    <a hidden id="footprintInkPlate" class="ink-plate" download="episode-illustration.jpg" title="挿絵を保存"><img alt="エピソードの版画風の挿絵（押すと保存）"></a>
     <button id="footprintTitleFromText" class="goal-save" type="button">本文からタイトルを設定</button>
     <div class="db-actions" aria-label="端末内の音声入力">
       <button id="episodeMicStart" type="button" disabled>マイクで入力</button>
