@@ -1,5 +1,7 @@
 # Gemini 連載生成：ローカル実証版
 
+現在、Geminiでの物語生成は工事中です。ローカル版では固定の見本モード、公開版では生成・編集済みの第8話を利用できます。以下のAPI設定手順は再開後の参照用です。
+
 GitHub Pagesは静的なので、APIキーはJavaScript・HTML・Git・ブラウザー保存に入れません。
 Node.js 18以上で `node server/story-server.cjs` を実行し、http://127.0.0.1:8765/ を開いて「はじめに」の生成試作を選びます。
 キーがない場合は固定見本のみ。Gemini接続を試す場合はGoogle AI Studioで自分のAPIキーを取得し、安全なローカル環境変数 GEMINI_API_KEY としてサーバープロセスに設定してください。必要なら GEMINI_MODEL でモデル変更。キーをチャット・公開リポジトリ・ログへ貼らないでください。

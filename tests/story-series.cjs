@@ -11,12 +11,12 @@ const {mockDraft}=require("../server/story-server.cjs");
    await page.route("**/*",route=>{
     const url=new URL(route.request().url());
     if(url.origin!=="http://127.0.0.1:8766")return route.abort();
-    if(url.pathname==="/api/story/status")return route.fulfill({json:{geminiAvailable:true}});
+    if(url.pathname==="/api/story/status")return route.fulfill({json:{geminiAvailable:false,geminiUnderMaintenance:true}});
     if(url.pathname==="/api/story/generate"){
      const input=route.request().postDataJSON();
      requests.push(input);
      assert.deepEqual(Object.keys(input).sort(),["event","mode","moods"]);
-     if(input.mode==="gemini")return route.fulfill({status:502,json:{error:"Gemini API HTTP 503"}});
+     assert.equal(input.mode,"mock");
      return route.fulfill({json:{...mockDraft(input),provider:"mock"}});
     }
     return route.fulfill({path:"dist"+url.pathname});
@@ -62,16 +62,10 @@ const {mockDraft}=require("../server/story-server.cjs");
    await note.fill("架空の個人メモ");
    await go();
    assert.equal(await input.inputValue(),"2027-01-05");
-   assert.equal(await page.locator("#mode").inputValue(),"gemini");
-   await click("generate");
-   await page.locator("#readInBook").waitFor();
-   assert.equal(await page.locator("#addStory").isVisible(),false);
-   await click("readInBook");
-   assert.equal(await page.locator("#story").textContent(),"雨音の結び目");
-   if(width<740)await click("prev");
-   assert.equal(await page.locator("#record").isVisible(),true);
-   assert.equal(await page.locator("#localStoryRecord").isVisible(),false);
-   await click("toFootprint");
+   assert.equal(await page.locator("#mode").inputValue(),"mock");
+   assert.equal(await page.locator('#mode option[value="gemini"]').isDisabled(),true);
+   assert.match(await page.locator("#connection").textContent(),/工事中/);
+   await page.getByRole("link",{name:"今日の足あとを再編集する"}).click();
    assert.equal(await page.locator('textarea[name=episode]').inputValue(),"架空の個人メモ");
    await go();
    for(const [day,n] of [["2027-01-05",9],["2027-01-12",10]]){
@@ -169,7 +163,7 @@ const {mockDraft}=require("../server/story-server.cjs");
    await click("generate");
    assert.match(await page.locator("#status").textContent(),/すでに/);
    assert.equal(await page.evaluate(()=>StorySeries.read().length),2);
-   assert.equal(requests.length,3);
+   assert.equal(requests.length,2);
    const stories=await page.evaluate(()=>StorySeries.read());
    assert.deepEqual(Object.keys(stories[0]).sort(),["continuity","date","event","paragraphs","provider","title"]);
    assert.doesNotMatch(JSON.stringify(stories),/個人メモ|架空の朝食|別の日の昼食/);

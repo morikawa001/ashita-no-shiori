@@ -2,6 +2,7 @@ const http=require('node:http'), fs=require('node:fs/promises'), path=require('n
 const root=path.resolve(__dirname,'../dist'), port=Number(process.env.STORY_PORT||8765);
 const model=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
 const key=process.env.GEMINI_API_KEY||'';
+const geminiUnderMaintenance=true;
 const facts=Object.freeze({walk:'架空の町の川沿いを散歩して、小さな店の窓に青いリボンを見かけた。',rest:'雨の日。家でお茶を飲みながら、前の日に見つけた紙片を読み直した。',shop:'路地裏の古書店に立ち寄り、時計の絵が描かれた栞を見つけた。'});
 const continuity='青い糸と、白紙の手紙の第一章第7話まで。古書店には匿名の人々がその日の一行を残す箱がある。あなたも「出かけなかった日が、いちばんの手がかりでした」と書いた。帰り道、いつも暗い時計屋に明かりがつき、ガラス戸に四つの結び目を見つけた。未回収の伏線は四つの結び目。';
 const moodKeys=['mystery','romCom','lyrical','historical'];
@@ -38,7 +39,7 @@ function handler(req,res) {
  const host=req.headers.host;
  if(host!=='127.0.0.1:'+port&&host!=='localhost:'+port){json(403,{error:'ローカル専用です。'});return;}
  const url=new URL(req.url,'http://'+host);
- if(req.method==='GET'&&url.pathname==='/api/story/status'){json(200,{geminiAvailable:!!key,model});return;}
+ if(req.method==='GET'&&url.pathname==='/api/story/status'){json(200,{geminiAvailable:!geminiUnderMaintenance&&!!key,geminiUnderMaintenance,model});return;}
  if(req.method==='POST'&&url.pathname==='/api/story/generate'){
   if(req.headers.origin!=='http://'+host||!req.headers['content-type']?.startsWith('application/json')){json(403,{error:'同一のローカル画面から実行してください。'});return;}
   let bytes=0, parts=[];
@@ -46,6 +47,7 @@ function handler(req,res) {
   req.on('end',async()=>{
    if(bytes>4096){json(413,{error:'入力が大きすぎます。'});return;}
    let input;try{input=validate(JSON.parse(Buffer.concat(parts).toString('utf8')))}catch{json(400,{error:'架空の出来事と作風のみ選択してください。'});return;}
+   if(input.mode==='gemini'&&geminiUnderMaintenance){json(503,{error:'Geminiでの物語生成は工事中です。'});return;}
    if(input.mode==='gemini'&&(liveBusy||Date.now()-lastLive<10000)){json(429,{error:'少し待ってから再試行してください。'});return;}
    if(input.mode==='gemini'){liveBusy=true;lastLive=Date.now();}
    try{json(200,await generate(input));}catch(e){json(502,{error:e instanceof SyntaxError?'生成結果を読み取れませんでした。':(e.message.startsWith('Gemini')||e.message.startsWith('物語')||e.message.startsWith('モデル')?e.message:'生成できませんでした。通信または設定を確認してください。')});}

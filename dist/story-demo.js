@@ -33,9 +33,12 @@
    if(!response.ok)throw Error();
    return response.json();
   }).then(data=>{
-   mode.options[1].disabled=!data.geminiAvailable;
-   if(data.geminiAvailable)mode.value="gemini";
-   connection.textContent=data.geminiAvailable?"Gemini接続準備済み（架空素材のみ）":"Gemini未設定。見本モードは利用できます。";
+   const maintenance=data.geminiUnderMaintenance!==false;
+   const available=!maintenance&&data.geminiAvailable;
+   mode.options[1].disabled=!available;
+   mode.options[1].textContent=maintenance?"Gemini API（工事中）":"Gemini API";
+   mode.value=available?"gemini":"mock";
+   connection.textContent=maintenance?"Geminiでの物語生成は工事中です。見本モードは利用できます。":available?"Gemini接続準備済み（架空素材のみ）":"Gemini未設定。見本モードは利用できます。";
    generate.disabled=false;
   }).catch(()=>{connection.textContent="生成サーバーを起動してください。"});
  }else{
@@ -73,7 +76,7 @@
    });
    const data=await response.json();
    if(!response.ok){
-    if(input.mode==="gemini"&&(response.status===503||/HTTP 503\b/.test(data.error??""))){
+    if(input.mode==="gemini"&&/HTTP 503\b/.test(data.error??"")){
      show(EpisodeEight.sample,"固定見本・試読用");
      episodeNumber=8;
      read.hidden=false;

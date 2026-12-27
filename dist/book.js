@@ -523,8 +523,9 @@ function cleanAfter(node,name,ms,done,remove=true){
  node.addEventListener("animationcancel",end);
  timer=setTimeout(finish,ms+120);
 }
-function openBook(){
- if(!closed||busy)return;
+async function openBook(){
+ if(!closed||busy||dbBusy)return;
+ await restoreLastOpenedFile();
  if(motion.matches){
    showCover(false);
    pageHeading().focus({preventScroll:true});
@@ -871,6 +872,33 @@ async function recentFileHandle(mode, action){
 }
 const rememberOpenedFile=handle=>recentFileHandle("readwrite",store=>
  handle?store.put(handle,"last-opened"):store.delete("last-opened"));
+const lastOpenedFile=()=>recentFileHandle("readonly",store=>store.get("last-opened"));
+let pendingHomeRestore=null, homeFileHandle=null;
+async function restoreLastOpenedFile(){
+ if(!pendingHomeRestore)return;
+ const restore=pendingHomeRestore;
+ pendingHomeRestore=null;
+ await dbWork(async()=>{
+   // Use the cover gesture to request permission when the handle is already loaded.
+   const handle=homeFileHandle??await restore;
+   if(!handle)return;
+   try{
+     await reopenFile(handle);
+   }catch{
+     index=INTRO;mobileSide=0;
+     render();
+     dbInfo("前回のファイルを開けませんでした。「ファイルを開く」から選び直してください。");
+   }
+ });
+}
+async function reopenFile(handle,beforeOpen){
+ if(await handle.requestPermission({mode:"read"})!=="granted"){
+   throw Error("前回のファイルへのアクセスが許可されませんでした。");
+ }
+ const file=await handle.getFile();
+ beforeOpen?.();
+ await openDb(file,handle);
+}
 async function openDb(file,handle=null){
  if(!file||file.size>maxDbBytes)throw Error("10 MB以下のデータファイルを選んでください。");
  const text=(await file.text()).replace(/^\uFEFF/,"");
@@ -942,7 +970,7 @@ function bindDb(){
    opener.showModal();
    const initialFocus=document.activeElement;
    prepare();
-   const handle=await recentFileHandle("readonly",store=>store.get("last-opened"));
+   const handle=await lastOpenedFile();
    if(!handle||!opener.open||session!==openSession)return;
    recentHandle=handle;
    recentButton.textContent=handle.name;
@@ -954,12 +982,7 @@ function bindDb(){
    const handle=recentHandle;
    dbWork(async()=>{
      try{
-       if(await handle.requestPermission({mode:"read"})!=="granted"){
-         throw Error("前回のファイルへのアクセスが許可されませんでした。");
-       }
-       const file=await handle.getFile();
-       opener.close();
-       await openDb(file,handle);
+       await reopenFile(handle,()=>opener.close());
      }catch(error){
        if(!opener.open)opener.showModal();
        openStatus.textContent=error?.name==="NotFoundError"
@@ -1059,6 +1082,8 @@ if(openingPage.get("episode")==="8"){
 }else if(openingPage.get("page")==="footprint"){
  index=FOOTPRINT;mobileSide=1;render();showCover(false);
  pageHeading().focus({preventScroll:true});
+}else if(!openingPage.has("page")&&!openingPage.has("episode")){
+ pendingHomeRestore=lastOpenedFile().then(handle=>homeFileHandle=handle);
 }
 syncCoverHeight();
 const sizeWatch=new ResizeObserver(syncCoverHeight);
