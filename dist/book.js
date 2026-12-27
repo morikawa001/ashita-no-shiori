@@ -819,7 +819,7 @@ const fileTypes=[{description:"あしたの栞 CSV",accept:{"text/csv":[".csv"]}
 const openTypes=[...fileTypes,{description:"旧形式のJSON",accept:{"application/json":[".json"]}}];
 const locked=()=>busy||dbBusy;
 const {bindGoals,bindBookDesign,applyBookDesign,normalizeBookDesign,readGoalsSafe,refreshingGoals}=createSettings({
- el,cover,currentDb:()=>activeDb,locked,markDirty(){dbDirty=true;updateDbButtons();}
+ el,cover,currentDb:()=>activeDb,locked,saveDbSettings
 });
 const homeCoverKey="ashita-no-shiori.last-file-cover.v1";
 function readHomeCover(){
@@ -976,6 +976,47 @@ async function writeNewFile(data,suggestedName){
  downloadDb(data,suggestedName);
  return {handle:null,stamp:null,name:suggestedName};
 }
+const csvName=()=>dbName?dbName.replace(/\.(csv|json)$/i,"")+".csv":"ashita-no-shiori.csv";
+async function overwriteDb(){
+ const button=el("dbSave");
+ button.dataset.saveState="pending";
+ try{
+   if(fileHandle.requestPermission&&await fileHandle.requestPermission({mode:"readwrite"})!=="granted"){
+     throw Error("ファイルへの書き込みが許可されませんでした。「保存場所を指定」で別ファイルに保存できます。");
+   }
+   if(fingerprint(await fileHandle.getFile())!==fileStamp)throw Error("別の場所で更新されたため、上書きしませんでした。「保存場所を指定」で別ファイルに保存できます。");
+   fileStamp=await writeDb(fileHandle,activeDb);
+   dbDirty=false;
+   button.dataset.saveState="accepted";
+   dbInfo("ファイルに上書き保存しました。");
+ }finally{
+   if(button.dataset.saveState==="pending")delete button.dataset.saveState;
+ }
+}
+async function saveDbSettings(settings,status){
+ await dbWork(async()=>{
+   activeDb.settings=settings;
+   dbDirty=true;
+   updateDbButtons();
+   status.textContent="CSVに保存しています…";
+   try{
+     if(fileHandle)await overwriteDb();
+     else{
+       const result=await writeNewFile(activeDb,csvName());
+       if(!result.handle){
+         status.textContent="設定を含むCSVのダウンロードを開始しました。";
+         return;
+       }
+       dbName=result.name;fileHandle=result.handle;fileStamp=result.stamp;dbDirty=false;
+       dbInfo("選んだ場所に保存しました。");
+     }
+     status.textContent="設定をCSVに保存しました。";
+   }catch(error){
+     status.textContent=error?.name==="AbortError"?"保存をキャンセルしました。設定はCSVに保存されていません。":
+      error?.message||"設定をCSVに保存できませんでした。";
+   }
+ });
+}
 
 // Direct cloud import is opt-in. Only configuration is persisted, never access tokens.
 function bindDb(){
@@ -1064,7 +1105,6 @@ function bindDb(){
   delete settings.pocketYen;
   return {format:dbFormat,version:1,settings,records,pages:pages.filter(page=>!page.localStory)};
  };
- const csvName=()=>dbName?dbName.replace(/\.(csv|json)$/i,"")+".csv":"ashita-no-shiori.csv";
  el("dbSaveAs").addEventListener("click",()=>{
    if(dbBusy||busy)return;
    const native=typeof window.showSaveFilePicker==="function";
@@ -1088,17 +1128,7 @@ function bindDb(){
  });
  el("dbSave").addEventListener("click",()=>dbWork(async()=>{
    if(!activeDb||!fileHandle)return;
-   const button=el("dbSave");
-   button.dataset.saveState="pending";
-   try{
-     if(fingerprint(await fileHandle.getFile())!==fileStamp)throw Error("別の場所で更新されたため、上書きしませんでした。「保存場所を指定」で別ファイルに保存できます。");
-     fileStamp=await writeDb(fileHandle,activeDb);
-     dbDirty=false;
-     button.dataset.saveState="accepted";
-     dbInfo("ファイルに上書き保存しました。");
-   }finally{
-     if(button.dataset.saveState==="pending")delete button.dataset.saveState;
-   }
+   await overwriteDb();
  }));
  window.addEventListener("beforeunload",event=>{if(dbDirty){event.preventDefault();event.returnValue="";}});
  updateDbButtons();

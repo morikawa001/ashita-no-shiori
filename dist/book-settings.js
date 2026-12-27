@@ -1,15 +1,12 @@
 "use strict";
-function createSettings({el,cover,currentDb,locked,markDirty}){
+function createSettings({el,cover,currentDb,locked,saveDbSettings}){
 const {monthKey}=BookCsv;
 let refreshingGoals=()=>{};
-function commit(settings,status){
+async function commit(settings,status){
  if(locked()){status.textContent="処理中です。終了後にもう一度保存してください。";return false;}
  const db=currentDb();
- if(db){
-   db.settings=settings;
-   markDirty();
-   status.textContent="設定を反映しました。CSVは未保存です。";
- }else{
+ if(db)await saveDbSettings(settings,status);
+ else{
    localStorage.setItem(settingsKey,JSON.stringify(settings));
    status.textContent="このブラウザーに設定を保存しました。";
  }
@@ -31,14 +28,14 @@ function bindGoals(){
    const stored=readGoalsSafe();
    weight.value=stored.weight??"";
    steps.value=stored.steps??"";
-   el("goalNote").textContent=currentDb()?"設定を入力したあと、左のデータファイルの保存ボタンでファイルに書き込みます。":"ファイルを開いていないときは、このブラウザーに保存します。";
+   el("goalNote").textContent=currentDb()?"「設定を保存」でCSVに書き込みます。":"ファイルを開いていないときは、このブラウザーに保存します。";
    status.textContent="";
    showBudget();
  };
  refreshingGoals();
  month.addEventListener("input",showBudget);
  form.addEventListener("input",()=>{status.textContent="";});
- form.addEventListener("submit",event=>{
+ form.addEventListener("submit",async event=>{
    event.preventDefault();
    month.setCustomValidity(monthKey.test(month.value)?"":"対象月を YYYY-MM の形式で入力してください。");
    if(!form.reportValidity())return;
@@ -47,7 +44,7 @@ function bindGoals(){
      if(budget.value==="")delete budgets[month.value];
      else budgets[month.value]=budget.value;
      const settings={...readGoalsSafe(),weight:weight.value,steps:steps.value,budgets};
-     commit(settings,status);
+     await commit(settings,status);
    } catch {status.textContent="設定を保存できませんでした。";}
  });
 }
@@ -105,7 +102,7 @@ function bindBookDesign(){
  el("bookDesignOpen").addEventListener("click",()=>{
    if(locked())return;
    populate(normalizeBookDesign(readGoalsSafe().bookDesign));
-   el("bookDesignScope").textContent=currentDb()?"CSVに残すには、反映したあとデータファイルの「保存場所を指定」または「上書き保存」をお使いください。Driveへの自動保存はしません。":"このブラウザー内に保存します。CSVに含めるには、あとで「保存場所を指定」をお使いください。";
+   el("bookDesignScope").textContent=currentDb()?"「設定を保存」でCSVに書き込みます。元のファイルに書き込めない場合は、保存先を選びます。":"このブラウザー内に保存します。CSVに含めるには、あとで「保存場所を指定」をお使いください。";
    status.textContent="";
    modal.showModal();
  });
@@ -115,15 +112,14 @@ function bindBookDesign(){
    status.textContent="初期値を表示しました。「設定を保存」で確定します。";
  });
  form.addEventListener("input",()=>{status.textContent="";preview();});
- form.addEventListener("submit",e=>{
+ form.addEventListener("submit",async e=>{
    e.preventDefault();
    const d=read(), settings={...readGoalsSafe()};
    if(!d.title&&!d.author&&d.cover===baseCoverColor&&d.spine===baseSpineColor&&Object.values(d.moods).every(v=>v===50))delete settings.bookDesign;
    else settings.bookDesign=d;
    try{
-     if(!commit(settings,status))return;
+     if(!await commit(settings,status))return;
      applyBookDesign(d);
-     populate(d);
    }catch{
      status.textContent="設定を保存できませんでした。";
    }
