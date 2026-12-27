@@ -828,13 +828,15 @@ function updateDbButtons(){
  const name=activeDb?(dbName||"新しいデータファイル"):"見本を表示中";
  const lastDate=pages.length?records[pages.length+5]?.[0]:"";
  const recap=activeDb?(lastDate?"｜最新 "+local(lastDate):"｜日記なし"):"";
- el("dbName").textContent=name+recap+(dbDirty?"（未保存）":"");
+ const prefix=activeDb&&dbAutoLoaded?"自動読み込み：":"";
+ el("dbName").textContent=prefix+name+recap+(dbDirty?"（未保存）":"");
 }
-let dbName="";
+let dbName="", dbAutoLoaded=false;
 function activateDb(data,name,handle,stamp,openingIndex=INTRO){
  if(data.pages!==pages)illustrations.clear();
  pocket.reset();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
+ dbAutoLoaded=openingIndex===EPIGRAPH;
  delete el("dbSave").dataset.saveState;
  records=data.records;pages=data.pages;index=openingIndex;mobileSide=0;
  refreshingGoals();
@@ -916,8 +918,8 @@ async function openDb(file,handle=null,{fromCover=false}={}){
  if(legacy){
    try{parsed=JSON.parse(text);}catch{throw Error("旧形式のJSONを読み込めませんでした。");}
  }else parsed=decodeBookCsv(text);
- activateDb(validateDb(parsed),file.name,legacy?null:handle,fingerprint(file),fromCover?EPIGRAPH:INTRO);
- dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":pages.length?(fromCover?"CSVを読み込みました。":"CSVを読み込みました。いちばん新しい記録を表示します。"):"CSVを読み込みました。このファイルにはまだ日記がありません。");
+ activateDb(validateDb(parsed),file.name||handle?.name,legacy?null:handle,fingerprint(file),fromCover?EPIGRAPH:INTRO);
+ dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":fromCover?"":pages.length?"CSVを読み込みました。いちばん新しい記録を表示します。":"CSVを読み込みました。このファイルにはまだ日記がありません。");
  if(!fromCover&&pages.length){
    index=pages.length-1;
    mobileSide=0;
