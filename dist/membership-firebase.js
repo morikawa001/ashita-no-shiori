@@ -15,6 +15,7 @@ const passwordToggle = document.querySelector("#memberPasswordToggle");
 const status = document.querySelector("#membershipStatus");
 const buttons = [...document.querySelectorAll("#memberAuthForm button, #memberCreate, #memberReset, #memberLeave")];
 const origin = new URLSearchParams(window.location.search).get("from");
+const entryRequired = new URLSearchParams(window.location.search).get("entry") === "required";
 const store = "./bookstore.html?v=ahiru-bookshop";
 const next = origin === "counter" ? store + "#checkout-counter" : store;
 const backLink = document.querySelector("#memberBack");
@@ -25,6 +26,11 @@ backLink.href = origin === "cover" ? "./index.html?v=boundaries" : next;
 enterLink.href = next;
 guestLink.href = next;
 if (origin === "cover") backLink.querySelector("span:last-child").textContent = "表紙に戻る";
+if (entryRequired) {
+  backLink.href = "./index.html?v=boundaries";
+  backLink.querySelector("span:last-child").textContent = "表紙に戻る";
+}
+guestLink.hidden = true;
 passwordToggle.addEventListener("click", () => {
   const showing = passwordInput.type === "password";
   passwordInput.type = showing ? "text" : "password";

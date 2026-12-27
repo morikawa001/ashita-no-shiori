@@ -21,6 +21,7 @@
 .member-page{
  background:radial-gradient(ellipse at 51% 11%,#514c36,#28372b 42%,#142019 77%,#101812) fixed;
 }
+.shop-room[data-auth-pending]{visibility:hidden}
 .member-entry{
  width:min(100%,32rem);margin:clamp(1.6rem,6vw,5rem) auto 2rem;text-align:center;
 }
