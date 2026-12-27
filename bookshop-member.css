@@ -63,15 +63,16 @@ button.member-pass{text-decoration:underline}
 .member-auth-form{display:grid;grid-template-columns:1fr;gap:.48rem;width:min(100%,22rem);margin:0 auto;text-align:left}
 .member-auth-form label{font-size:.86rem;color:#f4e4c0;margin-top:.25rem}
 .member-auth-form input{box-sizing:border-box;width:100%;min-height:44px;padding:.55rem .7rem;border:1px solid #b99a66;border-radius:4px;background:#f6f0e2;color:#211d17;font:inherit}
-.member-password-field{display:flex;align-items:stretch;width:100%}
-.member-password-field input{min-width:0;border-radius:4px 0 0 4px}
-.member-password-toggle{display:grid;place-items:center;min-width:3.1rem;padding:.4rem .65rem;border:1px solid #b99a66;border-left:0;border-radius:0 4px 4px 0;background:#e8dcc2;color:#302719;cursor:pointer}
+.member-password-field{display:flex;align-items:stretch;width:100%;border:1px solid #b99a66;border-radius:4px;background:#f6f0e2}
+.member-auth-form .member-password-field input{min-width:0;border:0;border-radius:4px 0 0 4px;background:transparent}
+.member-password-field:focus-within{outline:2px solid #ebcf91;outline-offset:2px}
+.member-password-toggle{display:grid;place-items:center;min-width:2.8rem;padding:.35rem .55rem;border:0;border-radius:0 4px 4px 0;background:transparent;color:#51472f;cursor:pointer}
 .member-password-toggle svg{display:block;width:1.2rem;height:1.2rem}
 .member-password-toggle .password-eye-closed{display:none}
 .member-password-toggle[data-visible="true"] .password-eye-open{display:none}
 .member-password-toggle[data-visible="true"] .password-eye-closed{display:block}
-.member-password-toggle:hover{background:#f1e6cf}
-.member-password-toggle:focus-visible{position:relative;z-index:1;outline:2px solid #ebcf91;outline-offset:2px}
+.member-password-toggle:hover{color:#211d17}
+.member-password-toggle:focus-visible{position:relative;z-index:1;outline:0}
 .member-auth-form input:focus-visible{outline:2px solid #ebcf91;outline-offset:2px}
 .member-auth-form button{margin-top:.55rem}
 .member-auth-secondary{margin-top:.25rem}
