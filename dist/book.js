@@ -848,6 +848,29 @@ async function dbWork(action){
 }
 function canLeaveDb(){return !dbDirty||window.confirm("現在のファイルに未保存の変更があります。保存せずに切り替えますか？");}
 const fingerprint=file=>file.lastModified+":"+file.size;
+async function recentFileHandle(mode, action){
+ let db;
+ try{
+   db=await new Promise((resolve,reject)=>{
+     const request=indexedDB.open("ashita-no-shiori-files",1);
+     request.onupgradeneeded=()=>request.result.createObjectStore("files");
+     request.onsuccess=()=>resolve(request.result);
+     request.onerror=()=>reject(request.error);
+   });
+   return await new Promise((resolve,reject)=>{
+     const transaction=db.transaction("files",mode);
+     const request=action(transaction.objectStore("files"));
+     transaction.oncomplete=()=>resolve(request.result??null);
+     transaction.onabort=()=>reject(transaction.error);
+   });
+ }catch{
+   return null;
+ }finally{
+   db?.close();
+ }
+}
+const rememberOpenedFile=handle=>recentFileHandle("readwrite",store=>
+ handle?store.put(handle,"last-opened"):store.delete("last-opened"));
 async function openDb(file,handle=null){
  if(!file||file.size>maxDbBytes)throw Error("10 MB以下のデータファイルを選んでください。");
  const text=(await file.text()).replace(/^\uFEFF/,"");
@@ -865,7 +888,7 @@ async function openDb(file,handle=null){
    pageHeading().focus({preventScroll:true});
    window.scrollTo(0,0);
  }else el("dbName").focus({preventScroll:true});
-
+ await rememberOpenedFile(handle);
 }
 function downloadDb(data,name){
  const blob=new Blob([encodeBookCsv(data)],{type:"text/csv;charset=utf-8"});
@@ -893,6 +916,8 @@ async function writeNewFile(data,suggestedName){
 // Direct cloud import is opt-in. Only configuration is persisted, never access tokens.
 function bindDb(){
  const opener=el("openLocation"), openStatus=el("openLocationStatus");
+ const recentSection=el("openRecentSection"), recentButton=el("openRecentFile");
+ let recentHandle=null, openSession=0;
  const prepare=bindDrive(opener);
  const device=()=>{if(dbBusy||busy)return;opener.close();el("dbInput").click();};
  const drop=el("openDrop");
@@ -906,20 +931,49 @@ function bindDb(){
    opener.close();
    dbWork(()=>openDb(files[0]));
  });
- el("dbOpen").addEventListener("click",()=>{
+ el("dbOpen").addEventListener("click",async()=>{
    if(dbBusy||busy||!canLeaveDb())return;
+   const session=++openSession;
    const native=typeof window.showOpenFilePicker==="function";
    el("openSyncedSection").hidden=!native;
+   recentSection.hidden=true;
+   recentHandle=null;
    openStatus.textContent="";
    opener.showModal();
+   const initialFocus=document.activeElement;
    prepare();
+   const handle=await recentFileHandle("readonly",store=>store.get("last-opened"));
+   if(!handle||!opener.open||session!==openSession)return;
+   recentHandle=handle;
+   recentButton.textContent=handle.name;
+   recentSection.hidden=false;
+   if(document.activeElement===initialFocus)recentButton.focus();
+ });
+ recentButton.addEventListener("click",()=>{
+   if(dbBusy||busy||!recentHandle)return;
+   const handle=recentHandle;
+   dbWork(async()=>{
+     try{
+       if(await handle.requestPermission({mode:"read"})!=="granted"){
+         throw Error("前回のファイルへのアクセスが許可されませんでした。");
+       }
+       const file=await handle.getFile();
+       opener.close();
+       await openDb(file,handle);
+     }catch(error){
+       if(!opener.open)opener.showModal();
+       openStatus.textContent=error?.name==="NotFoundError"
+         ?"前回のファイルが見つかりません。保存先から選び直してください。"
+         :"前回のファイルを開けませんでした。保存先から選び直してください。";
+     }
+   });
  });
  el("openSyncedFile").addEventListener("click",()=>{
    if(dbBusy||busy)return;
    opener.close();
    dbWork(async()=>{
      let handles;
-     try{handles=await window.showOpenFilePicker({multiple:false,types:openTypes});}
+     try{handles=await window.showOpenFilePicker({id:"ashita-no-shiori-open",multiple:false,types:openTypes});}
      catch(error){
        if(error?.name!=="SecurityError"&&error?.name!=="NotSupportedError")throw error;
        el("openSyncedSection").hidden=true;
