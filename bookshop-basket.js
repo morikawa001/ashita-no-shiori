@@ -88,7 +88,7 @@
   if(counter){
    const open=get("checkoutOpen");
    open.disabled=!available||!basket.length||typeof dialog?.showModal!=="function";
-   counterStatus=!available?storageMessage:basket.length?(open.disabled?"このブラウザーでは会計画面を開けません。":basket.length+"冊の本をお預かりしています。"):emptyText;
+   counterStatus.textContent=!available?storageMessage:basket.length?(open.disabled?"このブラウザーでは会計画面を開けません。":basket.length+"冊の本をお預かりしています。"):emptyText;
    get("counterTotal").textContent=price(subtotal(basket));
   }
   if(dialog){
