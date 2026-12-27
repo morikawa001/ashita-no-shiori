@@ -13,6 +13,7 @@
  const back=origin==="cover"?cover:next;
  const links=[...document.querySelectorAll("[data-member-link]")];
  const page=document.querySelector("[data-member-page]");
+ if(page?.hasAttribute("data-firebase-auth"))return;
  function check(){
   try{return {available:true,member:window.sessionStorage.getItem(storageKey)===flag}}
   catch{return {available:false,member:false}}

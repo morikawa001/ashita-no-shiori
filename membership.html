@@ -4,13 +4,13 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="referrer" content="no-referrer">
- <meta name="description" content="あひるの古書店の会員ログイン画面。登録やID、パスワードは不要のデモです。">
+ <meta name="description" content="あひるの古書店のメールアドレスとパスワードによる会員ログイン画面です。">
  <title>会員ログイン｜あひるの古書店</title>
  <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="bookstore.css?v=first-spread">
- <link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script>
+ <link rel="stylesheet" href="bookshop-member.css?v=member-firebase2"><script defer src="bookshop-member.js?v=member-firebase2"></script><script type="module" src="membership-firebase.js?v=1"></script>
 </head>
-<body class="shop-room member-page" data-member-page>
+ <body class="shop-room member-page" data-member-page data-firebase-auth>
  <header class="shop-mast">
   <a id="memberBack" class="shop-way-out" href="./bookstore.html?v=ahiru-bookshop"><span aria-hidden="true">‹</span> <span>あひるの古書店に戻る</span></a>
   <span class="shop-signature">あひるの古書店</span>
@@ -25,19 +25,29 @@
    </svg>
    <p class="shop-overline" lang="en">AHIRU BOOKSHOP</p>
    <h1 id="memberTitle">会員ログイン</h1>
-   <p>登録や、ID・パスワードの入力は不要です。</p>
+   <p>メールアドレスとパスワードでログインできます。</p>
    <div id="memberGuest" class="member-entry-controls" hidden>
-    <button class="member-form-button" id="memberLogin" type="button">ログイン（デモ）</button>
+    <form id="memberAuthForm" class="member-auth-form">
+     <label for="memberEmail">メールアドレス</label>
+     <input id="memberEmail" name="email" type="email" autocomplete="email" required>
+     <label for="memberPassword">パスワード</label>
+     <input id="memberPassword" name="password" type="password" autocomplete="current-password" minlength="6" required>
+     <button class="member-form-button" id="memberLogin" type="submit">ログイン</button>
+    </form>
+    <div class="member-entry-controls member-auth-secondary">
+     <button class="member-pass" id="memberCreate" type="button">新規登録</button>
+     <button class="member-pass" id="memberReset" type="button">パスワードを再設定</button>
+    </div>
    </div>
    <div id="memberActive" hidden>
-    <p>デモ会員としてログイン中</p>
+    <p><span id="memberSignedInEmail"></span> でログイン中</p>
     <div class="member-entry-controls">
      <a id="memberEnter" class="member-form-button" href="./bookstore.html?v=ahiru-bookshop">あひるの古書店に入る</a>
      <button id="memberLeave" class="member-pass" type="button">ログアウト</button>
     </div>
    </div>
    <p id="membershipStatus" role="status"></p>
-   <p id="membershipNote">ログインの体験用です。実際の認証や閲覧制限はありません。状態はこのタブ内だけに保存されます。</p>
+   <p id="membershipNote">アカウント登録とログインには Firebase Authentication を使用します。</p>
    <a id="memberGuestLink" class="member-pass" href="./bookstore.html?v=ahiru-bookshop">ログインせずあひるの古書店へ</a>
   </section>
  </main>
