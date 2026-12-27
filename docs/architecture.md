@@ -11,7 +11,7 @@
 | bookstore.html | bookshop-shelf.js が棚位置を管理。bookshop-basket.js は棚番号を参照し、bookshop-checkout.js に模擬会計を委譲。edition-shelf.js は承認作品を別枠で表示 |
 | preview-*.html | 固定の試読本文と見本のかご。個人ファイルのコードは読み込まない |
 | edition-preview.html | edition-preview.js が作品IDで表示、取り下げを処理。戻る際にキャッシュから復元した棚も再読込 |
-| membership.html | bookshop-member.js が仮会員フラグと戻り先を管理。認証情報は扱わない |
+| membership.html | membership-firebase.js が Firebase Authentication のメール／パスワード認証を管理。表紙と bookstore.html も共通の Firebase Auth 状態を購読し、会員リンクにログイン状態を反映 |
 
 tokens.css に紙面の色と書体、照明、操作間隔、頁と湯気の動きを集約。740px 以下では扉に続いて左、右の順で単頁表示する。表紙は見本の第3話を独立に測定した最小高に合わせる。長文では本文の高さを優先する。
 
