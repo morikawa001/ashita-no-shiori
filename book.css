@@ -2,6 +2,7 @@
 
 /* Bookbinding */
 [hidden]{display:none!important}
+html:has(.book-shell){scrollbar-gutter:stable}
 .book-shell{--paper:#e9d4a6}
 .stage{position:relative;isolation:isolate}
 .book{overscroll-behavior-x:contain}
