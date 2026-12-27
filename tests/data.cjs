@@ -13,6 +13,18 @@ test('CSV v1 round trip',()=>{
  assert.ok(csv.includes("'=1+1"));
  assert.deepEqual(JSON.parse(JSON.stringify(validate(decode(csv)))),fake);
 });
+test('episode numbers follow the CSV story dates and preserve each story and its text',()=>{
+ const later={...fake.pages[0],date:'2000-01-12',title:'後の日',text:['後の日の本文']};
+ const earlier={...fake.pages[0],date:'2000-01-03',title:'前の日',text:['前の日の本文']};
+ const csv=encode({...fake,pages:[later,earlier]});
+ const book=validate(decode(csv));
+ assert.deepEqual(JSON.parse(JSON.stringify(book.pages)),[earlier,later]);
+ const roundTrip=decode(encode(book));
+ assert.equal(roundTrip.pages[0].date,'2000-01-03');
+ assert.equal(roundTrip.pages[1].date,'2000-01-12');
+ assert.equal(roundTrip.pages[1].text[0],'後の日の本文');
+ assert.doesNotThrow(()=>validate(decode(encode({...fake,records:[],pages:[earlier]}))));
+});
 test('reject broken data',()=>{
  const csv=encode(fake);
  for(const input of [csv+'"',csv.replace('2000-01-01','2000-02-31'),csv.replace('row_type,version','"row_type,version"'),csv.replace('chapter","', 'unknown","')])

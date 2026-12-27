@@ -16,7 +16,20 @@
   const fields=[...form.querySelectorAll("[name]")];
   const status=form.querySelector("[role=status]");
   const saveButton=form.querySelector('button[type="submit"]');
-  const section=fields[0].name==="episode"?"episode":"daily";
+  const episode=form.elements.episode;
+  const section=episode?"episode":"daily";
+  if(episode){
+   document.getElementById("footprintTitleFromText").addEventListener("click",()=>{
+    const text=episode.value.trim();
+    if(!text){
+     status.textContent="本文を入力してからタイトルを設定してください。";
+     return;
+    }
+    const firstLine=text.split(/\r?\n|[。！？!?]/u,1)[0].trim()||text;
+    form.elements.title.value=Array.from(firstLine.replace(/\s+/gu," ")).slice(0,42).join("").trimEnd();
+    clearSaveFeedback();
+   });
+  }
   function clearSaveFeedback(){
    delete saveButton.dataset.saveState;
    status.textContent="";
@@ -24,6 +37,7 @@
   function load(){
    fields.forEach(field=>{field.value=""});
    clearSaveFeedback();
+   if(episode)form.dispatchEvent(new Event("footprint-date-change",{bubbles:true}));
    if(!date.value)return;
    try {
     const record=FootprintStore.read(date.value,section);
