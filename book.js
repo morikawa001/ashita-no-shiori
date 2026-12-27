@@ -377,8 +377,8 @@ function renderLocalFootprint(date){
   }
  }
  const daily=date?read("daily"):{};
- const episode=date?read("episode").episode:undefined;
- const values={...daily,episode};
+ const episode=date?read("episode"):{};
+ const values={...daily,...episode};
  for(const field of el("localStoryRecord").querySelectorAll("[data-footprint-field]")){
   const name=field.dataset.footprintField;
   const value=values[name];
@@ -401,8 +401,17 @@ function renderRecord(date,steps,weight){
   : "未記録";
  el("weightUnit").hidden=!hasWeight;
 }
+function updateFootprintEpisodeNumber(){
+ const date=el("footprintEpisodeDate").value;
+ const output=el("footprintEpisodeNumber");
+ const labels=activeDb&&date?pages.flatMap((page,i)=>
+   BookCsv.episodeDate(page,i,records)===date?[episodeLabel(i)]:[]):[];
+ output.textContent=!date?"":!activeDb?"CSVを開くと記録日の話数を表示します。":
+  labels.length?labels.join("・"):"この日付の物語はCSVにありません。";
+}
 function render(){
  const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atFootprint=index===FOOTPRINT, atContents=index===CONTENTS;
+ if(atFootprint)updateFootprintEpisodeNumber();
  book.classList.toggle("at-epigraph",atEpigraph);
  epigraphLeaves.forEach(leaf=>{leaf.hidden=!atEpigraph;});
  [introLeaves,footprintLeaves,contentsLeaves,storyLeaves].forEach(pair=>pair.forEach((leaf,i)=>leaf.classList.toggle("phone-away",i!==mobileSide)));
@@ -442,7 +451,8 @@ function render(){
   renderRecord(page.date,daily.steps,daily.weightKg);
   el("localStoryContinuity").textContent=page.continuity;
  }else{
-  const [date,weight]=records[index+6];
+   const date=BookCsv.episodeDate(page,index,records);
+   const weight=records.find(record=>record[0]===date)?.[1];
   renderRecord(date,page.steps,weight);
  }
  el("eyebrow").textContent=storyChapterLabel+"　"+episodeLabel(index);el("story").textContent=page.title;
@@ -671,7 +681,8 @@ function buildContents(){
    button.type="button";
    const entry=document.createElement("span"), episode=document.createElement("small"), title=document.createElement("strong");
    entry.className="toc-entry";
-   episode.textContent=episodeLabel(i)+(page.localStory?"　"+local(page.date):"");
+   const date=activeDb?BookCsv.episodeDate(page,i,records):page.localStory?page.date:null;
+   episode.textContent=episodeLabel(i)+(date?"　"+local(date):"");
    title.textContent=page.title;
    entry.append(episode,title);
    const folio=document.createElement("span");
@@ -684,6 +695,7 @@ function buildContents(){
  }));
 }
 el("toIntro").addEventListener("click",()=>flipTo(INTRO,{phoneSide:0}));
+el("footprintEpisodeForm").addEventListener("footprint-date-change",updateFootprintEpisodeNumber);
 el("toFootprint").addEventListener("click",()=>flipTo(FOOTPRINT));
 el("toContents").addEventListener("click",()=>flipTo(CONTENTS));
 function bindCoverKnock(){
@@ -837,7 +849,7 @@ function updateDbButtons(){
  el("dbSave").disabled=dbBusy||!fileHandle;
  if(dbDirty)delete el("dbSave").dataset.saveState;
  const name=activeDb?(dbName||"新しいデータファイル"):"見本を表示中";
- const lastDate=pages.length?records[pages.length+5]?.[0]:"";
+ const lastDate=pages.length?BookCsv.episodeDate(pages.at(-1),pages.length-1,records):"";
  const recap=activeDb?(lastDate?"｜最新 "+local(lastDate):"｜日記なし"):"";
  const prefix=activeDb&&dbAutoLoaded?"自動読み込み：":"";
  el("dbName").textContent=prefix+name+recap+(dbDirty?"（未保存）":"");

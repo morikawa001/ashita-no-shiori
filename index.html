@@ -2,14 +2,14 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一日の足あとを物語として読む、Tomorrow’s Bookmarkの試作。"><title>Tomorrow’s Bookmark</title><link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="book.css?v=page-height1"><link rel="stylesheet" href="bookstore.css?v=first-spread"><link rel="stylesheet" href="bookshop-editions.css?v=ahiru-bookshop"><script defer src="edition-store.js"></script>
 <script defer src="bookshop-editions.js?v=views"></script>
-<script defer src="edition-editor.js"></script><script defer src="book-csv.js"></script>
+<script defer src="edition-editor.js"></script><script defer src="book-csv.js?v=episode-date1"></script>
 <script defer src="book-settings.js?v=settings-save1"></script>
 <script defer src="book-drive.js"></script>
 <link rel="stylesheet" href="illustration.css?v=plate2">
 <script defer src="illustration.js"></script>
 <script defer src="expanded-story.js"></script>
 <script defer src="pocket-money.js?v=local-ledger1"></script>
-<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js?v=local-ledger1"></script><script defer src="book.js?v=settings-save1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=preserve-book1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=local-ledger1"></head>
+<script defer src="story-episode8.js?v=1"></script><script defer src="story-series.js"></script><script defer src="footprint-store.js?v=local-ledger1"></script><script defer src="book.js?v=episode-title1"></script><link rel="stylesheet" href="bookshop-member.css?v=member-demo"><script defer src="bookshop-member.js?v=boundaries"></script><link rel="stylesheet" href="participation.css?v=pen1"><script defer src="participation.js?v=pen1"></script><link rel="stylesheet" href="footprint.css"><script defer src="footprint.js?v=episode-title1"></script><script defer src="footprint-speech.js"></script><link rel="stylesheet" href="story-series.css?v=local-ledger1"></head>
 <body><header class="mast mast--member"><div class="brand"><span aria-hidden="true">❦</span> <span lang="en">Tomorrow’s Bookmark</span></div><div class="member-mast-actions"><span class="edition">私の記録帖 <span aria-hidden="true">·</span> 試作版</span><a class="member-chip" data-member-link href="./membership.html?from=cover&amp;v=ahiru-bookshop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3zM3 8h18M5.8 16.4c.6-1.8 2-2.6 3.2-2.6s2.7.8 3.2 2.6M14 12h4.5M14 15h4.5"/><circle cx="9" cy="11.8" r="1.4"/></svg><span data-member-label>会員ログイン</span><small data-member-badge hidden>デモ会員</small></a></div></header>
 <main class="book-shell">
 <div class="stage" id="stage">
@@ -117,6 +117,7 @@
     <dt>朝に食べたもの</dt><dd data-footprint-field="breakfast"></dd>
     <dt>昼に食べたもの</dt><dd data-footprint-field="lunch"></dd>
     <dt>夕に食べたもの</dt><dd data-footprint-field="dinner"></dd>
+    <dt>エピソードのタイトル</dt><dd data-footprint-field="title"></dd>
     <dt>心に残ったこと</dt><dd data-footprint-field="episode"></dd>
   </dl>
   <p id="localStoryFootprintStatus" role="status" hidden></p>
@@ -198,9 +199,12 @@
 </section>
 <section class="leaf right" data-footprint aria-labelledby="footprintEpisodeTitle" hidden>
   <h2 id="footprintEpisodeTitle" tabindex="-1">今日のエピソード</h2>
-  <form class="footprint-form" method="dialog">
-    <label>記録日 <input type="date" required></label>
+  <form class="footprint-form" id="footprintEpisodeForm" method="dialog">
+    <label>記録日 <input id="footprintEpisodeDate" type="date" required></label>
+    <p id="footprintEpisodeNumber" aria-live="polite"></p>
+    <label>タイトル <input name="title" type="text" maxlength="84"></label>
     <label>心に残ったこと <textarea name="episode" rows="7"></textarea></label>
+    <button id="footprintTitleFromText" class="goal-save" type="button">本文からタイトルを設定</button>
     <div class="db-actions" aria-label="端末内の音声入力">
       <button id="episodeMicStart" type="button" disabled>マイクで入力</button>
       <button id="episodeMicStop" type="button" disabled>停止</button>
