@@ -1,30 +1,17 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
   createUserWithEmailAndPassword,
-  getAuth,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCfsgWZYKK3ip5oaG0pgO4pfoXjvGK3KNY",
-  authDomain: "ashita-no-shiori.firebaseapp.com",
-  projectId: "ashita-no-shiori",
-  storageBucket: "ashita-no-shiori.firebasestorage.app",
-  messagingSenderId: "95569916187",
-  appId: "1:95569916187:web:2c1b036d281eff3b7823be",
-  measurementId: "G-ZJZMLPCLEB",
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+import { auth } from "./firebase-auth-client.js";
 const form = document.querySelector("#memberAuthForm");
 const guest = document.querySelector("#memberGuest");
 const active = document.querySelector("#memberActive");
 const emailInput = document.querySelector("#memberEmail");
 const passwordInput = document.querySelector("#memberPassword");
+const passwordToggle = document.querySelector("#memberPasswordToggle");
 const status = document.querySelector("#membershipStatus");
 const buttons = [...document.querySelectorAll("#memberAuthForm button, #memberCreate, #memberReset, #memberLeave")];
 const origin = new URLSearchParams(window.location.search).get("from");
@@ -38,6 +25,13 @@ backLink.href = origin === "cover" ? "./index.html?v=boundaries" : next;
 enterLink.href = next;
 guestLink.href = next;
 if (origin === "cover") backLink.querySelector("span:last-child").textContent = "表紙に戻る";
+passwordToggle.addEventListener("click", () => {
+  const showing = passwordInput.type === "password";
+  passwordInput.type = showing ? "text" : "password";
+  passwordToggle.textContent = showing ? "隠す" : "表示";
+  passwordToggle.setAttribute("aria-label", showing ? "パスワードを隠す" : "パスワードを表示");
+  passwordToggle.setAttribute("aria-pressed", String(showing));
+});
 if (origin === "counter") {
   backLink.querySelector("span:last-child").textContent = "レジに戻る";
   enterLink.textContent = "レジに戻る";
