@@ -2,8 +2,11 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/fi
 import { auth } from "./firebase-auth-client.js";
 
 const links = [...document.querySelectorAll("[data-member-link]")];
+window.bookshopAuthState = { ready: false, user: null };
 
 onAuthStateChanged(auth, (user) => {
+  window.bookshopAuthState = { ready: true, user };
+  window.dispatchEvent(new CustomEvent("bookshop-auth-state", { detail: { ready: true, user } }));
   for (const link of links) {
     const label = link.querySelector("[data-member-label]");
     const badge = link.querySelector("[data-member-badge]");

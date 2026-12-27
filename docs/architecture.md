@@ -8,7 +8,7 @@
 | --- | --- |
 | index.html | book.js が閉じたスコープで記録、本文、表示位置、ファイルハンドルを管理。book-settings.js に設定操作、book-csv.js に変換と検証、book-drive.js に任意の読込を委譲 |
 | 出版ダイアログ | edition-editor.js が装丁と話数を受け取る。指定時だけ冒頭2段落のコピーを取得し、編集、校正、本人の確認チェックを経て保存 |
-| bookstore.html | bookshop-shelf.js が棚位置を管理。bookshop-basket.js は棚番号を参照し、bookshop-checkout.js に模擬会計を委譲。edition-shelf.js は承認作品を別枠で表示 |
+| bookstore.html | bookshop-shelf.js が棚位置を管理。bookshop-basket.js は棚番号を参照し、bookshop-checkout.js に模擬会計を委譲。模擬会計の開始と確定はFirebase Authのログイン状態を要求。edition-shelf.js は承認作品を別枠で表示 |
 | preview-*.html | 固定の試読本文と見本のかご。個人ファイルのコードは読み込まない |
 | edition-preview.html | edition-preview.js が作品IDで表示、取り下げを処理。戻る際にキャッシュから復元した棚も再読込 |
 | membership.html | membership-firebase.js が Firebase Authentication のメール／パスワード認証を管理。表紙と bookstore.html も共通の Firebase Auth 状態を購読し、会員リンクにログイン状態を反映 |
