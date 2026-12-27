@@ -354,7 +354,7 @@ function drawMoney(){
  if(index<0||el("moneyPanel").hidden)return;
  const page=pages[index],settings=readGoalsSafe();
  if(page.localStory)pocket.showLocal(page.date,settings);
- else pocket.show(records[index+6][0],activeDb,records,settings);
+ else pocket.show(BookCsv.episodeDate(page,index,records),activeDb,records,settings);
 }
 function setRecordView(selected){
  for(const button of document.querySelectorAll("#book .record-tools button[aria-controls]")){
@@ -404,10 +404,10 @@ function renderRecord(date,steps,weight){
 function updateFootprintEpisodeNumber(){
  const date=el("footprintEpisodeDate").value;
  const output=el("footprintEpisodeNumber");
- const labels=activeDb&&date?pages.flatMap((page,i)=>
-   BookCsv.episodeDate(page,i,records)===date?[episodeLabel(i)]:[]):[];
- output.textContent=!date?"":!activeDb?"CSVを開くと記録日の話数を表示します。":
-  labels.length?labels.join("・"):"この日付の物語はCSVにありません。";
+ const labels=date?pages.flatMap((page,i)=>
+   (activeDb||page.localStory)&&BookCsv.episodeDate(page,i,records)===date?[episodeLabel(i)]:[]):[];
+ output.textContent=!date?"":labels.length?labels.join("・"):
+  activeDb?"この日付の物語はありません。":"CSVを開くか、エピソードを保存すると話数を表示します。";
 }
 function render(){
  const atEpigraph=index===EPIGRAPH, atIntro=index===INTRO, atFootprint=index===FOOTPRINT, atContents=index===CONTENTS;
@@ -449,7 +449,9 @@ function render(){
   activeDb?"データファイルの記録":"架空のサンプルデータ";
  if(isLocalStory){
   renderRecord(page.date,daily.steps,daily.weightKg);
-  el("localStoryContinuity").textContent=page.continuity;
+  const continuity=el("localStoryContinuity");
+  continuity.textContent=page.continuity??"";
+  continuity.closest("details").hidden=!page.continuity;
  }else{
    const date=BookCsv.episodeDate(page,index,records);
    const weight=records.find(record=>record[0]===date)?.[1];
@@ -477,10 +479,12 @@ function render(){
   drawMoney();
   return;
  }
- const data=records.slice(index,index+7), [date,weight]=data[6];
+ const date=BookCsv.episodeDate(page,index,records);
+ const data=records.filter(([day])=>day<=date).slice(-7);
+ const weight=data.at(-1)?.[0]===date?data.at(-1)[1]:undefined;
  const personal=page.personalEntry===true;
  const series=personal&&Array.isArray(page.weightSeries)?page.weightSeries.filter(r=>Array.isArray(r)&&typeof r[0]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(r[1])&&r[1]>0).slice(-7):[];
- const plotData=personal?(series.length?series:[[date,weight]]):data;
+ const plotData=personal?(series.length?series:data.filter(([day])=>day===date)):data;
  el("weightLabel").textContent=personal?"体重":"朝の体重";
  el("weightTiming").textContent=personal?"測定時刻未記録":"朝食前の測定";
  el("weightPeriod").textContent=personal?"記録 "+plotData.length+" 件":"最近7日間";
@@ -696,6 +700,11 @@ function buildContents(){
 }
 el("toIntro").addEventListener("click",()=>flipTo(INTRO,{phoneSide:0}));
 el("footprintEpisodeForm").addEventListener("footprint-date-change",updateFootprintEpisodeNumber);
+el("footprintEpisodeForm").addEventListener("footprint-episode-saved",()=>{
+ pages=visibleBookPages();
+ buildContents();
+ render();
+});
 el("toFootprint").addEventListener("click",()=>flipTo(FOOTPRINT));
 el("toContents").addEventListener("click",()=>flipTo(CONTENTS));
 function bindCoverKnock(){
@@ -816,6 +825,17 @@ const reference=makeSizeReference();
 if(typeof expandedStory!=="undefined"){
  pages=pages.map((page,i)=>({...page,text:expandedStory[sampleSeason.episodes[i]?.date]??page.text}));
 }
+const samplePages=pages;
+function visibleBookPages(){
+ let notes=[];
+ try{notes=FootprintStore.stories();}catch{/* The book remains readable without browser storage. */}
+ if(!activeDb)return [...samplePages,...notes];
+ const saved=activeDb.pages;
+ const generated=samplePages.filter(page=>page.localStory);
+ if(!notes.length&&!generated.length)return saved;
+ return [...saved,...generated,...notes].sort((a,b)=>a.date.localeCompare(b.date));
+}
+pages=visibleBookPages();
 const refLeft=reference.querySelector(".leaf.left"),refRight=reference.querySelector(".leaf.right");
 function syncCoverHeight(){
  const outer=reference.getBoundingClientRect();
@@ -849,19 +869,21 @@ function updateDbButtons(){
  el("dbSave").disabled=dbBusy||!fileHandle;
  if(dbDirty)delete el("dbSave").dataset.saveState;
  const name=activeDb?(dbName||"新しいデータファイル"):"見本を表示中";
- const lastDate=pages.length?BookCsv.episodeDate(pages.at(-1),pages.length-1,records):"";
+ const saved=activeDb?.pages??[];
+ const lastDate=saved.length?BookCsv.episodeDate(saved.at(-1),saved.length-1,records):"";
  const recap=activeDb?(lastDate?"｜最新 "+local(lastDate):"｜日記なし"):"";
  const prefix=activeDb&&dbAutoLoaded?"自動読み込み：":"";
  el("dbName").textContent=prefix+name+recap+(dbDirty?"（未保存）":"");
 }
 let dbName="", dbAutoLoaded=false;
 function activateDb(data,name,handle,stamp,openingIndex=INTRO){
- if(data.pages!==pages)illustrations.clear();
+ if(data.pages!==(activeDb?.pages??samplePages))illustrations.clear();
  pocket.reset();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
  dbAutoLoaded=openingIndex===EPIGRAPH;
  delete el("dbSave").dataset.saveState;
- records=data.records;pages=data.pages;index=openingIndex;mobileSide=0;
+ data.pages.forEach((page,i)=>{page.date=BookCsv.episodeDate(page,i,data.records);});
+ records=data.records;pages=visibleBookPages();index=openingIndex;mobileSide=0;
  refreshingGoals();
  applyBookDesign(data.settings.bookDesign);
  buildContents();
@@ -953,9 +975,10 @@ async function openDb(file,handle=null,{fromCover=false}={}){
  }else parsed=decodeBookCsv(text);
  activateDb(validateDb(parsed),file.name||handle?.name,legacy?null:handle,fingerprint(file),fromCover?EPIGRAPH:INTRO);
  if(fromCover)rememberHomeCover(activeDb.settings.bookDesign);
- dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":fromCover?"":pages.length?"CSVを読み込みました。いちばん新しい記録を表示します。":"CSVを読み込みました。このファイルにはまだ日記がありません。");
- if(!fromCover&&pages.length){
-   index=pages.length-1;
+ const lastSaved=activeDb.pages.at(-1);
+ dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":fromCover?"":lastSaved?"CSVを読み込みました。いちばん新しい記録を表示します。":"CSVを読み込みました。このファイルにはまだ日記がありません。");
+ if(!fromCover&&lastSaved){
+   index=pages.indexOf(lastSaved);
    mobileSide=0;
    render();
    pageHeading().focus({preventScroll:true});

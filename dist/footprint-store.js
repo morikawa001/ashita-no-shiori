@@ -12,6 +12,23 @@ const FootprintStore=(()=>{
   if(Object.keys(record).length)localStorage.setItem(storageKey,JSON.stringify(record));
   else localStorage.removeItem(storageKey);
  }
+ function titleFromText(body){
+  const text=body.trim();
+  const firstLine=text.split(/\r?\n|[。！？!?]/u,1)[0].trim()||text;
+  return Array.from(firstLine.replace(/\s+/gu," ")).slice(0,42).join("").trimEnd();
+ }
+ function stories(){
+  return Object.keys(localStorage).filter(key=>key.startsWith(prefix)).flatMap(key=>{
+   const date=key.slice(prefix.length).match(/^(\d{4}-\d{2}-\d{2})\.episode$/)?.[1];
+   if(!date||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)return [];
+   try{
+    const {title,episode}=read(date,"episode");
+    if(typeof episode!=="string"||!episode.trim())return [];
+    return [{date,title:typeof title==="string"&&title.trim()?title.trim():titleFromText(episode),
+     text:episode.trim().split(/\r?\n/u).filter(line=>line.trim()),localStory:true,footprintStory:true}];
+   }catch{return [];}
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+ }
  function weightHistory(through){
   const dates=Object.keys(localStorage).filter(key=>key.startsWith(prefix))
    .map(key=>key.slice(prefix.length).match(/^(\d{4}-\d{2}-\d{2})\.daily$/)?.[1])
@@ -27,5 +44,5 @@ const FootprintStore=(()=>{
   }
   return history.reverse();
  }
- return Object.freeze({read,write,weightHistory});
+ return Object.freeze({read,write,titleFromText,stories,weightHistory});
 })();
