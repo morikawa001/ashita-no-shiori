@@ -25,8 +25,7 @@
      status.textContent="本文を入力してからタイトルを設定してください。";
      return;
     }
-    const firstLine=text.split(/\r?\n|[。！？!?]/u,1)[0].trim()||text;
-    form.elements.title.value=Array.from(firstLine.replace(/\s+/gu," ")).slice(0,42).join("").trimEnd();
+    form.elements.title.value=FootprintStore.titleFromText(text);
     clearSaveFeedback();
    });
   }
@@ -62,7 +61,8 @@
    try {
     FootprintStore.write(date.value,section,record);
     saveButton.dataset.saveState="accepted";
-    status.textContent="このブラウザーに反映しました。";
+    status.textContent=episode?"エピソードを保存しました。目次から読めます。":"このブラウザーに反映しました。";
+    if(episode)form.dispatchEvent(new Event("footprint-episode-saved"));
    } catch {
     status.textContent="記録を保存できませんでした。";
    }
