@@ -828,12 +828,12 @@ function updateDbButtons(){
  el("dbName").textContent=name+recap+(dbDirty?"（未保存）":"");
 }
 let dbName="";
-function activateDb(data,name,handle,stamp){
+function activateDb(data,name,handle,stamp,openingIndex=INTRO){
  if(data.pages!==pages)illustrations.clear();
  pocket.reset();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
  delete el("dbSave").dataset.saveState;
- records=data.records;pages=data.pages;index=INTRO;mobileSide=0;
+ records=data.records;pages=data.pages;index=openingIndex;mobileSide=0;
  refreshingGoals();
  applyBookDesign(data.settings.bookDesign);
  buildContents();
@@ -885,7 +885,7 @@ async function restoreLastOpenedFile(){
    const handle=homeFileHandle??await restore;
    if(!handle)return;
    try{
-     await reopenFile(handle);
+     await reopenFile(handle,{fromCover:true});
    }catch{
      index=INTRO;mobileSide=0;
      render();
@@ -893,15 +893,15 @@ async function restoreLastOpenedFile(){
    }
  });
 }
-async function reopenFile(handle,beforeOpen){
+async function reopenFile(handle,{beforeOpen,fromCover=false}={}){
  if(await handle.requestPermission({mode:"read"})!=="granted"){
    throw Error("前回のファイルへのアクセスが許可されませんでした。");
  }
  const file=await handle.getFile();
  beforeOpen?.();
- await openDb(file,handle);
+ await openDb(file,handle,{fromCover});
 }
-async function openDb(file,handle=null){
+async function openDb(file,handle=null,{fromCover=false}={}){
  if(!file||file.size>maxDbBytes)throw Error("10 MB以下のデータファイルを選んでください。");
  const text=(await file.text()).replace(/^\uFEFF/,"");
  const legacy=text.trimStart().startsWith("{");
@@ -909,15 +909,15 @@ async function openDb(file,handle=null){
  if(legacy){
    try{parsed=JSON.parse(text);}catch{throw Error("旧形式のJSONを読み込めませんでした。");}
  }else parsed=decodeBookCsv(text);
- activateDb(validateDb(parsed),file.name,legacy?null:handle,fingerprint(file));
- dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":pages.length?"CSVを読み込みました。いちばん新しい記録を表示します。":"CSVを読み込みました。このファイルにはまだ日記がありません。");
- if(pages.length){
+ activateDb(validateDb(parsed),file.name,legacy?null:handle,fingerprint(file),fromCover?EPIGRAPH:INTRO);
+ dbInfo(legacy?"旧形式のJSONを読み込みました。「保存場所を指定」でCSVに保存できます。":pages.length?(fromCover?"CSVを読み込みました。":"CSVを読み込みました。いちばん新しい記録を表示します。"):"CSVを読み込みました。このファイルにはまだ日記がありません。");
+ if(!fromCover&&pages.length){
    index=pages.length-1;
    mobileSide=0;
    render();
    pageHeading().focus({preventScroll:true});
    window.scrollTo(0,0);
- }else el("dbName").focus({preventScroll:true});
+ }else if(!fromCover)el("dbName").focus({preventScroll:true});
  await rememberOpenedFile(handle);
 }
 function downloadDb(data,name){
@@ -984,7 +984,7 @@ function bindDb(){
    const handle=recentHandle;
    dbWork(async()=>{
      try{
-       await reopenFile(handle,()=>opener.close());
+       await reopenFile(handle,{beforeOpen:()=>opener.close()});
      }catch(error){
        if(!opener.open)opener.showModal();
        openStatus.textContent=error?.name==="NotFoundError"

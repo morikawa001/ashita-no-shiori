@@ -67,7 +67,7 @@
 .binding-nav{text-align:center;padding-top:6px}
 .binding-nav button{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:.24em;font-size:.88rem}
 .binding-nav + .caption{margin-top:5px}
-.binding-nav[hidden] ~ :is(.spread-turn-tip,.phone-turn-tip,.caption){display:none}
+.binding-nav[hidden] + .caption{margin-top:21px}
 
 /* Animate a decorative copy of the outgoing leaf; the underlying book is always usable. */
 .cover-lift{
