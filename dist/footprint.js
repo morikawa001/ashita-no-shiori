@@ -15,10 +15,15 @@
   const date=form.querySelector('input[type="date"]');
   const fields=[...form.querySelectorAll("[name]")];
   const status=form.querySelector("[role=status]");
+  const saveButton=form.querySelector('button[type="submit"]');
   const section=fields[0].name==="episode"?"episode":"daily";
+  function clearSaveFeedback(){
+   delete saveButton.dataset.saveState;
+   status.textContent="";
+  }
   function load(){
    fields.forEach(field=>{field.value=""});
-   status.textContent="";
+   clearSaveFeedback();
    if(!date.value)return;
    try {
     const record=FootprintStore.read(date.value,section);
@@ -29,14 +34,16 @@
   }
   date.value=today;
   date.addEventListener("change",load);
-  form.addEventListener("input",()=>{status.textContent=""});
+  form.addEventListener("input",clearSaveFeedback);
   form.addEventListener("submit",event=>{
    event.preventDefault();
+   clearSaveFeedback();
    const record=Object.fromEntries(fields.filter(field=>field.value.trim()).map(field=>[
     field.name,field.type==="number"?field.valueAsNumber:field.value.trim()
    ]));
    try {
     FootprintStore.write(date.value,section,record);
+    saveButton.dataset.saveState="accepted";
     status.textContent="このブラウザーに反映しました。";
    } catch {
     status.textContent="記録を保存できませんでした。";

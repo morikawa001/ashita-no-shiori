@@ -213,6 +213,8 @@
 .db-actions button{min-height:36px;padding:3px 5px;border:1px solid #8a694b;border-radius:4px;color:var(--ink);background:#f6eacb;font:inherit;font-size:.85rem;cursor:pointer}
 .db-actions button:hover:not(:disabled){background:#e6d5ac}
 .db-actions button:disabled{opacity:.5;cursor:default}
+.db-actions button[data-save-state="pending"]{color:#31230e;background:#d9ad63;border-color:#a47437;opacity:1}
+.db-actions button[data-save-state="accepted"]:enabled,.footprint-form .goal-save[data-save-state="accepted"]{color:#fff5db;background:#276248;border-color:#1c4c37}
 
 .save-location{
  width:min(510px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;

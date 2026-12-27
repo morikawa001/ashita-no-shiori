@@ -821,6 +821,7 @@ const bindDrive=createDrive({el,locked,canLeaveDb,dbWork,openDb});
 function updateDbButtons(){
  el("dbOpen").disabled=el("dbNew").disabled=el("dbSaveAs").disabled=dbBusy;
  el("dbSave").disabled=dbBusy||!fileHandle;
+ if(dbDirty)delete el("dbSave").dataset.saveState;
  const name=activeDb?(dbName||"新しいデータファイル"):"見本を表示中";
  const lastDate=pages.length?records[pages.length+5]?.[0]:"";
  const recap=activeDb?(lastDate?"｜最新 "+local(lastDate):"｜日記なし"):"";
@@ -831,6 +832,7 @@ function activateDb(data,name,handle,stamp){
  if(data.pages!==pages)illustrations.clear();
  pocket.reset();
  activeDb=data;dbName=name;fileHandle=handle;fileStamp=stamp;dbDirty=false;
+ delete el("dbSave").dataset.saveState;
  records=data.records;pages=data.pages;index=INTRO;mobileSide=0;
  refreshingGoals();
  applyBookDesign(data.settings.bookDesign);
@@ -1052,9 +1054,17 @@ function bindDb(){
  });
  el("dbSave").addEventListener("click",()=>dbWork(async()=>{
    if(!activeDb||!fileHandle)return;
-   if(fingerprint(await fileHandle.getFile())!==fileStamp)throw Error("別の場所で更新されたため、上書きしませんでした。「保存場所を指定」で別ファイルに保存できます。");
-   fileStamp=await writeDb(fileHandle,activeDb);
-   dbDirty=false;dbInfo("ファイルに上書き保存しました。");
+   const button=el("dbSave");
+   button.dataset.saveState="pending";
+   try{
+     if(fingerprint(await fileHandle.getFile())!==fileStamp)throw Error("別の場所で更新されたため、上書きしませんでした。「保存場所を指定」で別ファイルに保存できます。");
+     fileStamp=await writeDb(fileHandle,activeDb);
+     dbDirty=false;
+     button.dataset.saveState="accepted";
+     dbInfo("ファイルに上書き保存しました。");
+   }finally{
+     if(button.dataset.saveState==="pending")delete button.dataset.saveState;
+   }
  }));
  window.addEventListener("beforeunload",event=>{if(dbDirty){event.preventDefault();event.returnValue="";}});
  updateDbButtons();
